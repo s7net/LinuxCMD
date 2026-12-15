@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bookmark, Github, Menu, Search, X } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { Latin } from "@/components/ui/Latin";
+import { TuxLogo } from "@/components/ui/TuxLogo";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
@@ -62,13 +62,7 @@ export function Header() {
               href="/"
               className="focus-ring-geist flex items-center gap-2 border-e border-hairline px-4 text-fg transition-colors duration-150 hover:bg-raised sm:px-5"
             >
-              <Image
-                src="/images/tux-mascot.png"
-                alt="لوگوی LinuCMD"
-                width={26}
-                height={26}
-                className="h-6 w-6 shrink-0 select-none object-contain"
-              />
+              <TuxLogo className="h-5 w-5 text-fg" />
               <Latin mono className="text-sm font-bold text-fg">
                 LinuCMD
               </Latin>
@@ -192,13 +186,7 @@ export function Header() {
                 onClick={() => setDrawerOpen(false)}
                 className="inline-flex items-center gap-2"
               >
-                <Image
-                  src="/images/tux-mascot.png"
-                  alt="لوگوی LinuCMD"
-                  width={24}
-                  height={24}
-                  className="h-6 w-6 shrink-0 select-none object-contain"
-                />
+                <TuxLogo className="h-5 w-5 text-fg" />
                 <Latin mono className="text-sm font-bold text-fg">
                   LinuCMD
                 </Latin>
