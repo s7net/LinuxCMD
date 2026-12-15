@@ -2,7 +2,63 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check } from "lucide-react";
+import {
+  Activity,
+  Archive,
+  ArrowLeft,
+  ArrowLeftRight,
+  ArrowRight,
+  ArrowUpDown,
+  Award,
+  BarChart3,
+  BookOpen,
+  Boxes,
+  Check,
+  ClipboardCheck,
+  Compass,
+  Copy,
+  DatabaseZap,
+  EyeOff,
+  FileCode2,
+  FilePlus2,
+  FileSearch,
+  Filter,
+  FolderCog,
+  FolderSearch,
+  FolderTree,
+  Gauge,
+  GitCompareArrows,
+  Globe,
+  HardDrive,
+  Hash,
+  HelpCircle,
+  History,
+  KeyRound,
+  KeySquare,
+  Layers,
+  Link2,
+  Lock,
+  Network,
+  PenLine,
+  Replace,
+  Rocket,
+  ScanSearch,
+  Scissors,
+  ScrollText,
+  ShieldAlert,
+  ShieldCheck,
+  Siren,
+  SlidersHorizontal,
+  Sparkles,
+  Table,
+  Terminal,
+  Trash2,
+  UserCheck,
+  Users,
+  Wand2,
+  Workflow,
+  type LucideIcon,
+} from "lucide-react";
 import type { ScenarioDoc } from "@/types/schema";
 import { renderBidiText } from "@/components/ui/Latin";
 import {
@@ -20,6 +76,59 @@ export interface RoadmapStageDef {
   titleFa: string;
   scenarioIds: string[];
 }
+
+const MISSION_ICONS: Record<string, LucideIcon> = {
+  "01-navigation-basics": Compass,
+  "02-file-detective": FileSearch,
+  "03-file-management": FolderCog,
+  "04-permissions-rescue": KeyRound,
+  "05-log-hunter": ScrollText,
+  "06-pipes-and-redirection": Workflow,
+  "07-first-files-touch": FilePlus2,
+  "08-hidden-files-explorer": EyeOff,
+  "09-who-am-i-system": UserCheck,
+  "10-reading-top-and-bottom": BookOpen,
+  "11-counting-words-and-lines": Hash,
+  "12-visualizing-tree": FolderTree,
+  "13-safe-renaming-moving": ArrowLeftRight,
+  "14-copying-folders-safely": Copy,
+  "15-cleaning-temp-files": Trash2,
+  "16-writing-notes-echo": PenLine,
+  "17-getting-help-man": HelpCircle,
+  "18-env-and-variables": SlidersHorizontal,
+  "19-sorting-data-lists": ArrowUpDown,
+  "20-removing-duplicates-uniq": Filter,
+  "21-slicing-columns-cut": Scissors,
+  "22-character-transform-tr": Replace,
+  "23-search-replace-sed": Wand2,
+  "24-grep-case-and-invert": ScanSearch,
+  "25-find-by-type-and-name": FolderSearch,
+  "26-disk-usage-inspector": HardDrive,
+  "27-system-health-check": Activity,
+  "28-chmod-numeric-mastery": ShieldCheck,
+  "29-command-chaining-and": Link2,
+  "30-history-and-aliases": History,
+  "31-csv-sales-report": Table,
+  "32-config-env-sanitizer": FileCode2,
+  "33-nested-project-scaffold": Boxes,
+  "34-nginx-access-basics": Globe,
+  "35-backup-and-verify": Archive,
+  "36-top-error-ips": Network,
+  "37-log-level-summary": BarChart3,
+  "38-data-cleaning-pipeline": Sparkles,
+  "39-security-audit-permissions": Lock,
+  "40-deploy-script-preparation": Rocket,
+  "41-incident-500-triage": Siren,
+  "42-secret-leak-hunter": KeySquare,
+  "43-user-database-extract": Users,
+  "44-disk-bloat-cleanup": DatabaseZap,
+  "45-api-latency-analysis": Gauge,
+  "46-batch-config-migration": GitCompareArrows,
+  "47-devops-release-checklist": ClipboardCheck,
+  "48-text-etl-pipeline": Layers,
+  "49-server-forensics-report": ShieldAlert,
+  "50-final-linux-mastery": Award,
+};
 
 export const ROADMAP_STAGES: RoadmapStageDef[] = [
   {
@@ -351,7 +460,9 @@ export function LearnRoadmap({
               {/* Compact Distro Phase Node centered on the spine */}
               <div className="relative z-10 flex md:justify-center">
                 <div
-                  style={{ borderColor: `color-mix(in srgb, ${color} 45%, var(--color-hairline))` }}
+                  style={{
+                    borderColor: `color-mix(in srgb, ${color} 45%, var(--color-hairline))`,
+                  }}
                   className="inline-flex items-center gap-3 rounded-[4px] border bg-canvas px-4 py-2.5"
                 >
                   <DistroLogo
@@ -377,10 +488,11 @@ export function LearnRoadmap({
                 </div>
               </div>
 
-              {/* Compact Branching Nodes (roadmap.sh rhythm — scannable at a glance) */}
+              {/* Compact Branching Nodes — Mirrored symmetry on desktop */}
               <ol className="relative space-y-2.5">
                 {items.map((scenario, itemIdx) => {
                   const isStartSide = itemIdx % 2 === 0;
+                  const MissionIcon = MISSION_ICONS[scenario.id] ?? Terminal;
                   const doneSteps = mounted
                     ? (completedSteps[scenario.id]?.length ?? 0)
                     : 0;
@@ -438,7 +550,7 @@ export function LearnRoadmap({
                         )}
                       />
 
-                      {/* Clean Compact Node */}
+                      {/* Clean Compact Node: Right cards -> Icon Right + Text Right; Left cards -> Icon Left + Text Left */}
                       <div
                         className={cn(
                           "ps-8 md:ps-0",
@@ -451,19 +563,37 @@ export function LearnRoadmap({
                             borderColor: isCurrentResume ? color : undefined,
                           }}
                           className={cn(
-                            "group focus-ring-geist flex items-center justify-between gap-3 rounded-[4px] border border-hairline bg-surface px-4 py-3 transition-colors duration-150 hover:border-line-strong hover:bg-canvas-alt",
+                            "group focus-ring-geist flex items-center justify-between gap-3 rounded-[4px] border border-hairline bg-surface px-3.5 py-3 transition-colors duration-150 hover:border-line-strong hover:bg-canvas-alt",
+                            !isStartSide && "md:flex-row-reverse",
                             isCompleted && "opacity-75 hover:opacity-100"
                           )}
                         >
-                          <div className="flex min-w-0 items-center gap-3">
-                            <span
-                              dir="ltr"
-                              style={{ color }}
-                              className="shrink-0 font-mono text-xs font-bold tabular-nums"
+                          {/* Icon + Text Block (mirrored on left-side cards) */}
+                          <div
+                            className={cn(
+                              "flex min-w-0 items-center gap-3",
+                              !isStartSide && "md:flex-row-reverse"
+                            )}
+                          >
+                            {/* Dedicated Mission Icon */}
+                            <div
+                              style={{
+                                color,
+                                backgroundColor: `color-mix(in srgb, ${color} 10%, transparent)`,
+                                borderColor: `color-mix(in srgb, ${color} 28%, transparent)`,
+                              }}
+                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border"
                             >
-                              {globalNum}
-                            </span>
-                            <div className="min-w-0 text-start">
+                              <MissionIcon className="h-4 w-4" strokeWidth={1.85} />
+                            </div>
+
+                            {/* Title + Commands */}
+                            <div
+                              className={cn(
+                                "min-w-0 text-start",
+                                !isStartSide && "md:text-end"
+                              )}
+                            >
                               <div className="truncate text-[13px] font-semibold text-fg">
                                 {renderBidiText(
                                   cleanMissionTitle(scenario.titleFa)
@@ -471,14 +601,31 @@ export function LearnRoadmap({
                               </div>
                               <div
                                 dir="ltr"
-                                className="mt-0.5 truncate font-mono text-[11px] text-fg-muted"
+                                className={cn(
+                                  "mt-0.5 truncate font-mono text-[11px] text-fg-muted",
+                                  isStartSide
+                                    ? "text-end"
+                                    : "text-end md:text-start"
+                                )}
                               >
+                                <span
+                                  style={{ color }}
+                                  className="me-1.5 font-bold tabular-nums opacity-85"
+                                >
+                                  {globalNum}
+                                </span>
                                 {scenario.taughtCommands.slice(0, 4).join(" · ")}
                               </div>
                             </div>
                           </div>
 
-                          <div className="flex shrink-0 items-center gap-2">
+                          {/* Status / Hover Arrow on inner (spine-facing) side */}
+                          <div
+                            className={cn(
+                              "flex shrink-0 items-center gap-1.5",
+                              !isStartSide && "md:flex-row-reverse"
+                            )}
+                          >
                             {isCurrentResume && !isCompleted ? (
                               <span
                                 style={{ color }}
@@ -498,10 +645,24 @@ export function LearnRoadmap({
                                 {toFarsiDigits(totalSteps)}
                               </span>
                             ) : null}
-                            <ArrowLeft
-                              className="h-3.5 w-3.5 text-fg-muted opacity-0 transition-all duration-150 group-hover:-translate-x-0.5 group-hover:text-fg group-hover:opacity-100"
-                              strokeWidth={2}
-                            />
+
+                            {isStartSide ? (
+                              <ArrowLeft
+                                className="h-3.5 w-3.5 text-fg-muted opacity-0 transition-all duration-150 group-hover:-translate-x-0.5 group-hover:text-fg group-hover:opacity-100"
+                                strokeWidth={2}
+                              />
+                            ) : (
+                              <>
+                                <ArrowLeft
+                                  className="h-3.5 w-3.5 text-fg-muted opacity-0 transition-all duration-150 group-hover:-translate-x-0.5 group-hover:text-fg group-hover:opacity-100 md:hidden"
+                                  strokeWidth={2}
+                                />
+                                <ArrowRight
+                                  className="hidden h-3.5 w-3.5 text-fg-muted opacity-0 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-fg group-hover:opacity-100 md:block"
+                                  strokeWidth={2}
+                                />
+                              </>
+                            )}
                           </div>
                         </Link>
                       </div>
