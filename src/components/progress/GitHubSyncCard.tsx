@@ -568,11 +568,10 @@ export function GitHubSyncCard() {
           <button
             type="button"
             onClick={handleDisconnect}
-            title="قطع اتصال گیتهاب"
-            aria-label="قطع اتصال گیتهاب"
-            className="focus-ring-geist inline-flex h-8 cursor-pointer items-center text-fg-muted transition-colors hover:text-fg"
+            className="focus-ring-geist inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[2px] border border-hairline px-2.5 text-xs text-fg-secondary transition-colors hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-400"
           >
             <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <span>خروج از حساب</span>
           </button>
         </div>
       </div>
