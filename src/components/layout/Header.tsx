@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bookmark, Menu, Search, Terminal, X } from "lucide-react";
+import { Bookmark, Github, Menu, Search, Terminal, X } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { Latin } from "@/components/ui/Latin";
 import { cn } from "@/lib/utils";
@@ -120,6 +120,17 @@ export function Header() {
             >
               <Bookmark className="h-4 w-4" strokeWidth={1.75} />
             </Link>
+
+            <a
+              href="https://github.com/s7net/LinuxCMD"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="ریپوزیتوری گیتهاب LinuCMD"
+              title="GitHub"
+              className="focus-ring-geist flex w-12 items-center justify-center border-s border-hairline text-fg-secondary transition-colors duration-150 hover:bg-raised hover:text-fg"
+            >
+              <Github className="h-4 w-4" strokeWidth={1.75} />
+            </a>
 
             <div className="border-s border-hairline">
               <ThemeToggle />

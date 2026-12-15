@@ -58,6 +58,14 @@ export function Footer() {
           >
             نشان‌شده‌ها
           </Link>
+          <a
+            href="https://github.com/s7net/LinuxCMD"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-fg-secondary transition-colors duration-150 hover:text-fg"
+          >
+            گیتهاب
+          </a>
         </div>
       </div>
     </footer>
