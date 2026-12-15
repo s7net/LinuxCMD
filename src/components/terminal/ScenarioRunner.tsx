@@ -142,7 +142,7 @@ export function ScenarioRunner({
             onStateChange={setShellState}
             onCommandExecuted={handleCommandExecuted}
             commandsDocs={commandsDocs}
-            title="student@linucmd — bash"
+            title="student@linuxcmd — bash"
             embedded
             className="min-w-0"
           />

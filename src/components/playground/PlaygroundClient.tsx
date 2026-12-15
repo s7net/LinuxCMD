@@ -234,7 +234,7 @@ export function PlaygroundClient({ commands }: PlaygroundClientProps) {
           onStateChange={setShellState}
           onCommandExecuted={handleTerminalExecuted}
           commandsDocs={commands}
-          title={`student@linucmd — ${activePreset.titleFa}`}
+          title={`student@linuxcmd — ${activePreset.titleFa}`}
           embedded
           className="min-w-0"
         />

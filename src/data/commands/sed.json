@@ -37,7 +37,7 @@
       "titleFa": "جایگزینی تمام نمونه‌های یک عبارت در فایل (پیش‌نمایش ایمن)",
       "scenarioFa": "می‌خواهید در فایل تنظیمات، همه عبارت‌های http:// را به https:// تبدیل کنید و قبل از ذخیره، نتیجه را ببینید.",
       "code": "sed 's|http://|https://|g' config.env",
-      "outputSample": "API_URL=https://api.linucmd.ir\nCDN_URL=https://cdn.linucmd.ir",
+      "outputSample": "API_URL=https://api.linuxcmd.runs7.ir\nCDN_URL=https://cdn.linuxcmd.runs7.ir",
       "tokens": [
         {
           "part": "sed",

@@ -22,7 +22,7 @@
               "welcome.txt": {
                 "type": "file",
                 "permissions": "rw-r--r--",
-                "content": "به LinuCMD خوش آمدید! آماده ماجراجویی در ترمینال هستید؟\n"
+                "content": "به LinuxCMD خوش آمدید! آماده ماجراجویی در ترمینال هستید؟\n"
               },
               ".secret_map": {
                 "type": "file",

@@ -39,14 +39,14 @@ export function createInitialShellState(options?: {
   const vfs = cloneVfs(options?.initialVfs ?? getDefaultPlaygroundVfs());
   const welcome =
     options?.welcomeMessage ??
-    "LinuCMD Interactive Shell v1.0 — برای دیدن لیست دستورات بنویسید: help";
+    "LinuxCMD Interactive Shell v1.0 — برای دیدن لیست دستورات بنویسید: help";
 
   return {
     vfs,
     cwd,
     prevCwd: cwd,
     user: "student",
-    hostname: "linucmd",
+    hostname: "linuxcmd",
     homeDir,
     history: [],
     entries: welcome

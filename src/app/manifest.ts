@@ -4,8 +4,8 @@ export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "LinuCMD — آموزش تعاملی و فارسی دستورات لینوکس",
-    short_name: "LinuCMD",
+    name: "LinuxCMD — آموزش تعاملی و فارسی دستورات لینوکس",
+    short_name: "LinuxCMD",
     description:
       "پلتفرم تعاملی و فارسی یادگیری دستورات لینوکس با کالبدشکافی بصری، مرجع کامل ۳۰ دسته‌بندی و ترمینال شبیه‌سازی‌شده در مرورگر.",
     start_url: "/",

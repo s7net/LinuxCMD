@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     "ترمینال لینوکس",
     "چیت شیت لینوکس",
     "Linux commands",
-    "LinuCMD",
+    "LinuxCMD",
   ],
   alternates: {
     canonical: "/",

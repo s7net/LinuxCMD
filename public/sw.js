@@ -1,4 +1,4 @@
-const CACHE_NAME = "linucmd-offline-v2";
+const CACHE_NAME = "linuxcmd-offline-v3";
 
 self.addEventListener("install", () => {
   self.skipWaiting();

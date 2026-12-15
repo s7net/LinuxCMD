@@ -126,7 +126,7 @@ export function HeroTerminalShowcase({ commands }: HeroTerminalShowcaseProps) {
   const [shellState, setShellState] = useState<ShellState>(() =>
     createInitialShellState({
       welcomeMessage:
-        "LinuCMD Interactive Shell — هر دستوری می‌خواهید تایپ کنید (مثلاً: tree، ls -la یا help)",
+        "LinuxCMD Interactive Shell — هر دستوری می‌خواهید تایپ کنید (مثلاً: tree، ls -la یا help)",
     })
   );
 
@@ -262,7 +262,7 @@ export function HeroTerminalShowcase({ commands }: HeroTerminalShowcaseProps) {
 
             <div className="flex items-center gap-2 font-mono text-[11px] text-zinc-400">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              <span>student@linucmd</span>
+              <span>student@linuxcmd</span>
               <span className="text-zinc-600">—</span>
               <span className="text-zinc-300">
                 {shellState.cwd.replace("/home/student", "~")}

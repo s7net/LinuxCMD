@@ -106,7 +106,7 @@
       "titleFa": "حذف خطوط غیرمهم از خروجی یک دستور با پایپ",
       "scenarioFa": "می‌خواهید محتوای فایل تنظیمات را ببینید ولی خطوط کامنت‌شده (#) شلوغش کرده‌اند.",
       "code": "cat nginx.conf | grep -v \"#\"",
-      "outputSample": "server {\n  listen 80;\n  server_name linucmd.ir;\n}",
+      "outputSample": "server {\n  listen 80;\n  server_name linuxcmd.runs7.ir;\n}",
       "tokens": [
         {
           "part": "cat",

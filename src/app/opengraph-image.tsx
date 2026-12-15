@@ -53,10 +53,10 @@ export default function OpenGraphImage() {
             >
               &gt;_
             </div>
-            <span style={{ fontSize: "30px", fontWeight: 700 }}>LinuCMD</span>
+            <span style={{ fontSize: "30px", fontWeight: 700 }}>LinuxCMD</span>
           </div>
           <span style={{ fontSize: "20px", color: "#a1a1aa" }}>
-            linucmd.ir
+            linuxcmd.runs7.ir
           </span>
         </div>
 

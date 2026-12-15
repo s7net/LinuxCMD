@@ -64,7 +64,7 @@ export function Header() {
             >
               <TuxLogo className="h-5 w-5 text-fg" />
               <Latin mono className="text-sm font-bold text-fg">
-                LinuCMD
+                LinuxCMD
               </Latin>
             </Link>
 
@@ -127,7 +127,7 @@ export function Header() {
               href="https://github.com/s7net/LinuxCMD"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="ریپوزیتوری گیتهاب LinuCMD"
+              aria-label="ریپوزیتوری گیتهاب LinuxCMD"
               title="GitHub"
               className="focus-ring-geist flex w-12 items-center justify-center border-s border-hairline text-fg-secondary transition-colors duration-150 hover:bg-raised hover:text-fg"
             >
@@ -188,7 +188,7 @@ export function Header() {
               >
                 <TuxLogo className="h-5 w-5 text-fg" />
                 <Latin mono className="text-sm font-bold text-fg">
-                  LinuCMD
+                  LinuxCMD
                 </Latin>
               </Link>
               <button

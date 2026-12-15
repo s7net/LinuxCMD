@@ -33,8 +33,8 @@
       "id": "echo-hello",
       "titleFa": "چاپ یک پیام ساده",
       "scenarioFa": "می‌خواهید در ترمینال یا داخل یک اسکریپت یک پیام خوشامدگویی نمایش دهید.",
-      "code": "echo \"Hello LinuCMD\"",
-      "outputSample": "Hello LinuCMD",
+      "code": "echo \"Hello LinuxCMD\"",
+      "outputSample": "Hello LinuxCMD",
       "tokens": [
         {
           "part": "echo",
@@ -43,13 +43,13 @@
           "explanationFa": "هر چیزی را که به آن بدهید در خروجی استاندارد چاپ می‌کند."
         },
         {
-          "part": "\"Hello LinuCMD\"",
+          "part": "\"Hello LinuxCMD\"",
           "role": "argument",
           "titleFa": "متن پیام",
           "explanationFa": "متنی که باید چاپ شود؛ گذاشتن آن داخل کوتیشن باعث می‌شود فاصله‌ها دقیقاً حفظ شوند."
         }
       ],
-      "tryInPlaygroundCmd": "echo \"Hello LinuCMD\""
+      "tryInPlaygroundCmd": "echo \"Hello LinuxCMD\""
     },
     {
       "id": "echo-variable",

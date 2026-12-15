@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
-  "https://linucmd.ir";
+  "https://linuxcmd.runs7.ir";
 
-export const SITE_NAME = "LinuCMD";
-export const SITE_DEFAULT_TITLE = "LinuCMD | آموزش لینوکس";
+export const SITE_NAME = "LinuxCMD";
+export const SITE_DEFAULT_TITLE = "LinuxCMD | آموزش لینوکس";
 export const SITE_DESCRIPTION =
   "مرجع تعاملی و فارسی آموزش دستورات لینوکس با کالبدشکافی بصری، ۳۰ دسته‌بندی کامل، ۷۰ مرجع دستور و ترمینال شبیه‌سازی‌شده در مرورگر.";
 

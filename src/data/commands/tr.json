@@ -33,8 +33,8 @@
       "id": "tr-uppercase",
       "titleFa": "تبدیل تمام حروف کوچک انگلیسی به حروف بزرگ",
       "scenarioFa": "می‌خواهید خروجی یک متن را به‌سرعت به حروف بزرگ (UPPERCASE) تبدیل کنید.",
-      "code": "echo \"hello linucmd\" | tr 'a-z' 'A-Z'",
-      "outputSample": "HELLO LINUCMD",
+      "code": "echo \"hello linuxcmd\" | tr 'a-z' 'A-Z'",
+      "outputSample": "HELLO LINUXCMD",
       "tokens": [
         {
           "part": "echo",
@@ -43,7 +43,7 @@
           "explanationFa": "رشته ورودی را به خروجی استاندارد می‌فرستد."
         },
         {
-          "part": "\"hello linucmd\"",
+          "part": "\"hello linuxcmd\"",
           "role": "argument",
           "titleFa": "متن ورودی",
           "explanationFa": "رشته‌ای که قرار است حروفش بزرگ شود."

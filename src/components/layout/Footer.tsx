@@ -8,7 +8,7 @@ export function Footer() {
         <div className="flex items-center gap-2">
           <TuxLogo className="h-5 w-5 text-fg" />
           <span dir="ltr" className="font-mono text-sm font-medium text-fg">
-            LinuCMD
+            LinuxCMD
           </span>
           <span className="text-xs text-fg-muted">
             — مرجع فارسی و تمرین تعاملی دستورات لینوکس

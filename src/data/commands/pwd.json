@@ -24,7 +24,7 @@
       "titleFa": "دیدن مسیر کامل فعلی",
       "scenarioFa": "می‌خواهید مطمئن شوید در پوشه پروژه درست قرار دارید.",
       "code": "pwd",
-      "outputSample": "/home/student/projects/linucmd",
+      "outputSample": "/home/student/projects/linuxcmd",
       "tokens": [
         {
           "part": "pwd",

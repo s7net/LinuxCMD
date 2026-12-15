@@ -161,7 +161,7 @@ export function HomeShowcase({
                   dir="ltr"
                   className="rounded-[2px] border border-hairline bg-surface px-2 py-0.5 font-mono text-[11px] font-semibold text-fg"
                 >
-                  LINUCMD
+                  LINUXCMD
                 </span>
                 <span aria-hidden="true" className="text-hairline-strong">
                   /

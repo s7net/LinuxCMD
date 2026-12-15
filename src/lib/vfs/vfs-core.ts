@@ -443,12 +443,12 @@ export function getDefaultPlaygroundVfs(): VfsNode {
                 type: "file",
                 permissions: "rw-r--r--",
                 content:
-                  "# آزمایشگاه LinuCMD\nبه ترمینال شبیه‌سازی‌شده لینوکس خوش آمدید!\nبرای دیدن لیست دستورات پشتیبانی‌شده بنویسید: help\n",
+                  "# آزمایشگاه LinuxCMD\nبه ترمینال شبیه‌سازی‌شده لینوکس خوش آمدید!\nبرای دیدن لیست دستورات پشتیبانی‌شده بنویسید: help\n",
               },
               ".env": {
                 type: "file",
                 permissions: "rw-------",
-                content: "APP_NAME=LinuCMD\nPORT=3000\nDEBUG=true\n",
+                content: "APP_NAME=LinuxCMD\nPORT=3000\nDEBUG=true\n",
               },
               "run.sh": {
                 type: "file",

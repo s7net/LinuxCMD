@@ -582,23 +582,23 @@ const chmodCmd: BuiltinCommandHandler = (args, ctx) => {
 const whoamiCmd: BuiltinCommandHandler = (_args, ctx) => ok(ctx.user);
 
 const hostnameCmd: BuiltinCommandHandler = (_args, ctx) =>
-  ok(ctx.hostname ?? "linucmd");
+  ok(ctx.hostname ?? "linuxcmd");
 
 const unameCmd: BuiltinCommandHandler = (args) => {
   const { flags } = parseShortFlags(args);
   if (flags.has("a") || flags.has("--all")) {
     return ok(
-      "Linux linucmd 6.8.0-linucmd #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux"
+      "Linux linuxcmd 6.8.0-linuxcmd #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux"
     );
   }
   if (flags.has("r") || flags.has("--kernel-release")) {
-    return ok("6.8.0-linucmd");
+    return ok("6.8.0-linuxcmd");
   }
   if (flags.has("m") || flags.has("--machine")) {
     return ok("x86_64");
   }
   if (flags.has("n") || flags.has("--nodename")) {
-    return ok("linucmd");
+    return ok("linuxcmd");
   }
   return ok("Linux");
 };
@@ -621,7 +621,7 @@ const envCmd: BuiltinCommandHandler = (_args, ctx) => {
       `USER=${ctx.user}`,
       `HOME=${ctx.homeDir}`,
       `PWD=${ctx.cwd}`,
-      `HOSTNAME=${ctx.hostname ?? "linucmd"}`,
+      `HOSTNAME=${ctx.hostname ?? "linuxcmd"}`,
       "SHELL=/bin/bash",
       "LANG=fa_IR.UTF-8",
       "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
@@ -1068,7 +1068,7 @@ const clearCmd: BuiltinCommandHandler = () => ok("", { clearScreen: true });
 
 const helpCmd: BuiltinCommandHandler = () => {
   const text = [
-    "دستورات پشتیبانی‌شده در ترمینال شبیه‌سازی‌شده LinuCMD (۴۰ دستور):",
+    "دستورات پشتیبانی‌شده در ترمینال شبیه‌سازی‌شده LinuxCMD (۴۰ دستور):",
     "",
     "  ناوبری و فایل:    pwd, ls, cd, mkdir, touch, rm, cp, mv, tree, stat, du",
     "  متن و پردازش:     cat, echo, grep, head, tail, wc, sort, uniq, cut, tr, sed, find",

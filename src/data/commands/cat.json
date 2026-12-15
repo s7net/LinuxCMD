@@ -29,7 +29,7 @@
       "titleFa": "نمایش سریع محتوای یک فایل متنی",
       "scenarioFa": "می‌خواهید متن فایل README.md را سریع داخل ترمینال بخوانید.",
       "code": "cat README.md",
-      "outputSample": "# LinuCMD\nبه آزمایشگاه لینوکس خوش آمدید!",
+      "outputSample": "# LinuxCMD\nبه آزمایشگاه لینوکس خوش آمدید!",
       "tokens": [
         {
           "part": "cat",
