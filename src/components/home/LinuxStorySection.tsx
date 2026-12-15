@@ -1,36 +1,72 @@
 import { renderBidiText } from "@/components/ui/Latin";
 
-const MILESTONES = [
+const CHAPTERS = [
+  {
+    year: "1983",
+    subtitle: "ریشه‌های آزادی نرم‌افزار",
+    titleFa: "رویای ریچارد استالمن و پروژه GNU",
+    bodyFa:
+      "در دهه ۸۰ میلادی سیستم‌عامل Unix بسیار قدرتمند اما گران و انحصاری بود. ریچارد استالمن پروژه GNU (مخفف GNU's Not Unix) را با هدف ساخت یک سیستم‌عامل کاملاً آزاد آغاز کرد و ابزارهای حیاتی مثل کامپایلر gcc، شل bash و دستورات پایه‌ای مثل grep و ls را ساخت؛ اما یک قطعه مهم هنوز کامل نشده بود: هسته یا کرنل (Kernel).",
+  },
   {
     year: "1991",
-    titleFa: "یک سرگرمی دانشجویی در فنلاند",
+    subtitle: "جرقه‌ای در هلسینکی",
+    titleFa: "ایمیل دانشجویی لینوس توروالدز و نام Linux",
     bodyFa:
-      "لینوس توروالدز، دانشجوی ۲۱ ساله دانشگاه هلسینکی، در گروه خبری comp.os.minix اعلام کرد که صرفاً برای سرگرمی در حال ساخت یک کرنل رایگان برای پردازنده‌های 386 است.",
+      "لینوس توروالدز، دانشجوی ۲۱ ساله دانشگاه هلسینکی فنلاند، برای یادگیری معماری پردازنده جدید Intel 386 شروع به نوشتن یک برنامه ترمینال ساده کرد که خیلی زود به یک کرنل واقعی تبدیل شد. او ابتدا نام پروژه را Freax گذاشت، اما مدیر سرور دانشگاه (آری لمکه) هنگام انتشار نسخه 0.01 با حدود ۱۰٬۰۰۰ خط کد، نام پوشه را Linux گذاشت و این نام برای همیشه ماندگار شد.",
   },
   {
     year: "1992",
-    titleFa: "پیوند با پروژه GNU و مجوز آزاد",
+    subtitle: "مدل توسعه متن‌باز",
+    titleFa: "انتشار با مجوز GPL و همکاری جهانی",
     bodyFa:
-      "با انتشار کرنل تحت مجوز GPL و ترکیب آن با ابزارهای خط فرمان GNU (مثل bash، grep و gcc)، اولین سیستم‌عامل کاملاً آزاد و متن‌باز شکل گرفت.",
+      "لینوس در سال ۱۹۹۲ تصمیم سرنوشت‌سازی گرفت و کرنل لینوکس را تحت مجوز GNU GPL v2 منتشر کرد. این تصمیم باعث شد کرنل لینوکس با ابزارهای آماده پروژه GNU ترکیب شود و سیستم‌عامل کامل GNU/Linux متولد گردد. از آن پس هزاران برنامه‌نویس از سراسر جهان بدون نیاز به حضور در یک شرکت، کدهایشان را از طریق اینترنت برای بهبود آن می‌فرستادند.",
   },
   {
-    year: "1996",
-    titleFa: "تولد پنگوئن تاکس و توزیع‌ها",
+    year: "1993–1996",
+    subtitle: "توزیع‌ها و نماد پنگوئن",
+    titleFa: "تولد Debian، Red Hat و پنگوئن تاکس (Tux)",
     bodyFa:
-      "نماد دوست‌داشتنی Tux معرفی شد و توزیع‌های بزرگ مثل Debian، Slackware و Red Hat به کاربران اجازه دادند لینوکس را به‌راحتی روی سیستم‌های خود نصب کنند.",
+      "برای اینکه کاربران عادی مجبور نباشند کرنل و برنامه‌ها را دستی کامپایل کنند، اولین توزیع‌ها مثل Slackware، Debian و Red Hat شکل گرفتند. در سال ۱۹۹۶ نیز پس از آنکه یک پنگوئن کوچک در باغ‌وحشی در استرالیا انگشت لینوس را گاز گرفت، لری اوینگ نماد دوست‌داشتنی پنگوئن نشسته (Tux) را به عنوان چهره رسمی لینوکس طراحی کرد.",
   },
   {
-    year: "NOW",
-    titleFa: "موتور تپنده اینترنت و کلود",
+    year: "2005–2008",
+    subtitle: "تغییر دنیای نرم‌افزار",
+    titleFa: "تولد Git برای کرنل و انفجار Android",
     bodyFa:
-      "امروز بیش از ۹۵٪ سرورهای وب، ابرکامپیوترها، کانتینرهای Docker، گوشی‌های Android و حتی سیستم‌های فضایی روی همان هسته لینوکس اجرا می‌شوند.",
+      "توسعه کرنل لینوکس آن‌قدر بزرگ شد که ابزارهای قدیمی دیگر جوابگوی هزاران برنامه‌نویس نبودند؛ به همین دلیل لینوس در سال ۲۰۰۵ سیستم کنترل نسخه Git را در کمتر از دو هفته نوشت که امروز کل دنیای برنامه‌نویسی روی آن می‌چرخد. سه سال بعد نیز گوگل سیستم‌عامل Android را بر پایه کرنل لینوکس معرفی کرد و لینوکس را به جیب میلیاردها نفر برد.",
+  },
+  {
+    year: "امروز",
+    subtitle: "از کلود تا مریخ",
+    titleFa: "ستون فقرات اینترنت، هوش مصنوعی و فضا",
+    bodyFa:
+      "امروز کرنل لینوکس بیش از ۳۰ میلیون خط کد دارد. بالای ۹۵٪ سرورهای وب، ۱۰۰٪ از ۵۰۰ ابرکامپیوتر برتر جهان، زیرساخت کانتینرهای Docker و Kubernetes، سرورهای آموزش مدل‌های هوش مصنوعی و حتی بالگرد Ingenuity ناسا روی سیاره مریخ، همگی روی همان پروژه «سرگرمی دانشجویی» سال ۱۹۹۱ اجرا می‌شوند.",
+  },
+] as const;
+
+const FUN_FACTS = [
+  {
+    label: "نام اولیه پروژه",
+    value: "Freax",
+    noteFa: "ترکیب Free + Freak + X که مدیر سرور دانشگاه به Linux تغییرش داد",
+  },
+  {
+    label: "میراث جانبی لینوکس",
+    value: "Git (2005)",
+    noteFa: "لینوس گیت را صرفاً برای مدیریت کدهای کرنل لینوکس اختراع کرد",
+  },
+  {
+    label: "فراتر از زمین",
+    value: "Mars 2021",
+    noteFa: "اولین پرواز کنترل‌شده روی مریخ توسط ناسا با سیستم‌عامل لینوکس انجام شد",
   },
 ] as const;
 
 export function LinuxStorySection() {
   return (
     <section className="space-y-8">
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         <span
           dir="ltr"
           className="block font-mono text-[11px] font-medium text-fg-muted"
@@ -38,49 +74,88 @@ export function LinuxStorySection() {
           04 // ORIGIN STORY
         </span>
         <h2 className="text-2xl font-extrabold leading-[1.35] text-fg sm:text-3xl">
-          داستان لینوکس؛ از یک ایمیل تا تسخیر دنیای فناوری
+          داستان لینوکس؛ از یک ایمیل دانشجویی تا تسخیر اینترنت و مریخ
         </h2>
-        <p className="max-w-2xl text-sm leading-[1.85] text-fg-secondary">
-          چطور پروژه‌ای که قرار بود فقط یک تمرین دانشجویی باشد، تبدیل به پایه
-          اصلی سرورها، برنامه‌نویسی و اینترنت امروز شد؟
+        <p className="max-w-3xl text-sm leading-[1.9] text-fg-secondary">
+          لینوکس محصول یک شرکت چندمیلیارددلاری نبود؛ بلکه نتیجه کنجکاوی یک
+          دانشجو، فلسفه نرم‌افزار آزاد و همکاری هزاران برنامه‌نویس داوطلب در
+          سراسر دنیا بود که مسیر تاریخ کامپیوتر را عوض کرد.
         </p>
       </div>
 
-      {/* Original 1991 Quote Callout */}
-      <blockquote
-        dir="ltr"
-        className="rounded-md border border-hairline bg-canvas-alt px-5 py-4 font-mono text-xs leading-6 text-fg-secondary sm:text-[13px]"
-      >
-        <p className="text-fg">
-          &ldquo;I&apos;m doing a (free) operating system (just a hobby,
-          won&apos;t be big and professional like gnu) for 386(486) AT
-          clones.&rdquo;
+      {/* Original 1991 Quote + Persian Translation */}
+      <blockquote className="rounded-xl border border-hairline bg-canvas-alt p-5 sm:p-6">
+        <p
+          dir="ltr"
+          className="font-mono text-xs leading-6 text-fg sm:text-[13px]"
+        >
+          &ldquo;Hello everybody out there using minix — I&apos;m doing a (free)
+          operating system (just a hobby, won&apos;t be big and professional
+          like gnu) for 386(486) AT clones.&rdquo;
         </p>
-        <footer className="mt-2 text-[11px] text-fg-muted">
-          — Linus Torvalds, August 25, 1991 · Helsinki, Finland
+        <p className="mt-3 border-t border-hairline pt-3 text-xs leading-[1.85] text-fg-secondary">
+          «سلام به همه کاربران Minix؛ دارم یک سیستم‌عامل رایگان می‌سازم (فقط یک
+          سرگرمی است و قرار نیست بزرگ و حرفه‌ای مثل GNU شود) برای کامپیوترهای
+          386.»
+        </p>
+        <footer
+          dir="ltr"
+          className="mt-2 font-mono text-[11px] text-fg-muted"
+        >
+          — Linus Torvalds, August 25, 1991 · comp.os.minix
         </footer>
       </blockquote>
 
-      {/* 4-Column Architectural Timeline */}
-      <div className="grid grid-cols-1 border-t border-s border-hairline bg-surface sm:grid-cols-2 lg:grid-cols-4">
-        {MILESTONES.map((item) => (
+      {/* 6 Detailed Chapters in Clean 2-Column Architectural Grid */}
+      <div className="grid grid-cols-1 border-t border-s border-hairline bg-surface md:grid-cols-2">
+        {CHAPTERS.map((chapter) => (
           <article
-            key={item.year}
-            className="flex flex-col gap-3 border-e border-b border-hairline p-6"
+            key={chapter.year}
+            className="flex flex-col gap-3 border-e border-b border-hairline p-6 sm:p-7"
           >
-            <span
-              dir="ltr"
-              className="w-fit rounded-[2px] bg-fg px-2 py-0.5 font-mono text-xs font-bold text-canvas"
-            >
-              {item.year}
-            </span>
-            <h3 className="text-base font-bold leading-[1.5] text-fg">
-              {item.titleFa}
+            <div className="flex items-center justify-between gap-2">
+              <span
+                dir="ltr"
+                className="rounded-[2px] bg-fg px-2 py-0.5 font-mono text-xs font-bold text-canvas"
+              >
+                {chapter.year}
+              </span>
+              <span className="text-[11px] font-medium text-fg-muted">
+                {chapter.subtitle}
+              </span>
+            </div>
+
+            <h3 className="text-base font-bold leading-[1.5] text-fg sm:text-[17px]">
+              {renderBidiText(chapter.titleFa)}
             </h3>
-            <p className="text-xs leading-[1.9] text-fg-secondary">
-              {renderBidiText(item.bodyFa)}
+
+            <p className="text-sm leading-[1.9] text-fg-secondary">
+              {renderBidiText(chapter.bodyFa)}
             </p>
           </article>
+        ))}
+      </div>
+
+      {/* 3 Quick Fun Facts Strip */}
+      <div className="grid gap-3 sm:grid-cols-3">
+        {FUN_FACTS.map((fact) => (
+          <div
+            key={fact.value}
+            className="space-y-1.5 rounded-lg border border-hairline bg-canvas-alt/60 p-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] text-fg-muted">{fact.label}</span>
+              <code
+                dir="ltr"
+                className="font-mono text-xs font-bold text-fg"
+              >
+                {fact.value}
+              </code>
+            </div>
+            <p className="text-xs leading-[1.8] text-fg-secondary">
+              {renderBidiText(fact.noteFa)}
+            </p>
+          </div>
         ))}
       </div>
     </section>
