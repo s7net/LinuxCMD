@@ -1,12 +1,18 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Terminal } from "lucide-react";
 
 export function Footer() {
   return (
     <footer className="mt-auto border-t border-hairline bg-canvas-alt">
       <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-4 py-8 text-sm text-fg-muted sm:flex-row sm:px-6">
         <div className="flex items-center gap-2">
-          <Terminal className="h-4 w-4 text-fg" strokeWidth={1.75} />
+          <Image
+            src="/images/tux-mascot.png"
+            alt="لوگوی LinuCMD"
+            width={22}
+            height={22}
+            className="h-5 w-5 shrink-0 select-none object-contain"
+          />
           <span dir="ltr" className="font-mono text-sm font-medium text-fg">
             LinuCMD
           </span>

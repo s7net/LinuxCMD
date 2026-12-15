@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bookmark, Github, Menu, Search, Terminal, X } from "lucide-react";
+import { Bookmark, Github, Menu, Search, X } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { Latin } from "@/components/ui/Latin";
 import { cn } from "@/lib/utils";
@@ -59,9 +60,15 @@ export function Header() {
           <div className="flex min-w-0 items-stretch">
             <Link
               href="/"
-              className="focus-ring-geist flex items-center gap-2.5 border-e border-hairline px-4 text-fg transition-colors duration-150 hover:bg-raised sm:px-5"
+              className="focus-ring-geist flex items-center gap-2 border-e border-hairline px-4 text-fg transition-colors duration-150 hover:bg-raised sm:px-5"
             >
-              <Terminal className="h-4 w-4 text-fg" strokeWidth={2} />
+              <Image
+                src="/images/tux-mascot.png"
+                alt="لوگوی LinuCMD"
+                width={26}
+                height={26}
+                className="h-6 w-6 shrink-0 select-none object-contain"
+              />
               <Latin mono className="text-sm font-bold text-fg">
                 LinuCMD
               </Latin>
@@ -185,7 +192,13 @@ export function Header() {
                 onClick={() => setDrawerOpen(false)}
                 className="inline-flex items-center gap-2"
               >
-                <Terminal className="h-4 w-4 text-fg" strokeWidth={2} />
+                <Image
+                  src="/images/tux-mascot.png"
+                  alt="لوگوی LinuCMD"
+                  width={24}
+                  height={24}
+                  className="h-6 w-6 shrink-0 select-none object-contain"
+                />
                 <Latin mono className="text-sm font-bold text-fg">
                   LinuCMD
                 </Latin>
