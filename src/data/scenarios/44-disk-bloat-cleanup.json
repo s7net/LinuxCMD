@@ -1,0 +1,116 @@
+{
+  "id": "44-disk-bloat-cleanup",
+  "titleFa": "ماموریت ۴۴: شناسایی و پاک‌سازی فایل‌های حجیم و کش‌ها",
+  "descriptionFa": "هشدار پر شدن فضای دیسک ارسال شده است. باید ابتدا وضعیت کلی دیسک و حجم پوشه کش را بررسی کنید، فایل‌های موقت (.tmp) را بیابید و بدون آسیب زدن به فایل تنظیمات، آن‌ها را پاک کنید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 10,
+  "xpReward": 300,
+  "taughtCommands": ["df", "du", "find", "rm"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "cache": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "old_dump.tmp": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "TEMP_DUMP_BLOCK_001_002_003_004_005_006_007_008_009_010\nTEMP_DUMP_BLOCK_011_012_013_014_015_016_017_018_019_020\n"
+                  },
+                  "session_01.tmp": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "EXPIRED_SESSION_DATA_2025_ARCHIVE_BUFFER\n"
+                  },
+                  "keep.conf": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "CACHE_MAX_MB=512\nAUTO_PURGE=true\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: بررسی فضای کلی پارتیشن‌ها با df",
+      "lessonFa": "اولین قدم در رفع خطای فضای دیسک، اجرای df -h است تا درصد مصرف و فضای خالی پارتیشن‌ها را به‌صورت خوانا (مگابایت/گیگابایت) ببینیم.",
+      "taskFa": "وضعیت فضای دیسک سیستم را با دستور df -h بررسی کنید.",
+      "hintsFa": [
+        "دستور df را با فلگ -h برای نمایش خوانا اجرا کنید.",
+        "دستور df -h را اجرا کنید."
+      ],
+      "solutionCommand": "df -h",
+      "checks": [
+        { "type": "command_matches", "target": "^df\\s+-h" },
+        { "type": "stdout_contains", "target": "/" }
+      ],
+      "successMessageFa": "وضعیت کلی پارتیشن‌ها مشخص شد؛ حالا سراغ پوشه cache می‌رویم."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: اندازه‌گیری حجم پوشه cache با du",
+      "lessonFa": "دستور du -h میزان فضای مصرف‌شده توسط یک پوشه و فایل‌های درون آن را نشان می‌دهد تا بفهمیم دقیقاً کدام مسیرها فضا را اشغال کرده‌اند.",
+      "taskFa": "حجم مصرفی پوشه cache را با دستور du -h بررسی کنید.",
+      "hintsFa": [
+        "نام پوشه cache را به دستور du -h بدهید.",
+        "دستور du -h cache را اجرا کنید."
+      ],
+      "solutionCommand": "du -h cache",
+      "checks": [
+        { "type": "command_matches", "target": "^du\\s+-h\\s+cache" },
+        { "type": "stdout_contains", "target": "cache" }
+      ],
+      "successMessageFa": "حجم پوشه کش بررسی شد؛ وقت یافتن فایل‌های موقت اضافی است."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: شناسایی فایل‌های موقت (.tmp)",
+      "lessonFa": "پیش از حذف هر فایلی، همیشه ابتدا با find فهرست دقیق فایل‌های هدف را بررسی می‌کنیم تا به‌اشتباه فایل‌های مهم مانند keep.conf را پاک نکنیم.",
+      "taskFa": "تمام فایل‌های با پسوند .tmp را در پوشه cache پیدا کنید.",
+      "hintsFa": [
+        "از find cache -name \"*.tmp\" استفاده کنید.",
+        "دستور find cache -name \"*.tmp\" را اجرا کنید."
+      ],
+      "solutionCommand": "find cache -name \"*.tmp\"",
+      "checks": [
+        { "type": "command_matches", "target": "find\\s+cache\\s+-name\\s+[\"']\\*\\.tmp[\"']" },
+        { "type": "stdout_contains", "target": "old_dump.tmp" }
+      ],
+      "successMessageFa": "دو فایل موقت old_dump.tmp و session_01.tmp برای حذف شناسایی شدند."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: پاک‌سازی امن فایل‌های موقت",
+      "lessonFa": "با دستور rm و عملگر && می‌توانیم هر دو فایل موقت را پشت سر هم حذف کنیم، در حالی که فایل حیاتی cache/keep.conf دست‌نخورده باقی می‌ماند.",
+      "taskFa": "فایل‌های cache/old_dump.tmp و cache/session_01.tmp را حذف کنید.",
+      "hintsFa": [
+        "دو دستور rm را با && به هم وصل کنید.",
+        "دستور rm cache/old_dump.tmp && rm cache/session_01.tmp را اجرا کنید."
+      ],
+      "solutionCommand": "rm cache/old_dump.tmp && rm cache/session_01.tmp",
+      "checks": [
+        { "type": "path_not_exists", "target": "/home/student/cache/old_dump.tmp" },
+        { "type": "path_not_exists", "target": "/home/student/cache/session_01.tmp" },
+        { "type": "path_exists", "target": "/home/student/cache/keep.conf" }
+      ],
+      "successMessageFa": "آفرین! فایل‌های موقت پاک شدند و تنظیمات کش سالم باقی ماند."
+    }
+  ]
+}

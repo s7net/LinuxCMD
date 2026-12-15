@@ -1,0 +1,95 @@
+{
+  "id": "33-nested-project-scaffold",
+  "titleFa": "ماموریت ۳۳: ساخت اسکلت استاندارد یک پروژه وب",
+  "descriptionFa": "قرار است یک پروژه وب جدید به نام webapp را راه‌اندازی کنید. در این ماموریت ساختار پوشه‌های تودرتو، فایل‌های اولیه و README را در چند ثانیه می‌سازید و با tree نمایش می‌دهید.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "xpReward": 180,
+  "taughtCommands": ["mkdir", "touch", "echo", "tree"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {}
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: ساخت هم‌زمان شاخه‌های پوشه با mkdir -p",
+      "lessonFa": "دستور mkdir -p می‌تواند هم‌زمان چندین مسیر تودرتو را در یک دستور بسازد و تمام پوشه‌های والد را به‌صورت خودکار ایجاد کند.",
+      "taskFa": "در یک دستور، پوشه‌های webapp/src/components و webapp/public و webapp/tests را با mkdir -p بسازید.",
+      "hintsFa": [
+        "هر سه مسیر را با فاصله جلوی mkdir -p بنویسید.",
+        "دستور mkdir -p webapp/src/components webapp/public webapp/tests را اجرا کنید."
+      ],
+      "solutionCommand": "mkdir -p webapp/src/components webapp/public webapp/tests",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/webapp/src/components" },
+        { "type": "path_exists", "target": "/home/student/webapp/public" },
+        { "type": "path_exists", "target": "/home/student/webapp/tests" }
+      ],
+      "successMessageFa": "عالی! ساختار کامل پوشه‌های پروژه در یک خط ساخته شد."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: ایجاد فایل‌های پایه پروژه با touch",
+      "lessonFa": "دستور touch هم مانند mkdir می‌تواند چندین فایل را هم‌زمان در مسیرهای مختلف ایجاد کند.",
+      "taskFa": "سه فایل webapp/src/index.ts و webapp/public/index.html و webapp/tests/app.test.ts را با یک دستور touch بسازید.",
+      "hintsFa": [
+        "مسیر هر سه فایل را جلوی دستور touch بنویسید.",
+        "دستور touch webapp/src/index.ts webapp/public/index.html webapp/tests/app.test.ts را اجرا کنید."
+      ],
+      "solutionCommand": "touch webapp/src/index.ts webapp/public/index.html webapp/tests/app.test.ts",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/webapp/src/index.ts" },
+        { "type": "path_exists", "target": "/home/student/webapp/public/index.html" },
+        { "type": "path_exists", "target": "/home/student/webapp/tests/app.test.ts" }
+      ],
+      "successMessageFa": "آفرین! تمام فایل‌های ورودی، صفحه اصلی و تست در جای درست ساخته شدند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: افزودن فایل معرفی README.md",
+      "lessonFa": "هر پروژه حرفه‌ای یک فایل README.md در ریشه خود دارد. با echo و > عنوان پروژه را در آن می‌نویسیم.",
+      "taskFa": "عبارت # WebApp Project را با echo داخل فایل webapp/README.md ذخیره کنید.",
+      "hintsFa": [
+        "خروجی echo \"# WebApp Project\" را با > به webapp/README.md بفرستید.",
+        "دستور echo \"# WebApp Project\" > webapp/README.md را اجرا کنید."
+      ],
+      "solutionCommand": "echo \"# WebApp Project\" > webapp/README.md",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/webapp/README.md" },
+        { "type": "file_contains", "target": "/home/student/webapp/README.md", "expectedValue": "# WebApp Project" }
+      ],
+      "successMessageFa": "فایل README.md پروژه هم آماده شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: مشاهده نمای درختی پروژه با tree",
+      "lessonFa": "دستور tree کل ساختار پوشه‌ها و فایل‌های پروژه را به‌صورت یک درخت گرافیکی زیبا در ترمینال رسم می‌کند و تعداد پوشه‌ها و فایل‌ها را می‌شمارد.",
+      "taskFa": "ساختار کامل پوشه webapp را با دستور tree نمایش دهید.",
+      "hintsFa": [
+        "دستور tree webapp را اجرا کنید."
+      ],
+      "solutionCommand": "tree webapp",
+      "checks": [
+        { "type": "command_matches", "target": "^tree\\s+webapp" },
+        { "type": "stdout_contains", "target": "components" },
+        { "type": "stdout_contains", "target": "README.md" }
+      ],
+      "successMessageFa": "فوق‌العاده! اسکلت استاندارد پروژه وب در چند ثانیه آماده کار است."
+    }
+  ]
+}

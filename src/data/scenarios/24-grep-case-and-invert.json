@@ -1,0 +1,108 @@
+{
+  "id": "24-grep-case-and-invert",
+  "titleFa": "ماموریت ۲۴: جستجوی هوشمند و فیلتر معکوس با grep",
+  "descriptionFa": "لاگ احراز هویت سرور پر از پیام‌های DEBUG است و خطاها با حروف بزرگ و کوچک متفاوت (error، Error و ERROR) ثبت شده‌اند. با فلگ‌های پیشرفته grep لاگ را تمیز و تحلیل می‌کنید.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "xpReward": 180,
+  "taughtCommands": ["grep", "wc"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "logs": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "auth.log": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "INFO Auth service ready\nDEBUG Cache warm-up started\nerror Invalid token for user ali\nINFO Login success: sara\nDEBUG Session heartbeat ok\nError Password expired for user reza\nERROR Too many failed attempts from 10.0.0.9\nDEBUG Closing idle socket\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: جستجوی غیرحساس به حروف با -i",
+      "lessonFa": "دستور grep به‌صورت پیش‌فرض به بزرگی و کوچکی حروف حساس است. با فلگ -i (مخفف ignore-case) هر سه حالت error، Error و ERROR پیدا می‌شوند.",
+      "taskFa": "تمام خطوط شامل کلمه error (صرف‌نظر از حروف بزرگ یا کوچک) را در logs/auth.log پیدا کنید.",
+      "hintsFa": [
+        "از فلگ -i در دستور grep استفاده کنید.",
+        "دستور grep -i \"error\" logs/auth.log را اجرا کنید."
+      ],
+      "solutionCommand": "grep -i \"error\" logs/auth.log",
+      "checks": [
+        { "type": "command_matches", "target": "grep\\s+.*-i" },
+        { "type": "stdout_contains", "target": "Invalid token" },
+        { "type": "stdout_contains", "target": "Too many failed attempts" }
+      ],
+      "successMessageFa": "عالی! هیچ‌کدام از سه خطا به خاطر تفاوت حروف بزرگ و کوچک از دست نرفت."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: نمایش شماره خطوط خطا با -in",
+      "lessonFa": "برای گزارش دقیق به تیم برنامه‌نویسی، دانستن شماره خط ضروری است. می‌توانید فلگ‌های -i و -n را به‌صورت -in ترکیب کنید.",
+      "taskFa": "خطوط شامل error را در logs/auth.log به‌صورت غیرحساس به حروف همراه با شماره خط نمایش دهید.",
+      "hintsFa": [
+        "فلگ‌های -i و -n را کنار هم به شکل -in بنویسید.",
+        "دستور grep -in \"error\" logs/auth.log را اجرا کنید."
+      ],
+      "solutionCommand": "grep -in \"error\" logs/auth.log",
+      "checks": [
+        { "type": "command_matches", "target": "grep\\s+.*-(in|ni)" },
+        { "type": "stdout_contains", "target": "3:error Invalid token" },
+        { "type": "stdout_contains", "target": "7:ERROR Too many failed attempts" }
+      ],
+      "successMessageFa": "دقیقاً! حالا مشخص است خطاها در خطوط ۳، ۶ و ۷ رخ داده‌اند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: حذف پیام‌های اضافی با فیلتر معکوس (-v)",
+      "lessonFa": "فلگ -v (مخفف invert-match) برعکس عمل می‌کند و فقط خطوطی را نگه می‌دارد که الگو در آن‌ها نباشد. این روش برای حذف نویزهای DEBUG عالی است.",
+      "taskFa": "تمام خطوط غیر از DEBUG را از logs/auth.log جدا کرده و داخل فایل logs/clean.log ذخیره کنید.",
+      "hintsFa": [
+        "از grep -v \"DEBUG\" استفاده کنید و خروجی را با > ذخیره کنید.",
+        "دستور grep -v \"DEBUG\" logs/auth.log > logs/clean.log را اجرا کنید."
+      ],
+      "solutionCommand": "grep -v \"DEBUG\" logs/auth.log > logs/clean.log",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/logs/clean.log" },
+        { "type": "file_contains", "target": "/home/student/logs/clean.log", "expectedValue": "Login success: sara" },
+        { "type": "file_contains", "target": "/home/student/logs/clean.log", "expectedValue": "ERROR Too many failed attempts" }
+      ],
+      "successMessageFa": "فایل logs/clean.log بدون هیچ پیام DEBUG اضافی ساخته شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: شمارش خطوط لاگ تمیزشده",
+      "lessonFa": "بیایید با wc -l ببینیم پس از حذف خطوط DEBUG چند خط مهم در فایل logs/clean.log باقی مانده است.",
+      "taskFa": "تعداد خطوط فایل logs/clean.log را با wc -l بشمارید.",
+      "hintsFa": [
+        "دستور wc -l را روی فایل logs/clean.log اجرا کنید.",
+        "دستور wc -l logs/clean.log را اجرا کنید."
+      ],
+      "solutionCommand": "wc -l logs/clean.log",
+      "checks": [
+        { "type": "command_matches", "target": "wc\\s+-l\\s+logs/clean\\.log" },
+        { "type": "stdout_contains", "target": "5" }
+      ],
+      "successMessageFa": "آفرین! از ۸ خط اولیه، ۵ خط کلیدی باقی ماند و تسلط شما بر grep کامل‌تر شد."
+    }
+  ]
+}

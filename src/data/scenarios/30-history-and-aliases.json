@@ -1,0 +1,107 @@
+{
+  "id": "30-history-and-aliases",
+  "titleFa": "ماموریت ۳۰: سرعت‌بخشیدن به کار با alias و history",
+  "descriptionFa": "تایپ کردن مداوم دستورهای طولانی وقت‌گیر است. در این ماموریت یاد می‌گیرید از نام‌های مستعار (Alias) تعریف‌شده در شل استفاده کنید و تاریخچه دستورات قبلی را با history مرور کنید.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 6,
+  "xpReward": 160,
+  "taughtCommands": ["alias", "history", "ls"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              ".env": {
+                "type": "file",
+                "permissions": "rw-------",
+                "content": "APP_ENV=staging\n"
+              },
+              "app.js": {
+                "type": "file",
+                "permissions": "rw-r--r--",
+                "content": "console.log('LinuCMD');\n"
+              },
+              "notes.md": {
+                "type": "file",
+                "permissions": "rw-r--r--",
+                "content": "# Daily Notes\n"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: مشاهده میان‌برهای فعال شل با alias",
+      "lessonFa": "دستور alias بدون آرگومان، فهرست تمام میان‌برهای فعال در ترمینال شما را نشان می‌دهد؛ مثلاً ll معمولاً معادل ls -la تعریف می‌شود.",
+      "taskFa": "فهرست aliasهای تعریف‌شده در این ترمینال را مشاهده کنید.",
+      "hintsFa": [
+        "دستور alias را بدون آرگومان اجرا کنید."
+      ],
+      "solutionCommand": "alias",
+      "checks": [
+        { "type": "command_matches", "target": "^alias\\b" },
+        { "type": "stdout_contains", "target": "alias ll='ls -la'" }
+      ],
+      "successMessageFa": "عالی! می‌بینید که ll معادل ls -la و la معادل ls -a آماده استفاده هستند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: استفاده از میان‌بر ll برای نمایش کامل فایل‌ها",
+      "lessonFa": "به جای تایپ کردن ls -la، کافی است فقط دو حرف ll را بزنید تا تمام فایل‌ها از جمله فایل مخفی .env همراه با مجوزها نمایش داده شوند.",
+      "taskFa": "با اجرای میان‌بر ll فهرست کامل فایل‌های پوشه فعلی را ببینید.",
+      "hintsFa": [
+        "کافی است عبارت ll را تایپ کنید و Enter بزنید.",
+        "دستور ll را اجرا کنید."
+      ],
+      "solutionCommand": "ll",
+      "checks": [
+        { "type": "command_matches", "target": "^ls\\s+-la" },
+        { "type": "stdout_contains", "target": ".env" },
+        { "type": "stdout_contains", "target": "app.js" }
+      ],
+      "successMessageFa": "دیدید چقدر سریع‌تر شد؟ شل به‌صورت خودکار ll را به ls -la ترجمه کرد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: استفاده از میان‌بر la برای لیست فشرده با فایل‌های مخفی",
+      "lessonFa": "میان‌بر la معادل ls -a است و تمام فایل‌ها (حتی فایل‌های نقطه‌دار) را در یک خط فشرده نشان می‌دهد.",
+      "taskFa": "میان‌بر la را اجرا کنید تا لیست فشرده فایل‌ها شامل فایل مخفی .env را ببینید.",
+      "hintsFa": [
+        "دستور la را اجرا کنید."
+      ],
+      "solutionCommand": "la",
+      "checks": [
+        { "type": "command_matches", "target": "^ls\\s+-a" },
+        { "type": "stdout_contains", "target": ".env" }
+      ],
+      "successMessageFa": "عالی! حالا با هر دو میان‌بر محبوب ll و la آشنا شدید."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: مرور تاریخچه دستورات با history",
+      "lessonFa": "دستور history فهرست شماره‌گذاری‌شده دستوراتی را که در این نشست اجرا کرده‌اید نمایش می‌دهد؛ ابزاری عالی برای یادآوری دستورات قبلی و مستندسازی کارها.",
+      "taskFa": "تاریخچه دستورات اجراشده را با دستور history نمایش دهید.",
+      "hintsFa": [
+        "دستور history را تایپ و اجرا کنید."
+      ],
+      "solutionCommand": "history",
+      "checks": [
+        { "type": "command_matches", "target": "^history\\b" },
+        { "type": "stdout_contains", "target": "alias" }
+      ],
+      "successMessageFa": "تبریک! تاریخچه کارهای شما دقیق ثبت شده است و با کلیدهای جهت‌نما یا history همیشه در دسترس است."
+    }
+  ]
+}

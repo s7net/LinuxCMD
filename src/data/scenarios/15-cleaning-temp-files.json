@@ -1,0 +1,130 @@
+{
+  "id": "15-cleaning-temp-files",
+  "titleFa": "ماموریت ۱۵: پاک‌سازی ایمن فایل‌ها و پوشه‌های اضافی (rm)",
+  "descriptionFa": "در ترمینال لینوکس سطل زباله (Recycle Bin) وجود ندارد؛ هر فایلی که با rm پاک شود برای همیشه حذف می‌شود. در این ماموریت روش ایمن و اصولی پاک‌سازی فایل‌های موقت را تمرین می‌کنید.",
+  "difficulty": "beginner",
+  "estimatedMinutes": 5,
+  "xpReward": 120,
+  "taughtCommands": ["ls", "rm"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "workspace": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "main.py": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "print('Hello LinuCMD')\n"
+                  },
+                  "important.txt": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "Do not delete this file!\n"
+                  },
+                  "debug.tmp": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "temp trace 001\n"
+                  },
+                  "old_cache": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "a.cache": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "cached\n"
+                      },
+                      "b.cache": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "cached\n"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: بررسی محتویات پیش از حذف",
+      "lessonFa": "قانون طلایی پاک‌سازی در لینوکس: قبل از اجرای rm، همیشه با ls ببینید دقیقاً چه فایل‌هایی در آن پوشه هستند تا اشتباهی فایل مهمی را پاک نکنید.",
+      "taskFa": "فهرست فایل‌های داخل پوشه workspace را با دستور ls ببینید.",
+      "hintsFa": [
+        "نام پوشه workspace را به ls بدهید.",
+        "دستور ls workspace را اجرا کنید."
+      ],
+      "solutionCommand": "ls workspace",
+      "checks": [
+        { "type": "command_matches", "target": "^ls\\s+.*workspace" },
+        { "type": "stdout_contains", "target": "debug.tmp" }
+      ],
+      "successMessageFa": "خوب است! می‌بینیم که فقط debug.tmp و پوشه old_cache اضافی هستند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: حذف یک فایل موقت",
+      "lessonFa": "برای حذف یک فایل معمولی کافی است دستور rm و مسیر دقیق فایل را بنویسید. مراقب باشید به فایل‌های main.py و important.txt دست نزنید.",
+      "taskFa": "فایل موقت workspace/debug.tmp را با دستور rm حذف کنید.",
+      "hintsFa": [
+        "مسیر دقیق فایل workspace/debug.tmp را بعد از rm بنویسید.",
+        "دستور rm workspace/debug.tmp را اجرا کنید."
+      ],
+      "solutionCommand": "rm workspace/debug.tmp",
+      "checks": [
+        { "type": "path_not_exists", "target": "/home/student/workspace/debug.tmp" },
+        { "type": "path_exists", "target": "/home/student/workspace/main.py" }
+      ],
+      "successMessageFa": "فایل debug.tmp تمیز حذف شد و کدهای اصلی سالم ماندند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: حذف یک پوشه غیرخالی با rm -r",
+      "lessonFa": "دستور rm به تنهایی پوشه‌ها را پاک نمی‌کند تا از حذف تصادفی جلوگیری شود. برای پاک کردن پوشه old_cache و تمام فایل‌های داخلش، باید فلگ -r (بازگشتی) را اضافه کنید.",
+      "taskFa": "پوشه workspace/old_cache را با دستور rm -r حذف کنید.",
+      "hintsFa": [
+        "از فلگ -r (یا -rf) در کنار rm استفاده کنید.",
+        "دستور rm -r workspace/old_cache را اجرا کنید."
+      ],
+      "solutionCommand": "rm -r workspace/old_cache",
+      "checks": [
+        { "type": "path_not_exists", "target": "/home/student/workspace/old_cache" },
+        { "type": "path_exists", "target": "/home/student/workspace/important.txt" }
+      ],
+      "successMessageFa": "پوشه کش قدیمی با تمام محتویاتش پاک شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: بررسی نهایی محیط کار",
+      "lessonFa": "در نهایت یک بار دیگر ls می‌گیریم تا مطمئن شویم فقط فایل‌های اصلی و مهم باقی مانده‌اند.",
+      "taskFa": "محتوای نهایی پوشه workspace را با ls بررسی کنید.",
+      "hintsFa": [
+        "دستور ls workspace را اجرا کنید."
+      ],
+      "solutionCommand": "ls workspace",
+      "checks": [
+        { "type": "command_matches", "target": "^ls\\s+.*workspace" },
+        { "type": "stdout_contains", "target": "important.txt" }
+      ],
+      "successMessageFa": "آفرین! محیط کار تمیز شد و تمام فایل‌های مهم دست‌نخورده باقی ماندند."
+    }
+  ]
+}

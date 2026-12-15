@@ -1,0 +1,114 @@
+{
+  "id": "28-chmod-numeric-mastery",
+  "titleFa": "ماموریت ۲۸: تسلط بر کدهای عددی مجوزها (chmod)",
+  "descriptionFa": "در پوشه deploy یک کلید خصوصی SSH و یک اسکریپت استقرار وجود دارد که مجوزهایشان غیراستاندارد است. یاد می‌گیرید با کدهای عددی ۶۰۰، ۶۴۴ و ۷۵۵ امنیت فایل‌ها را تنظیم کنید.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "xpReward": 190,
+  "taughtCommands": ["chmod", "ls", "stat"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "deploy": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "id_rsa": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "-----BEGIN OPENSSH PRIVATE KEY-----\nMOCK-KEY-DATA\n-----END OPENSSH PRIVATE KEY-----\n"
+                  },
+                  "start.sh": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "#!/bin/bash\necho \"Service starting...\"\n"
+                  },
+                  "app.conf": {
+                    "type": "file",
+                    "permissions": "rwxrwxrwx",
+                    "content": "ENV=production\nPORT=3000\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: بازرسی مجوزهای فعلی با ls -l",
+      "lessonFa": "قبل از تغییر مجوزها، با ls -l وضعیت فعلی دسترسی‌ها را می‌بینیم. یادتان باشد: خواندن (r=4)، نوشتن (w=2) و اجرا (x=1) است.",
+      "taskFa": "فهرست کامل فایل‌های پوشه deploy همراه با مجوزهایشان را با ls -l نمایش دهید.",
+      "hintsFa": [
+        "دستور ls -l را روی پوشه deploy اجرا کنید.",
+        "دستور ls -l deploy را اجرا کنید."
+      ],
+      "solutionCommand": "ls -l deploy",
+      "checks": [
+        { "type": "command_matches", "target": "^ls\\s+-l\\s+deploy" },
+        { "type": "stdout_contains", "target": "id_rsa" },
+        { "type": "stdout_contains", "target": "start.sh" }
+      ],
+      "successMessageFa": "می‌بینید که id_rsa برای بقیه قابل خواندن است، start.sh مجوز اجرا ندارد و app.conf کاملاً باز (777) است!"
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: قفل کردن کلید خصوصی با کد 600",
+      "lessonFa": "کد ۶۰۰ یعنی فقط مالک فایل مجوز خواندن و نوشتن (4+2=6) دارد و گروه و سایر کاربران هیچ دسترسی ندارند (rw-------). سرویس SSH بدون مجوز ۶۰۰ کلید خصوصی را رد می‌کند.",
+      "taskFa": "مجوز فایل deploy/id_rsa را با chmod به 600 تغییر دهید.",
+      "hintsFa": [
+        "از دستور chmod 600 همراه با مسیر فایل استفاده کنید.",
+        "دستور chmod 600 deploy/id_rsa را اجرا کنید."
+      ],
+      "solutionCommand": "chmod 600 deploy/id_rsa",
+      "checks": [
+        { "type": "permission_equals", "target": "/home/student/deploy/id_rsa", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "عالی! کلید خصوصی id_rsa امن شد و فقط مالک آن می‌تواند فایل را بخواند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: دادن مجوز اجرای استاندارد 755 به اسکریپت",
+      "lessonFa": "کد ۷۵۵ یعنی مالک دسترسی کامل (rwx=7) دارد و گروه و بقیه فقط می‌توانند فایل را بخوانند و اجرا کنند (r-x=5). این استانداردترین مجوز برای اسکریپت‌ها و پوشه‌هاست.",
+      "taskFa": "مجوز فایل deploy/start.sh را به 755 تغییر دهید.",
+      "hintsFa": [
+        "از دستور chmod 755 برای deploy/start.sh استفاده کنید.",
+        "دستور chmod 755 deploy/start.sh را اجرا کنید."
+      ],
+      "solutionCommand": "chmod 755 deploy/start.sh",
+      "checks": [
+        { "type": "permission_equals", "target": "/home/student/deploy/start.sh", "expectedValue": "rwxr-xr-x" }
+      ],
+      "successMessageFa": "اسکریپت start.sh اکنون با مجوز rwxr-xr-x آماده اجراست."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: اصلاح فایل تنظیمات به 644 و بررسی با stat",
+      "lessonFa": "فایل‌های پیکربندی معمولی باید مجوز ۶۴۴ (rw-r--r--) داشته باشند تا فقط مالک بتواند آن‌ها را ویرایش کند. ابتدا مجوز deploy/app.conf را به 644 تغییر دهید تا امنیت پوشه کامل شود.",
+      "taskFa": "مجوز فایل deploy/app.conf را به 644 تغییر دهید و با stat آن را بررسی کنید.",
+      "hintsFa": [
+        "می‌توانید ابتدا chmod 644 deploy/app.conf و سپس stat deploy/app.conf را اجرا کنید (یا با && ترکیب کنید).",
+        "دستور chmod 644 deploy/app.conf && stat deploy/app.conf را اجرا کنید."
+      ],
+      "solutionCommand": "chmod 644 deploy/app.conf && stat deploy/app.conf",
+      "checks": [
+        { "type": "permission_equals", "target": "/home/student/deploy/app.conf", "expectedValue": "rw-r--r--" },
+        { "type": "stdout_contains", "target": "-rw-r--r--" }
+      ],
+      "successMessageFa": "فوق‌العاده! تمام مجوزهای عددی ۶۰۰، ۷۵۵ و ۶۴۴ را با دقت مهندسی تنظیم کردید."
+    }
+  ]
+}

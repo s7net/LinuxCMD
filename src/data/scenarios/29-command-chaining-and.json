@@ -1,0 +1,80 @@
+{
+  "id": "29-command-chaining-and",
+  "titleFa": "ماموریت ۲۹: اجرای زنجیره‌ای شرطی دستورات با &&",
+  "descriptionFa": "در اسکریپت‌های استقرار، اگر دستور اول با خطا متوقف شود، دستور بعدی نباید اجرا شود. عملگر && تضمین می‌کند دستور دوم فقط در صورت موفقیت دستور اول اجرا شود.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "xpReward": 190,
+  "taughtCommands": ["mkdir", "cd", "touch", "echo"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {}
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: ساخت پوشه و ورود فوری با &&",
+      "lessonFa": "یکی از پرکاربردترین الگوهای روزمره لینوکس، ساخت یک پوشه و رفتن به داخل آن در یک خط است: اگر mkdir موفق شد، بلافاصله cd اجرا می‌شود.",
+      "taskFa": "در یک خط با استفاده از &&، پوشه تودرتوی release/v1 را بسازید و وارد آن شوید.",
+      "hintsFa": [
+        "از mkdir -p release/v1 همراه با && و cd release/v1 استفاده کنید.",
+        "دستور mkdir -p release/v1 && cd release/v1 را اجرا کنید."
+      ],
+      "solutionCommand": "mkdir -p release/v1 && cd release/v1",
+      "checks": [
+        { "type": "command_matches", "target": "&&" },
+        { "type": "path_exists", "target": "/home/student/release/v1" },
+        { "type": "cwd_equals", "target": "/home/student/release/v1" }
+      ],
+      "successMessageFa": "عالی! هم پوشه ساخته شد و هم بدون زدن دستور دوم وارد /home/student/release/v1 شدید."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: ساخت فایل و نوشتن متن در یک زنجیره",
+      "lessonFa": "می‌توانیم touch و echo را با && زنجیر کنیم تا ابتدا فایل ایجاد شود و بلافاصله نسخه انتشار داخل آن ثبت شود.",
+      "taskFa": "در یک خط با &&، فایل CHANGELOG.md را با touch بسازید و سپس عبارت v1.0.0 ready را با echo داخل آن بنویسید.",
+      "hintsFa": [
+        "دو دستور touch CHANGELOG.md و echo \"v1.0.0 ready\" > CHANGELOG.md را با && وصل کنید.",
+        "دستور touch CHANGELOG.md && echo \"v1.0.0 ready\" > CHANGELOG.md را اجرا کنید."
+      ],
+      "solutionCommand": "touch CHANGELOG.md && echo \"v1.0.0 ready\" > CHANGELOG.md",
+      "checks": [
+        { "type": "command_matches", "target": "&&" },
+        { "type": "path_exists", "target": "/home/student/release/v1/CHANGELOG.md" },
+        { "type": "file_contains", "target": "/home/student/release/v1/CHANGELOG.md", "expectedValue": "v1.0.0 ready" }
+      ],
+      "successMessageFa": "دقیقاً! فایل تغییرات ساخته و مقداردهی شد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: زنجیره سه‌مرحله‌ای ساخت، ورود و ثبت وضعیت",
+      "lessonFa": "محدودیتی در تعداد && نیست؛ می‌توانید سه دستور را پشت سر هم ببندید تا کل یک کار چندمرحله‌ای به‌صورت ایمن و پیوسته اجرا شود.",
+      "taskFa": "در یک خط با &&، پوشه notes را بسازید، وارد آن شوید و عبارت Deploy OK را در فایل status.txt ذخیره کنید.",
+      "hintsFa": [
+        "سه دستور mkdir notes و cd notes و echo \"Deploy OK\" > status.txt را با && به هم متصل کنید.",
+        "دستور mkdir notes && cd notes && echo \"Deploy OK\" > status.txt را اجرا کنید."
+      ],
+      "solutionCommand": "mkdir notes && cd notes && echo \"Deploy OK\" > status.txt",
+      "checks": [
+        { "type": "command_matches", "target": "&&.*&&" },
+        { "type": "cwd_equals", "target": "/home/student/release/v1/notes" },
+        { "type": "file_contains", "target": "/home/student/release/v1/notes/status.txt", "expectedValue": "Deploy OK" }
+      ],
+      "successMessageFa": "تبریک! حالا مثل یک حرفه‌ای با زنجیره‌سازی شرطی در زمان و تایپ صرفه‌جویی می‌کنید."
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "id": "14-copying-folders-safely",
+  "titleFa": "ماموریت ۱۴: کپی کردن فایل‌ها و پوشه‌های کامل (cp)",
+  "descriptionFa": "پیش از تغییر تنظیمات سرور یا به‌روزرسانی سایت، همیشه باید نسخه پشتیبان (Backup) بگیرید. با دستور cp یاد می‌گیرید از تک‌فایل‌ها و پوشه‌های کامل کپی ایمن تهیه کنید.",
+  "difficulty": "beginner",
+  "estimatedMinutes": 5,
+  "xpReward": 120,
+  "taughtCommands": ["cp", "ls", "tree"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "configs": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "nginx.conf": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "server {\n  listen 80;\n  server_name linucmd.ir;\n}\n"
+                  },
+                  "app.conf": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "debug=false\n"
+                  }
+                }
+              },
+              "site": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "index.html": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "<h1>LinuCMD</h1>\n"
+                  },
+                  "assets": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "logo.svg": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "<svg></svg>\n"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: تهیه بکاپ از فایل تنظیمات",
+      "lessonFa": "دستور cp (مخفف copy) یک نسخه کپی از فایل می‌سازد و فایل اصلی را دست‌نخورده نگه می‌دارد. افزودن پسوند .bak در انتهای نام نسخه پشتیبان یک عادت بسیار خوب بین مدیران سرور است.",
+      "taskFa": "یک کپی از configs/nginx.conf با نام configs/nginx.conf.bak بسازید.",
+      "hintsFa": [
+        "ابتدا مسیر فایل اصلی و سپس مسیر فایل کپی را به cp بدهید.",
+        "دستور cp configs/nginx.conf configs/nginx.conf.bak را اجرا کنید."
+      ],
+      "solutionCommand": "cp configs/nginx.conf configs/nginx.conf.bak",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/configs/nginx.conf" },
+        { "type": "path_exists", "target": "/home/student/configs/nginx.conf.bak" }
+      ],
+      "successMessageFa": "عالی! نسخه پشتیبان nginx.conf.bak در کنار فایل اصلی ذخیره شد."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: کپی کردن یک پوشه کامل با زیرپوشه‌ها",
+      "lessonFa": "اگر cp را بدون فلگ روی یک پوشه اجرا کنید، خطا می‌دهد. برای کپی کردن پوشه به همراه تمام فایل‌ها و زیرپوشه‌های داخلش باید از فلگ -r (مخفف recursive / بازگشتی) استفاده کنید.",
+      "taskFa": "پوشه site را با تمام محتویاتش به نام site_backup کپی کنید.",
+      "hintsFa": [
+        "از فلگ -r در کنار cp استفاده کنید.",
+        "دستور cp -r site site_backup را اجرا کنید."
+      ],
+      "solutionCommand": "cp -r site site_backup",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/site_backup/index.html" },
+        { "type": "path_exists", "target": "/home/student/site_backup/assets/logo.svg" }
+      ],
+      "successMessageFa": "فوق‌العاده! کل پوشه site همراه با زیرپوشه assets در site_backup کپی شد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: بررسی کامل بودن نسخه پشتیبان",
+      "lessonFa": "همیشه بعد از گرفتن بکاپ پوشه، با tree بررسی کنید که زیرپوشه‌ها و فایل‌های عمیق‌تر هم درست کپی شده‌اند.",
+      "taskFa": "ساختار پوشه site_backup را با دستور tree نمایش دهید.",
+      "hintsFa": [
+        "نام پوشه جدید را به tree بدهید.",
+        "دستور tree site_backup را اجرا کنید."
+      ],
+      "solutionCommand": "tree site_backup",
+      "checks": [
+        { "type": "command_matches", "target": "^tree\\s+site_backup" },
+        { "type": "stdout_contains", "target": "logo.svg" }
+      ],
+      "successMessageFa": "تبریک! نسخه پشتیبان شما کامل و سالم است و حالا می‌توانید با خیال راحت روی سایت کار کنید."
+    }
+  ]
+}

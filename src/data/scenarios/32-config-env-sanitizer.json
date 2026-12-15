@@ -1,0 +1,107 @@
+{
+  "id": "32-config-env-sanitizer",
+  "titleFa": "ماموریت ۳۲: ممیزی و اصلاح فایل تنظیمات .env",
+  "descriptionFa": "پروژه آماده استقرار روی سرور اصلی است، اما فایل app/.env هنوز روی حالت development و DEBUG=true قرار دارد و شامل کامنت‌های اضافی است. آن را برای محیط تولید پاک‌سازی و آماده می‌کنید.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "xpReward": 200,
+  "taughtCommands": ["grep", "sed", "cat"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "app": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  ".env": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "# Application environment\nAPP_ENV=development\nDEBUG=true\nAPI_URL=https://api.example.ir\n# Database settings\nDB_HOST=10.0.0.12\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: حذف خطوط کامنت با grep -v",
+      "lessonFa": "در فایل‌های پیکربندی لینوکس، خطوطی که با # شروع می‌شوند کامنت هستند. الگوی \"^#\" در grep یعنی «خطوطی که با # شروع می‌شوند» و فلگ -v آن‌ها را حذف می‌کند.",
+      "taskFa": "تمام خطوط فعال (بدون کامنت‌های شروع‌شده با #) را از فایل app/.env نمایش دهید.",
+      "hintsFa": [
+        "از grep -v \"^#\" روی فایل app/.env استفاده کنید.",
+        "دستور grep -v \"^#\" app/.env را اجرا کنید."
+      ],
+      "solutionCommand": "grep -v \"^#\" app/.env",
+      "checks": [
+        { "type": "command_matches", "target": "grep\\s+-v" },
+        { "type": "stdout_contains", "target": "APP_ENV=development" },
+        { "type": "stdout_contains", "target": "DB_HOST=10.0.0.12" }
+      ],
+      "successMessageFa": "عالی! فقط متغیرهای واقعی محیطی بدون کامنت نمایش داده شدند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: تغییر محیط به production با sed",
+      "lessonFa": "حالا خروجی تمیز grep را با پایپ به sed می‌دهیم تا مقدار development به production تبدیل شود.",
+      "taskFa": "خطوط بدون کامنت app/.env را با پایپ به sed بدهید و development را به production جایگزین کنید.",
+      "hintsFa": [
+        "خروجی grep -v \"^#\" app/.env را به sed 's/development/production/g' بفرستید.",
+        "دستور grep -v \"^#\" app/.env | sed 's/development/production/g' را اجرا کنید."
+      ],
+      "solutionCommand": "grep -v \"^#\" app/.env | sed 's/development/production/g'",
+      "checks": [
+        { "type": "command_matches", "target": "grep.*\\|\\s*sed" },
+        { "type": "stdout_contains", "target": "APP_ENV=production" }
+      ],
+      "successMessageFa": "دقیقاً! حالا فقط مانده حالت DEBUG را هم غیرفعال کنیم."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: غیرفعال کردن DEBUG و تولید فایل app/.env.prod",
+      "lessonFa": "با اضافه کردن یک مرحله sed دیگر، DEBUG=true را هم به DEBUG=false تغییر می‌دهیم و فایل آماده تولید را با > در app/.env.prod ذخیره می‌کنیم.",
+      "taskFa": "فایل app/.env.prod را بدون کامنت، با APP_ENV=production و DEBUG=false بسازید.",
+      "hintsFa": [
+        "در ادامه دستور قبلی، | sed 's/DEBUG=true/DEBUG=false/g' > app/.env.prod اضافه کنید.",
+        "دستور grep -v \"^#\" app/.env | sed 's/development/production/g' | sed 's/DEBUG=true/DEBUG=false/g' > app/.env.prod را اجرا کنید."
+      ],
+      "solutionCommand": "grep -v \"^#\" app/.env | sed 's/development/production/g' | sed 's/DEBUG=true/DEBUG=false/g' > app/.env.prod",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/app/.env.prod" },
+        { "type": "file_contains", "target": "/home/student/app/.env.prod", "expectedValue": "APP_ENV=production" },
+        { "type": "file_contains", "target": "/home/student/app/.env.prod", "expectedValue": "DEBUG=false" }
+      ],
+      "successMessageFa": "فایل app/.env.prod با تنظیمات امن محیط تولید ساخته شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: بازبینی نهایی فایل تولیدی",
+      "lessonFa": "پیش از تحویل فایل به تیم زیرساخت، یک بار کل محتوای آن را با cat می‌خوانیم.",
+      "taskFa": "محتوای فایل app/.env.prod را با cat نمایش دهید.",
+      "hintsFa": [
+        "دستور cat app/.env.prod را اجرا کنید."
+      ],
+      "solutionCommand": "cat app/.env.prod",
+      "checks": [
+        { "type": "command_matches", "target": "^cat\\s+app/\\.env\\.prod" },
+        { "type": "stdout_contains", "target": "APP_ENV=production" },
+        { "type": "stdout_contains", "target": "DEBUG=false" }
+      ],
+      "successMessageFa": "عالی! فایل تنظیمات تولید تمیز، دقیق و آماده استقرار است."
+    }
+  ]
+}

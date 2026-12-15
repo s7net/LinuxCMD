@@ -1,0 +1,141 @@
+{
+  "id": "12-visualizing-tree",
+  "titleFa": "ماموریت ۱۲: دیدن ساختار درختی پروژه (tree)",
+  "descriptionFa": "به تازگی وارد تیم توسعه یک فروشگاه اینترنتی شده‌اید. پیش از تغییر کدها، می‌خواهید نقشه کامل پوشه‌ها و فایل‌های پروژه را یک‌جا و به شکل درختی ببینید.",
+  "difficulty": "beginner",
+  "estimatedMinutes": 5,
+  "xpReward": 110,
+  "taughtCommands": ["tree", "cd", "ls"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "shop": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "README.md": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "# Shop Platform\n"
+                  },
+                  ".env": {
+                    "type": "file",
+                    "permissions": "rw-------",
+                    "content": "PORT=3000\n"
+                  },
+                  "api": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "routes.ts": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "export const routes = ['/products', '/orders'];\n"
+                      },
+                      "auth.ts": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "export function verifyToken() { return true; }\n"
+                      }
+                    }
+                  },
+                  "web": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "index.html": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "<h1>Shop</h1>\n"
+                      },
+                      "style.css": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "body { margin: 0; }\n"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: ترسیم نقشه درختی پروژه",
+      "lessonFa": "به‌جای اینکه با cd و ls وارد تک‌تک پوشه‌ها شوید، دستور tree کل ساختار زیرپوشه‌ها و فایل‌ها را به شکل یک درخت خوانا نمایش می‌دهد.",
+      "taskFa": "ساختار درختی پوشه shop را با دستور tree نمایش دهید.",
+      "hintsFa": [
+        "نام پوشه shop را بعد از دستور tree بنویسید.",
+        "دستور tree shop را اجرا کنید."
+      ],
+      "solutionCommand": "tree shop",
+      "checks": [
+        { "type": "command_matches", "target": "^tree\\s+shop\\b" },
+        { "type": "stdout_contains", "target": "routes.ts" }
+      ],
+      "successMessageFa": "چقدر تمیز! تمام زیرپوشه‌های api و web و فایل‌هایشان را یک‌جا دیدید."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: دیدن فایل‌های مخفی در نمای درختی",
+      "lessonFa": "دستور tree هم مثل ls به صورت پیش‌فرض فایل‌های مخفی (نقطه‌دار) را پنهان می‌کند. با اضافه کردن فلگ -a فایل‌های مخفی مثل .env هم در درخت دیده می‌شوند.",
+      "taskFa": "ساختار کامل پوشه shop را همراه با فایل‌های مخفی (tree -a) ببینید.",
+      "hintsFa": [
+        "فلگ -a را بین tree و shop قرار دهید.",
+        "دستور tree -a shop را اجرا کنید."
+      ],
+      "solutionCommand": "tree -a shop",
+      "checks": [
+        { "type": "command_matches", "target": "^tree\\s+-a\\s+shop" },
+        { "type": "stdout_contains", "target": ".env" }
+      ],
+      "successMessageFa": "عالی! حالا فایل مخفی .env هم در نقشه پروژه دیده می‌شود."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: رفتن مستقیم به پوشه API",
+      "lessonFa": "حالا که نقشه پروژه را می‌دانید، می‌توانید با یک دستور cd مستقیم به عمق پوشه shop/api بروید.",
+      "taskFa": "با دستور cd وارد مسیر shop/api شوید.",
+      "hintsFa": [
+        "مسیر نسبی shop/api را به cd بدهید.",
+        "دستور cd shop/api را اجرا کنید."
+      ],
+      "solutionCommand": "cd shop/api",
+      "checks": [
+        { "type": "cwd_equals", "target": "/home/student/shop/api" }
+      ],
+      "successMessageFa": "مستقیم وارد پوشه shop/api شدید."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: بررسی جزئیات فایل‌های API",
+      "lessonFa": "در پایان با ls -l جزئیات مجوزها و اندازه فایل‌های داخل پوشه فعلی را بررسی می‌کنیم.",
+      "taskFa": "فهرست کامل با جزئیات (ls -l) فایل‌های داخل shop/api را ببینید.",
+      "hintsFa": [
+        "از دستور ls با فلگ -l استفاده کنید.",
+        "دستور ls -l را اجرا کنید."
+      ],
+      "solutionCommand": "ls -l",
+      "checks": [
+        { "type": "command_matches", "target": "^ls\\s+-[a-z]*l" },
+        { "type": "stdout_contains", "target": "auth.ts" }
+      ],
+      "successMessageFa": "آفرین! حالا می‌توانید در هر پروژه ناشناسی ظرف چند ثانیه مسیرتان را پیدا کنید."
+    }
+  ]
+}

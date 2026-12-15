@@ -1,0 +1,100 @@
+{
+  "id": "27-system-health-check",
+  "titleFa": "ماموریت ۲۷: چکاپ سلامت سرور (رم، پردازش‌ها و آپتایم)",
+  "descriptionFa": "کاربران گزارش داده‌اند سایت کمی کند شده است. مانند یک مهندس DevOps، باید در کمتر از چند دقیقه آپتایم، مصرف حافظه رم، پردازش‌های فعال و زمان سرور را بررسی کنید.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 6,
+  "xpReward": 160,
+  "taughtCommands": ["uptime", "free", "ps", "date"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "README.txt": {
+                "type": "file",
+                "permissions": "rw-r--r--",
+                "content": "Server health check checklist: uptime, free -h, ps, date\n"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: بررسی آپتایم و بار پردازنده (Load Average)",
+      "lessonFa": "دستور uptime نشان می‌دهد سرور چه مدت بدون ری‌استارت روشن بوده و میانگین بار سیستم (load average) در ۱، ۵ و ۱۵ دقیقه اخیر چقدر است.",
+      "taskFa": "وضعیت آپتایم و بار سیستم را با دستور uptime بررسی کنید.",
+      "hintsFa": [
+        "فقط نام دستور uptime را تایپ و اجرا کنید.",
+        "دستور uptime را اجرا کنید."
+      ],
+      "solutionCommand": "uptime",
+      "checks": [
+        { "type": "command_matches", "target": "^uptime\\b" },
+        { "type": "stdout_contains", "target": "load average" }
+      ],
+      "successMessageFa": "سرور ۲ روز است که پایدار روشن مانده و load average بسیار پایین (0.12) است."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: بررسی حافظه رم با free -h",
+      "lessonFa": "دستور free -h میزان کل رم، رم مصرف‌شده، حافظه کش و فضای Swap را با واحدهای گیگابایت و مگابایت گزارش می‌دهد.",
+      "taskFa": "وضعیت حافظه رم سرور را به شکل خوانا با free -h مشاهده کنید.",
+      "hintsFa": [
+        "از دستور free با فلگ -h استفاده کنید.",
+        "دستور free -h را اجرا کنید."
+      ],
+      "solutionCommand": "free -h",
+      "checks": [
+        { "type": "command_matches", "target": "^free\\s+-h" },
+        { "type": "stdout_contains", "target": "15Gi" },
+        { "type": "stdout_contains", "target": "Swap:" }
+      ],
+      "successMessageFa": "عالی! از ۱۵ گیگابایت رم، ۱۱ گیگابایت در دسترس است و Swap هم مصرف نشده."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: مشاهده پردازش‌های در حال اجرا با ps",
+      "lessonFa": "دستور ps (معمولاً با فلگ‌های ps aux) لیست پردازش‌های زنده، شماره PID، کاربر اجراکننده و درصد مصرف CPU و رم هر پردازش را نشان می‌دهد.",
+      "taskFa": "لیست پردازش‌های فعال سرور را با ps aux بررسی کنید تا از اجرای وب‌سرور nginx مطمئن شوید.",
+      "hintsFa": [
+        "از دستور ps یا ps aux استفاده کنید.",
+        "دستور ps aux را اجرا کنید."
+      ],
+      "solutionCommand": "ps aux",
+      "checks": [
+        { "type": "command_matches", "target": "^ps\\b" },
+        { "type": "stdout_contains", "target": "nginx: worker process" }
+      ],
+      "successMessageFa": "وب‌سرور nginx و سرویس sshd هر دو فعال و بدون مصرف غیرعادی هستند."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: ثبت زمان چکاپ با date",
+      "lessonFa": "در گزارش‌های عملیاتی، ثبت دقیق ساعت و تاریخ بررسی ضروری است. دستور date زمان فعلی سیستم را چاپ می‌کند و می‌توانیم آن را با > در فایل ذخیره کنیم.",
+      "taskFa": "زمان فعلی سرور را با date داخل فایل health-check.txt ثبت کنید.",
+      "hintsFa": [
+        "خروجی دستور date را با > به health-check.txt بفرستید.",
+        "دستور date > health-check.txt را اجرا کنید."
+      ],
+      "solutionCommand": "date > health-check.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/health-check.txt" },
+        { "type": "file_contains", "target": "/home/student/health-check.txt", "expectedValue": "GMT" }
+      ],
+      "successMessageFa": "چکاپ سلامت سرور با موفقیت ثبت شد! آماده عملیات‌های حرفه‌ای‌تر هستید."
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "id": "39-security-audit-permissions",
+  "titleFa": "ماموریت ۳۹: ممیزی امنیتی کلیدهای SSH و اسکریپت‌های سرور",
+  "descriptionFa": "در ممیزی امنیتی سرور مشخص شده که کلید خصوصی SSH بیش از حد باز است (خطر افشا) و اسکریپت بکاپ شبانه به دلیل نداشتن مجوز اجرا از کار افتاده است. هر دو مشکل را پیدا و برطرف کنید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 9,
+  "xpReward": 260,
+  "taughtCommands": ["find", "stat", "chmod", "ls"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              ".ssh": {
+                "type": "dir",
+                "permissions": "rwx------",
+                "children": {
+                  "id_rsa": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "-----BEGIN OPENSSH PRIVATE KEY-----\nMOCK-KEY-DATA-DO-NOT-SHARE\n-----END OPENSSH PRIVATE KEY-----\n"
+                  },
+                  "config": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "Host prod\n  HostName 10.20.30.40\n  User deploy\n"
+                  }
+                }
+              },
+              "scripts": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "backup.sh": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "#!/bin/bash\necho \"Running nightly backup...\"\n"
+                  },
+                  "cleanup.sh": {
+                    "type": "file",
+                    "permissions": "rwxr-xr-x",
+                    "content": "#!/bin/bash\necho \"Cleaning temp files...\"\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: کشف اسکریپت‌های شل در پوشه scripts",
+      "lessonFa": "برای ممیزی فایل‌های اجرایی، ابتدا باید همه اسکریپت‌های با پسوند .sh را با دستور find پیدا کنیم.",
+      "taskFa": "تمام فایل‌های با پسوند .sh را در پوشه scripts پیدا کنید.",
+      "hintsFa": [
+        "از دستور find همراه با گزینه -name \"*.sh\" استفاده کنید.",
+        "دستور find scripts -name \"*.sh\" را اجرا کنید."
+      ],
+      "solutionCommand": "find scripts -name \"*.sh\"",
+      "checks": [
+        { "type": "command_matches", "target": "find\\s+scripts\\s+-name\\s+[\"']\\*\\.sh[\"']" },
+        { "type": "stdout_contains", "target": "backup.sh" }
+      ],
+      "successMessageFa": "دو اسکریپت backup.sh و cleanup.sh شناسایی شدند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: بررسی مجوز کلید خصوصی SSH با stat",
+      "lessonFa": "دستور stat جزئیات دقیق یک فایل از جمله مجوزهای فعلی آن را نمایش می‌دهد. کلید خصوصی SSH هرگز نباید برای سایر کاربران قابل خواندن باشد.",
+      "taskFa": "اطلاعات و مجوزهای فایل .ssh/id_rsa را با دستور stat بررسی کنید.",
+      "hintsFa": [
+        "نام مسیر .ssh/id_rsa را به دستور stat بدهید.",
+        "دستور stat .ssh/id_rsa را اجرا کنید."
+      ],
+      "solutionCommand": "stat .ssh/id_rsa",
+      "checks": [
+        { "type": "command_matches", "target": "^stat\\s+\\.ssh/id_rsa" },
+        { "type": "stdout_contains", "target": "id_rsa" }
+      ],
+      "successMessageFa": "مجوز فعلی rw-r--r-- (644) است که از نظر SSH ناامن محسوب می‌شود."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: قفل کردن دسترسی کلید خصوصی به 600",
+      "lessonFa": "کلید خصوصی SSH باید فقط برای مالک آن قابل خواندن و نوشتن باشد (rw------- یا کد عددی 600). در غیر این صورت سرویس SSH از پذیرفتن آن خودداری می‌کند.",
+      "taskFa": "مجوز فایل .ssh/id_rsa را با دستور chmod به 600 تغییر دهید.",
+      "hintsFa": [
+        "از chmod 600 روی مسیر .ssh/id_rsa استفاده کنید.",
+        "دستور chmod 600 .ssh/id_rsa را اجرا کنید."
+      ],
+      "solutionCommand": "chmod 600 .ssh/id_rsa",
+      "checks": [
+        { "type": "permission_equals", "target": "/home/student/.ssh/id_rsa", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "بسیار عالی! کلید خصوصی حالا کاملاً ایمن است و فقط مالک به آن دسترسی دارد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: فعال‌سازی مجوز اجرای اسکریپت بکاپ",
+      "lessonFa": "اسکریپت scripts/backup.sh مجوز اجرا ندارد. با تنظیم مجوز 755 (rwxr-xr-x) هم مالک می‌تواند آن را ویرایش و اجرا کند و هم سایرین اجازه اجرای آن را خواهند داشت.",
+      "taskFa": "مجوز فایل scripts/backup.sh را به 755 تغییر دهید تا قابل اجرا شود.",
+      "hintsFa": [
+        "از دستور chmod 755 برای فایل scripts/backup.sh استفاده کنید.",
+        "دستور chmod 755 scripts/backup.sh را اجرا کنید."
+      ],
+      "solutionCommand": "chmod 755 scripts/backup.sh",
+      "checks": [
+        { "type": "permission_equals", "target": "/home/student/scripts/backup.sh", "expectedValue": "rwxr-xr-x" }
+      ],
+      "successMessageFa": "ممیزی امنیتی با موفقیت تمام شد! هم کلید SSH ایمن شد و هم اسکریپت بکاپ آماده اجراست."
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "id": "11-counting-words-and-lines",
+  "titleFa": "ماموریت ۱۱: شمارش خطوط و کلمات در ترمینال (wc)",
+  "descriptionFa": "تیم محتوا و پشتیبانی از شما آمار دقیق فایل‌های متنی (تعداد کاربران ثبت‌شده و تعداد کلمات یک مقاله) را می‌خواهند. با دستور wc بدون باز کردن هیچ ویرایشگری آمار دقیق بگیرید.",
+  "difficulty": "beginner",
+  "estimatedMinutes": 5,
+  "xpReward": 110,
+  "taughtCommands": ["wc", "cat"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "docs": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "users.txt": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "sara\nali\nreza\nneda\nmina\n"
+                  },
+                  "article.txt": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "Linux is an open source operating system.\nDevelopers love the terminal for daily tasks.\nCommands are fast reliable and easy to combine.\nPipes connect small tools into powerful workflows.\nPractice every day to master the shell.\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: شمارش تعداد کاربران با wc -l",
+      "lessonFa": "دستور wc مخفف word count است، اما پرکاربردترین فلگ آن -l برای شمارش تعداد خطوط (lines) است. در فایل users.txt هر خط نام یک کاربر است.",
+      "taskFa": "تعداد خطوط فایل docs/users.txt را با wc -l بشمارید.",
+      "hintsFa": [
+        "از فلگ -l برای شمارش خط‌ها استفاده کنید.",
+        "دستور wc -l docs/users.txt را اجرا کنید."
+      ],
+      "solutionCommand": "wc -l docs/users.txt",
+      "checks": [
+        { "type": "command_matches", "target": "^wc\\s+-l\\s+docs/users\\.txt" },
+        { "type": "stdout_contains", "target": "5" }
+      ],
+      "successMessageFa": "درسته! ۵ کاربر در این فایل ثبت شده‌اند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: شمارش کلمات مقاله با wc -w",
+      "lessonFa": "برای شمارش تعداد کلمات (words) یک فایل متنی، فلگ -w را به wc بدهید.",
+      "taskFa": "تعداد کلمات فایل docs/article.txt را با wc -w محاسبه کنید.",
+      "hintsFa": [
+        "فلگ -w فقط تعداد کلمات را چاپ می‌کند.",
+        "دستور wc -w docs/article.txt را اجرا کنید."
+      ],
+      "solutionCommand": "wc -w docs/article.txt",
+      "checks": [
+        { "type": "command_matches", "target": "^wc\\s+-w\\s+docs/article\\.txt" },
+        { "type": "stdout_contains", "target": "36" }
+      ],
+      "successMessageFa": "دقیقاً ۳۶ کلمه در این مقاله وجود دارد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: آمار کامل خطوط، کلمات و بایت‌ها",
+      "lessonFa": "اگر wc را بدون هیچ فلگی روی یک فایل اجرا کنید، به ترتیب تعداد خطوط، تعداد کلمات و تعداد بایت‌ها را یک‌جا نشان می‌دهد.",
+      "taskFa": "آمار کامل فایل docs/article.txt را با اجرای wc بدون فلگ ببینید.",
+      "hintsFa": [
+        "فقط نام فایل را بعد از wc بنویسید.",
+        "دستور wc docs/article.txt را اجرا کنید."
+      ],
+      "solutionCommand": "wc docs/article.txt",
+      "checks": [
+        { "type": "command_matches", "target": "^wc\\s+docs/article\\.txt" },
+        { "type": "stdout_contains", "target": "36" }
+      ],
+      "successMessageFa": "فوق‌العاده! ۵ خط، ۳۶ کلمه و حجم دقیق فایل به بایت در یک نگاه دیده می‌شود."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: شمارش خروجی یک دستور با پایپ",
+      "lessonFa": "دستور wc می‌تواند ورودی را از پایپ (|) هم بگیرد. این تکنیک وقتی به درد می‌خورد که بخواهید تعداد خطوط خروجی دستور دیگری (مثل cat یا grep) را بشمارید.",
+      "taskFa": "محتوای docs/users.txt را با cat بخوانید و با پایپ به wc -l بدهید.",
+      "hintsFa": [
+        "دو دستور cat و wc -l را با علامت | به هم وصل کنید.",
+        "دستور cat docs/users.txt | wc -l را اجرا کنید."
+      ],
+      "solutionCommand": "cat docs/users.txt | wc -l",
+      "checks": [
+        { "type": "command_matches", "target": "cat\\s+docs/users\\.txt\\s*\\|\\s*wc\\s+-l" },
+        { "type": "stdout_contains", "target": "5" }
+      ],
+      "successMessageFa": "تبریک! حالا با wc هم روی فایل مستقیم و هم در زنجیره‌های پایپ مسلط هستید."
+    }
+  ]
+}

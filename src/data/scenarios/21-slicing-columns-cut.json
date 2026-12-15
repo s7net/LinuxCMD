@@ -1,0 +1,108 @@
+{
+  "id": "21-slicing-columns-cut",
+  "titleFa": "ماموریت ۲۱: برش ستون‌های فایل CSV با cut",
+  "descriptionFa": "تیم منابع انسانی فایل فهرست کارکنان را با فرمت CSV ارسال کرده است. یاد می‌گیرید با دستور cut ستون‌های دقیق مورد نیاز را بدون باز کردن اکسل از ترمینال استخراج و ذخیره کنید.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 6,
+  "xpReward": 170,
+  "taughtCommands": ["cut", "cat"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "data": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "employees.csv": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "id,name,role,city\n101,sara,devops,tehran\n102,ali,backend,shiraz\n103,mina,frontend,isfahan\n104,reza,security,mashhad\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: مشاهده ساختار فایل CSV",
+      "lessonFa": "قبل از برش دادن ستون‌ها باید بدانید جداکننده (Delimiter) فایل چیست و هر ستون در چه شماره‌ای قرار دارد. با cat محتوای کامل فایل را می‌بینیم.",
+      "taskFa": "محتوای فایل data/employees.csv را با دستور cat نمایش دهید.",
+      "hintsFa": [
+        "از دستور cat همراه با مسیر data/employees.csv استفاده کنید.",
+        "دستور cat data/employees.csv را اجرا کنید."
+      ],
+      "solutionCommand": "cat data/employees.csv",
+      "checks": [
+        { "type": "command_matches", "target": "^cat\\s+data/employees\\.csv" },
+        { "type": "stdout_contains", "target": "101,sara,devops,tehran" }
+      ],
+      "successMessageFa": "عالی! می‌بینید که ستون‌ها با کاما (,) جدا شده‌اند: ستون ۲ نام، ستون ۳ نقش و ستون ۴ شهر است."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: استخراج یک ستون مشخص",
+      "lessonFa": "دستور cut با فلگ -d کاراکتر جداکننده و با فلگ -f شماره ستون (Field) را می‌گیرد. برای مثال -d \",\" یعنی جداکننده کاما است و -f 2 یعنی ستون دوم.",
+      "taskFa": "فقط ستون نام‌ها (ستون ۲) را از data/employees.csv استخراج کنید.",
+      "hintsFa": [
+        "جداکننده را با -d \",\" و شماره ستون را با -f 2 مشخص کنید.",
+        "دستور cut -d \",\" -f 2 data/employees.csv را اجرا کنید."
+      ],
+      "solutionCommand": "cut -d \",\" -f 2 data/employees.csv",
+      "checks": [
+        { "type": "command_matches", "target": "cut\\s+.*-d.*-f\\s*2" },
+        { "type": "stdout_contains", "target": "sara" },
+        { "type": "stdout_contains", "target": "reza" }
+      ],
+      "successMessageFa": "دقیقاً! تمام نام‌ها تمیز و بدون ستون‌های اضافی جدا شدند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: استخراج هم‌زمان چند ستون",
+      "lessonFa": "می‌توانید چند شماره ستون را با کاما به فلگ -f بدهید (مثل -f 2,4) تا فقط همان ستون‌های دلخواه کنار هم چاپ شوند.",
+      "taskFa": "ستون نام (۲) و ستون شهر (۴) را هم‌زمان از data/employees.csv نمایش دهید.",
+      "hintsFa": [
+        "شماره ستون‌ها را به‌صورت 2,4 به فلگ -f بدهید.",
+        "دستور cut -d \",\" -f 2,4 data/employees.csv را اجرا کنید."
+      ],
+      "solutionCommand": "cut -d \",\" -f 2,4 data/employees.csv",
+      "checks": [
+        { "type": "command_matches", "target": "cut\\s+.*-f\\s*2,4" },
+        { "type": "stdout_contains", "target": "sara,tehran" },
+        { "type": "stdout_contains", "target": "mina,isfahan" }
+      ],
+      "successMessageFa": "آفرین! ترکیب نام و شهر هر فرد در یک نگاه آماده شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: ذخیره ستون نقش‌ها در فایل جداگانه",
+      "lessonFa": "با ترکیب cut و عملگر > می‌توانید خروجی ستون استخراج‌شده را مستقیم در یک فایل جدید ذخیره کنید تا برای گزارش‌های بعدی آماده باشد.",
+      "taskFa": "ستون نقش‌ها (ستون ۳) را از data/employees.csv استخراج کرده و داخل فایل roles.txt ذخیره کنید.",
+      "hintsFa": [
+        "خروجی cut -d \",\" -f 3 data/employees.csv را با > به roles.txt بفرستید.",
+        "دستور cut -d \",\" -f 3 data/employees.csv > roles.txt را اجرا کنید."
+      ],
+      "solutionCommand": "cut -d \",\" -f 3 data/employees.csv > roles.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/roles.txt" },
+        { "type": "file_contains", "target": "/home/student/roles.txt", "expectedValue": "devops" },
+        { "type": "file_contains", "target": "/home/student/roles.txt", "expectedValue": "security" }
+      ],
+      "successMessageFa": "ماموریت کامل شد! حالا می‌توانید هر فایل متنی ستون‌بندی‌شده را در چند ثانیه برش بزنید."
+    }
+  ]
+}

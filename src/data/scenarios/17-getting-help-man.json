@@ -1,0 +1,98 @@
+{
+  "id": "17-getting-help-man",
+  "titleFa": "ماموریت ۱۷: یافتن مسیر دستورها و راهنمای داخلی (help، which، man)",
+  "descriptionFa": "هیچ متخصص لینوکسی همه فلگ‌های تمام دستورات را حفظ نیست! مهارت واقعی این است که بدانید چطور داخل خود ترمینال، راهنما و مسیر اجرایی هر دستور را پیدا کنید.",
+  "difficulty": "beginner",
+  "estimatedMinutes": 5,
+  "xpReward": 120,
+  "taughtCommands": ["help", "which", "man"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "guide.txt": {
+                "type": "file",
+                "permissions": "rw-r--r--",
+                "content": "Tip: Always check man pages when you forget a flag!\n"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: مشاهده فهرست دستورات داخلی",
+      "lessonFa": "دستور help در محیط شل فهرست دستورات پشتیبانی‌شده و یک راهنمای سریع برای شروع کار نمایش می‌دهد.",
+      "taskFa": "با اجرای دستور help فهرست دستورات موجود در این ترمینال را ببینید.",
+      "hintsFa": [
+        "فقط کلمه help را تایپ کنید.",
+        "دستور help را اجرا کنید."
+      ],
+      "solutionCommand": "help",
+      "checks": [
+        { "type": "command_matches", "target": "^help\\b" },
+        { "type": "stdout_contains", "target": "LinuxCMD" }
+      ],
+      "successMessageFa": "عالی! فهرست کامل ۴۰ دستور پشتیبانی‌شده در این شبیه‌ساز نمایش داده شد."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: پیدا کردن مسیر فایل اجرایی با which",
+      "lessonFa": "هر دستور لینوکس در واقع یک برنامه اجرایی است که در پوشه‌هایی مثل /usr/bin ذخیره شده است. دستور which به شما می‌گوید یک دستور دقیقاً از کدام مسیر اجرا می‌شود.",
+      "taskFa": "مسیر فایل اجرایی دستور grep را با which پیدا کنید.",
+      "hintsFa": [
+        "نام دستور grep را بعد از which بنویسید.",
+        "دستور which grep را اجرا کنید."
+      ],
+      "solutionCommand": "which grep",
+      "checks": [
+        { "type": "command_matches", "target": "^which\\s+grep\\b" },
+        { "type": "stdout_contains", "target": "/usr/bin/grep" }
+      ],
+      "successMessageFa": "دقیقاً! دستور grep در مسیر /usr/bin/grep قرار دارد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: خواندن صفحه راهنمای man برای grep",
+      "lessonFa": "دستور man (مخفف manual) کتابچه راهنمای رسمی هر دستور در لینوکس است و خلاصه کاربرد، سینتکس و فلگ‌های مهم آن را نشان می‌دهد.",
+      "taskFa": "صفحه راهنمای دستور grep را با man باز کنید.",
+      "hintsFa": [
+        "نام دستور را بعد از man بنویسید.",
+        "دستور man grep را اجرا کنید."
+      ],
+      "solutionCommand": "man grep",
+      "checks": [
+        { "type": "command_matches", "target": "^man\\s+grep\\b" },
+        { "type": "stdout_contains", "target": "grep" }
+      ],
+      "successMessageFa": "بسیار خوب! حالا هر وقت فلگ‌های grep یادتان رفت، با یک man grep سریع یادآوری می‌کنید."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: بررسی راهنمای دستور ls",
+      "lessonFa": "بیایید برای تمرین بیشتر، راهنمای یکی از پرکاربردترین دستورات لینوکس یعنی ls را هم با man ببینیم.",
+      "taskFa": "صفحه راهنمای دستور ls را با دستور man ls نمایش دهید.",
+      "hintsFa": [
+        "دستور man ls را اجرا کنید."
+      ],
+      "solutionCommand": "man ls",
+      "checks": [
+        { "type": "command_matches", "target": "^man\\s+ls\\b" },
+        { "type": "stdout_contains", "target": "ls" }
+      ],
+      "successMessageFa": "تبریک! حالا مستقل شدید و می‌توانید راهنمای هر دستوری را داخل خود ترمینال پیدا کنید."
+    }
+  ]
+}

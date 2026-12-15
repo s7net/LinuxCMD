@@ -1,0 +1,106 @@
+{
+  "id": "37-log-level-summary",
+  "titleFa": "ماموریت ۳۷: ساخت گزارش آماری سطوح خطا در لاگ‌ها",
+  "descriptionFa": "پیش از جلسه صبحگاهی تیم زیرساخت، باید بدانید در فایل لاگ سیستم چند رویداد از هر سطح (INFO، WARN، ERROR و CRITICAL) ثبت شده است. با ابزارهای پردازش متن یک خلاصه آماری دقیق بسازید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 8,
+  "xpReward": 245,
+  "taughtCommands": ["cut", "sort", "uniq", "wc"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "logs": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "system.log": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "INFO|auth|User login succeeded\nERROR|db|Connection pool exhausted\nWARN|cache|Redis memory at 85%\nERROR|payment|Gateway timeout\nINFO|api|Healthcheck passed\nERROR|db|Deadlock detected\nWARN|disk|Root partition at 82%\nINFO|auth|Token refreshed\nCRITICAL|kernel|OOM killer invoked\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: شمارش کل رویدادهای ثبت‌شده",
+      "lessonFa": "قبل از تفکیک خطاها، دانستن حجم کل لاگ‌ها دید خوبی می‌دهد. دستور wc -l تعداد کل خطوط یک فایل را می‌شمارد.",
+      "taskFa": "تعداد کل خطوط فایل logs/system.log را بشمارید.",
+      "hintsFa": [
+        "از دستور wc با فلگ -l استفاده کنید.",
+        "دستور wc -l logs/system.log را اجرا کنید."
+      ],
+      "solutionCommand": "wc -l logs/system.log",
+      "checks": [
+        { "type": "command_matches", "target": "wc\\s+-l\\s+logs/system\\.log" },
+        { "type": "stdout_contains", "target": "9" }
+      ],
+      "successMessageFa": "در مجموع ۹ رویداد در فایل لاگ ثبت شده است."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: جداسازی ستون سطح لاگ",
+      "lessonFa": "ستون‌های فایل logs/system.log با کاراکتر | از هم جدا شده‌اند. با cut -d \"|\" -f 1 می‌توانیم فقط ستون اول یعنی سطح لاگ را استخراج کنیم.",
+      "taskFa": "فقط ستون اول (سطح لاگ) را از فایل logs/system.log استخراج و چاپ کنید.",
+      "hintsFa": [
+        "جداکننده (delimiter) را با -d \"|\" و شماره ستون را با -f 1 مشخص کنید.",
+        "دستور cut -d \"|\" -f 1 logs/system.log را اجرا کنید."
+      ],
+      "solutionCommand": "cut -d \"|\" -f 1 logs/system.log",
+      "checks": [
+        { "type": "command_matches", "target": "cut\\s+-d\\s+[\"']\\|[\"']\\s+-f\\s*1\\s+logs/system\\.log" },
+        { "type": "stdout_contains", "target": "CRITICAL" }
+      ],
+      "successMessageFa": "عالی! حالا فقط نام سطوح لاگ را در خروجی داریم."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: محاسبه فراوانی هر سطح خطا",
+      "lessonFa": "با ترکیب sort، uniq -c و sort -nr می‌توانیم تعداد تکرار هر سطح لاگ را به‌صورت مرتب‌شده از بیشترین به کمترین ببینیم.",
+      "taskFa": "تعداد تکرار هر سطح لاگ را بشمارید و به ترتیب نزولی نمایش دهید.",
+      "hintsFa": [
+        "خروجی cut را به sort | uniq -c | sort -nr پایپ کنید.",
+        "دستور cut -d \"|\" -f 1 logs/system.log | sort | uniq -c | sort -nr را اجرا کنید."
+      ],
+      "solutionCommand": "cut -d \"|\" -f 1 logs/system.log | sort | uniq -c | sort -nr",
+      "checks": [
+        { "type": "command_matches", "target": "sort\\s*\\|\\s*uniq\\s+-c\\s*\\|\\s*sort\\s+-nr" },
+        { "type": "stdout_contains", "target": "3 ERROR" }
+      ],
+      "successMessageFa": "فوق‌العاده! آمار دقیق همه سطوح لاگ در یک نگاه مشخص شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: ذخیره گزارش آماری در فایل",
+      "lessonFa": "برای اشتراک‌گذاری این آمار با تیم، خروجی پایپ‌لاین را با ریدایرکت > در فایل level_summary.txt ذخیره می‌کنیم.",
+      "taskFa": "گزارش آماری سطوح لاگ را در فایل level_summary.txt ذخیره کنید.",
+      "hintsFa": [
+        "انتهای دستور قبلی > level_summary.txt اضافه کنید.",
+        "دستور cut -d \"|\" -f 1 logs/system.log | sort | uniq -c | sort -nr > level_summary.txt را اجرا کنید."
+      ],
+      "solutionCommand": "cut -d \"|\" -f 1 logs/system.log | sort | uniq -c | sort -nr > level_summary.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/level_summary.txt" },
+        { "type": "file_contains", "target": "/home/student/level_summary.txt", "expectedValue": "3 ERROR" },
+        { "type": "file_contains", "target": "/home/student/level_summary.txt", "expectedValue": "1 CRITICAL" }
+      ],
+      "successMessageFa": "گزارش آماری در level_summary.txt ذخیره شد و آماده ارائه در جلسه است."
+    }
+  ]
+}

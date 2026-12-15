@@ -1,0 +1,108 @@
+{
+  "id": "34-nginx-access-basics",
+  "titleFa": "ماموریت ۳۴: تحلیل اولیه لاگ دسترسی وب‌سرور Nginx",
+  "descriptionFa": "ترافیک سایت بالا رفته و چند کاربر گزارش خطای ۵۰۰ داده‌اند. با بررسی فایل لاگ دسترسی Nginx، آخرین درخواست‌ها، خطاهای ۴۰۴ و تعداد خطاهای بحرانی ۵۰۰ را استخراج می‌کنید.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "xpReward": 200,
+  "taughtCommands": ["grep", "wc", "tail"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "nginx": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "access.log": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "192.168.1.10 GET /index.html 200\n192.168.1.11 GET /api/users 200\n10.0.0.5 GET /admin 404\n192.168.1.12 POST /api/login 500\n10.0.0.5 GET /wp-login.php 404\n192.168.1.15 GET /assets/app.js 200\n10.0.0.8 GET /api/orders 500\n192.168.1.20 GET /health 200\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: مشاهده آخرین درخواست‌ها با tail -n",
+      "lessonFa": "جدیدترین رویدادهای وب‌سرور همیشه در انتهای فایل لاگ ثبت می‌شوند. دستور tail -n 3 سه خط آخر فایل را سریع نشان می‌دهد.",
+      "taskFa": "سه خط آخر فایل nginx/access.log را با دستور tail مشاهده کنید.",
+      "hintsFa": [
+        "از فلگ -n 3 همراه با دستور tail استفاده کنید.",
+        "دستور tail -n 3 nginx/access.log را اجرا کنید."
+      ],
+      "solutionCommand": "tail -n 3 nginx/access.log",
+      "checks": [
+        { "type": "command_matches", "target": "tail\\s+-n\\s*3\\s+nginx/access\\.log" },
+        { "type": "stdout_contains", "target": "/health 200" },
+        { "type": "stdout_contains", "target": "/api/orders 500" }
+      ],
+      "successMessageFa": "در همین نگاه اول، یک خطای ۵۰۰ روی مسیر /api/orders دیده می‌شود."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: شکار درخواست‌های مشکوک 404",
+      "lessonFa": "تلاش‌های مکرر برای باز کردن مسیرهایی مثل /admin یا /wp-login.php که کد ۴۰۴ می‌گیرند، معمولاً نشانه اسکن خودکار توسط ربات‌هاست.",
+      "taskFa": "تمام خطوط شامل کد وضعیت 404 را در nginx/access.log با grep پیدا کنید.",
+      "hintsFa": [
+        "عبارت \"404\" را با grep داخل nginx/access.log جستجو کنید.",
+        "دستور grep \"404\" nginx/access.log را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"404\" nginx/access.log",
+      "checks": [
+        { "type": "command_matches", "target": "grep.*404" },
+        { "type": "stdout_contains", "target": "/admin 404" },
+        { "type": "stdout_contains", "target": "/wp-login.php 404" }
+      ],
+      "successMessageFa": "دقیقاً! آی‌پی 10.0.0.5 در حال اسکن کردن مسیرهای مدیریتی بوده است."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: شمارش تعداد خطاهای بحرانی 500",
+      "lessonFa": "کد ۵۰۰ یعنی خطای داخلی سرور و باید فوری پیگیری شود. با پایپ کردن خروجی grep به wc -l تعداد دقیق خطاهای ۵۰۰ را می‌شماریم.",
+      "taskFa": "تعداد خطوط شامل کد 500 در nginx/access.log را با ترکیب grep و wc -l بشمارید.",
+      "hintsFa": [
+        "خروجی grep \"500\" nginx/access.log را با | به wc -l بدهید.",
+        "دستور grep \"500\" nginx/access.log | wc -l را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"500\" nginx/access.log | wc -l",
+      "checks": [
+        { "type": "command_matches", "target": "grep.*500.*\\|\\s*wc\\s+-l" },
+        { "type": "stdout_contains", "target": "2" }
+      ],
+      "successMessageFa": "در مجموع ۲ خطای ۵۰۰ در لاگ ثبت شده است."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: جداسازی خطاهای 500 برای تیم بک‌اند",
+      "lessonFa": "برای اینکه تیم بک‌اند سریع‌تر روی مشکل کار کند، خطوط خطای ۵۰۰ را در یک فایل مستقل ذخیره می‌کنیم.",
+      "taskFa": "تمام خطوط شامل 500 را از nginx/access.log استخراج کرده و داخل nginx/errors-500.log ذخیره کنید.",
+      "hintsFa": [
+        "خروجی grep \"500\" nginx/access.log را با > به nginx/errors-500.log بفرستید.",
+        "دستور grep \"500\" nginx/access.log > nginx/errors-500.log را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"500\" nginx/access.log > nginx/errors-500.log",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/nginx/errors-500.log" },
+        { "type": "file_contains", "target": "/home/student/nginx/errors-500.log", "expectedValue": "/api/login 500" },
+        { "type": "file_contains", "target": "/home/student/nginx/errors-500.log", "expectedValue": "/api/orders 500" }
+      ],
+      "successMessageFa": "عالی! گزارش خطاهای ۵۰۰ آماده ارسال به تیم بک‌اند است."
+    }
+  ]
+}

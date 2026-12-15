@@ -1,0 +1,105 @@
+{
+  "id": "41-incident-500-triage",
+  "titleFa": "ماموریت ۴۱: واکنش سریع به بحران خطای ۵۰۰ در پروداکشن",
+  "descriptionFa": "هشدار مانیتورینگ به صدا درآمده و کاربران گزارش خطای ۵۰۰ می‌دهند. به‌عنوان مهندس آنکال باید سریعاً آخرین رویدادهای لاگ پروداکشن را ببینید، خطاهای ۵۰۰ را جدا کنید و پرخطاترین اندپوینت را شناسایی کنید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 10,
+  "xpReward": 280,
+  "taughtCommands": ["tail", "grep", "cut", "sort", "uniq"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "logs": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "prod_api.log": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "10:01:02 200 /api/health OK\n10:01:05 500 /api/checkout NullPointer\n10:01:08 200 /api/products OK\n10:01:12 500 /api/orders Timeout\n10:01:15 200 /api/profile OK\n10:01:19 500 /api/checkout NullPointer\n10:01:22 200 /api/cart OK\n10:01:25 500 /api/checkout NullPointer\n10:01:30 200 /api/health OK\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: مشاهده آخرین خطوط لاگ بحران",
+      "lessonFa": "در زمان بروز بحران، خواندن کل فایل لاگ وقت‌گیر است. دستور tail -n 5 پنج خط آخر فایل را نشان می‌دهد تا بلافاصله ببینید همین الان در سرور چه می‌گذرد.",
+      "taskFa": "۵ خط آخر فایل logs/prod_api.log را نمایش دهید.",
+      "hintsFa": [
+        "از دستور tail با گزینه -n 5 استفاده کنید.",
+        "دستور tail -n 5 logs/prod_api.log را اجرا کنید."
+      ],
+      "solutionCommand": "tail -n 5 logs/prod_api.log",
+      "checks": [
+        { "type": "command_matches", "target": "tail\\s+-n\\s*5\\s+logs/prod_api\\.log" },
+        { "type": "stdout_contains", "target": "500 /api/checkout" }
+      ],
+      "successMessageFa": "ردپای خطای ۵۰۰ در آخرین درخواست‌ها کاملاً مشهود است."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: فیلتر کردن تمام خطاهای ۵۰۰",
+      "lessonFa": "حالا با grep تمام خطوطی را که کد خطای 500 دارند جدا می‌کنیم تا تصویر کاملی از دامنه مشکل داشته باشیم.",
+      "taskFa": "همه خطوط شامل 500 را از logs/prod_api.log استخراج کنید.",
+      "hintsFa": [
+        "عبارت 500 را با grep در فایل logs/prod_api.log جستجو کنید.",
+        "دستور grep \"500\" logs/prod_api.log را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"500\" logs/prod_api.log",
+      "checks": [
+        { "type": "command_matches", "target": "grep\\s+.*500.*logs/prod_api\\.log" },
+        { "type": "stdout_contains", "target": "/api/orders Timeout" }
+      ],
+      "successMessageFa": "تمام خطاهای ۵۰۰ جدا شدند؛ حالا باید بفهمیم کدام اندپوینت مقصر اصلی است."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: شمارش خطاها به تفکیک اندپوینت",
+      "lessonFa": "در این لاگ، ستون سوم مسیر اندپوینت است. با cut -d \" \" -f 3 نام اندپوینت‌ها را جدا می‌کنیم و با sort | uniq -c | sort -nr آن‌ها را رتبه‌بندی می‌کنیم.",
+      "taskFa": "اندپوینت‌های دچار خطای ۵۰۰ را استخراج کرده و بر اساس تعداد خطا از زیاد به کم مرتب کنید.",
+      "hintsFa": [
+        "خروجی grep را به cut -d \" \" -f 3 | sort | uniq -c | sort -nr پایپ کنید.",
+        "دستور grep \"500\" logs/prod_api.log | cut -d \" \" -f 3 | sort | uniq -c | sort -nr را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"500\" logs/prod_api.log | cut -d \" \" -f 3 | sort | uniq -c | sort -nr",
+      "checks": [
+        { "type": "command_matches", "target": "cut\\s+-d.*-f\\s*3.*uniq\\s+-c.*sort\\s+-nr" },
+        { "type": "stdout_contains", "target": "3 /api/checkout" }
+      ],
+      "successMessageFa": "مقصر اصلی پیدا شد! اندپوینت /api/checkout بیشترین خطای ۵۰۰ را تولید کرده است."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: ثبت گزارش تریاژ برای تیم بک‌اند",
+      "lessonFa": "برای مستندسازی بحران (Postmortem) و ارسال سریع به توسعه‌دهندگان، خروجی تحلیل را در فایل incident_500.txt ذخیره می‌کنیم.",
+      "taskFa": "نتیجه رتبه‌بندی اندپوینت‌های پرخطا را در فایل incident_500.txt ذخیره کنید.",
+      "hintsFa": [
+        "انتهای دستور قبلی > incident_500.txt را اضافه کنید.",
+        "دستور grep \"500\" logs/prod_api.log | cut -d \" \" -f 3 | sort | uniq -c | sort -nr > incident_500.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"500\" logs/prod_api.log | cut -d \" \" -f 3 | sort | uniq -c | sort -nr > incident_500.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/incident_500.txt" },
+        { "type": "file_contains", "target": "/home/student/incident_500.txt", "expectedValue": "3 /api/checkout" }
+      ],
+      "successMessageFa": "گزارش تریاژ آماده شد! با سرعت بالا ریشه بحران را مشخص کردید."
+    }
+  ]
+}

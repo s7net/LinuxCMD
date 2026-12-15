@@ -1,0 +1,106 @@
+{
+  "id": "22-character-transform-tr",
+  "titleFa": "ماموریت ۲۲: تبدیل حروف و پاک‌سازی کاراکترها با tr",
+  "descriptionFa": "لیست کدهای کمپین بازاریابی با فرمت نامرتب (حروف کوچک، خط تیره و ارقام اضافه) به دست شما رسیده است. با دستور tr کاراکترها را تبدیل و پاک‌سازی می‌کنید.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 6,
+  "xpReward": 170,
+  "taughtCommands": ["cat", "tr"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "raw": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "codes.txt": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "spring-sale-2025\nsummer-deal-99\nwinter-vip-42\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: تبدیل تمام حروف کوچک به بزرگ",
+      "lessonFa": "دستور tr (مخفف translate) ورودی را فقط از طریق پایپ (stdin) می‌گیرد و هر کاراکتر از مجموعه اول را به کاراکتر متناظر در مجموعه دوم تبدیل می‌کند. بازه a-z به A-Z تمام حروف انگلیسی را بزرگ می‌کند.",
+      "taskFa": "محتوای raw/codes.txt را با cat بخوانید و با پایپ به tr بدهید تا تمام حروف کوچک به بزرگ تبدیل شوند.",
+      "hintsFa": [
+        "خروجی cat raw/codes.txt را با | به tr a-z A-Z بفرستید.",
+        "دستور cat raw/codes.txt | tr a-z A-Z را اجرا کنید."
+      ],
+      "solutionCommand": "cat raw/codes.txt | tr a-z A-Z",
+      "checks": [
+        { "type": "command_matches", "target": "cat\\s+raw/codes\\.txt\\s*\\|\\s*tr" },
+        { "type": "stdout_contains", "target": "SPRING-SALE-2025" }
+      ],
+      "successMessageFa": "عالی! تمام کدها یک‌دست با حروف بزرگ نمایش داده شدند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: جایگزینی خط تیره با آندرلاین",
+      "lessonFa": "علاوه بر بازه‌ها، می‌توانید یک کاراکتر خاص را به کاراکتر دلخواه دیگری تبدیل کنید؛ مثلاً تبدیل '-' به '_' برای استانداردسازی شناسه سیستم‌ها.",
+      "taskFa": "خط تیره‌های (-) داخل raw/codes.txt را با tr به آندرلاین (_) تبدیل کنید.",
+      "hintsFa": [
+        "از cat raw/codes.txt | tr '-' '_' استفاده کنید.",
+        "دستور cat raw/codes.txt | tr '-' '_' را اجرا کنید."
+      ],
+      "solutionCommand": "cat raw/codes.txt | tr '-' '_'",
+      "checks": [
+        { "type": "command_matches", "target": "tr\\s+" },
+        { "type": "stdout_contains", "target": "spring_sale_2025" }
+      ],
+      "successMessageFa": "بسیار تمیز! تمام خط تیره‌ها به آندرلاین تبدیل شدند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: حذف تمام ارقام با فلگ -d",
+      "lessonFa": "فلگ -d (مخفف delete) در دستور tr هر کاراکتری را که در مجموعه مشخص‌شده باشد، به‌طور کامل از متن حذف می‌کند.",
+      "taskFa": "تمام ارقام (0-9) را از خروجی raw/codes.txt با tr -d حذف کنید.",
+      "hintsFa": [
+        "از فلگ -d همراه با بازه 0-9 استفاده کنید.",
+        "دستور cat raw/codes.txt | tr -d 0-9 را اجرا کنید."
+      ],
+      "solutionCommand": "cat raw/codes.txt | tr -d 0-9",
+      "checks": [
+        { "type": "command_matches", "target": "tr\\s+-d\\s+" },
+        { "type": "stdout_contains", "target": "spring-sale-" }
+      ],
+      "successMessageFa": "دقیقاً! تمام اعداد از کدها پاک شدند."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: ساخت فایل نهایی با پایپ دو مرحله‌ای",
+      "lessonFa": "قدرت واقعی لینوکس در زنجیر کردن ابزارهاست: می‌توانیم اول حروف را بزرگ کنیم، بعد خط تیره را به آندرلاین تبدیل کنیم و نتیجه را در فایل clean-codes.txt ذخیره کنیم.",
+      "taskFa": "فایل raw/codes.txt را به حروف بزرگ تبدیل کنید، سپس خط تیره‌ها را به آندرلاین تبدیل کرده و در clean-codes.txt ذخیره کنید.",
+      "hintsFa": [
+        "دو دستور tr را با پایپ به هم وصل کنید و در نهایت با > ذخیره کنید.",
+        "دستور cat raw/codes.txt | tr a-z A-Z | tr '-' '_' > clean-codes.txt را اجرا کنید."
+      ],
+      "solutionCommand": "cat raw/codes.txt | tr a-z A-Z | tr '-' '_' > clean-codes.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/clean-codes.txt" },
+        { "type": "file_contains", "target": "/home/student/clean-codes.txt", "expectedValue": "SPRING_SALE_2025" },
+        { "type": "file_contains", "target": "/home/student/clean-codes.txt", "expectedValue": "WINTER_VIP_42" }
+      ],
+      "successMessageFa": "تبریک! فایل کدهای استانداردشده در clean-codes.txt آماده استفاده در سیستم است."
+    }
+  ]
+}

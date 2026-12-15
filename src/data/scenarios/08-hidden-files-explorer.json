@@ -1,0 +1,119 @@
+{
+  "id": "08-hidden-files-explorer",
+  "titleFa": "ماموریت ۸: کشف فایل‌های مخفی و تنظیمات",
+  "descriptionFa": "در لینوکس فایل‌های تنظیماتی مثل .env و .gitignore با نقطه شروع می‌شوند و در حالت عادی دیده نمی‌شوند. در این ماموریت یاد می‌گیرید آن‌ها را پیدا کنید و بخوانید.",
+  "difficulty": "beginner",
+  "estimatedMinutes": 4,
+  "xpReward": 100,
+  "taughtCommands": ["cd", "ls", "cat"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "project": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "index.js": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "console.log('LinuCMD App Ready');\n"
+                  },
+                  "package.json": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "{\n  \"name\": \"linucmd-demo\",\n  \"version\": \"1.0.0\"\n}\n"
+                  },
+                  ".env": {
+                    "type": "file",
+                    "permissions": "rw-------",
+                    "content": "APP_ENV=production\nDB_HOST=localhost\nDB_PORT=5432\n"
+                  },
+                  ".gitignore": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "node_modules/\n.env\ndist/\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: ورود به پوشه پروژه",
+      "lessonFa": "ابتدا باید وارد پوشه project شویم تا فایل‌های تنظیمات آن را بررسی کنیم.",
+      "taskFa": "با دستور cd وارد پوشه project شوید.",
+      "hintsFa": [
+        "نام پوشه هدف project است.",
+        "دستور cd project را اجرا کنید."
+      ],
+      "solutionCommand": "cd project",
+      "checks": [
+        { "type": "cwd_equals", "target": "/home/student/project" }
+      ],
+      "successMessageFa": "وارد پوشه project شدید."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: آشکار کردن فایل‌های مخفی",
+      "lessonFa": "اگر فقط ls بزنید، فقط index.js و package.json دیده می‌شوند. در لینوکس هر فایل یا پوشه‌ای که نامش با نقطه (.) شروع شود مخفی است. با فلگ -a (مخفف all) همه فایل‌ها حتی فایل‌های نقطه‌دار نمایش داده می‌شوند.",
+      "taskFa": "تمامی فایل‌های پوشه فعلی (از جمله فایل‌های مخفی) را با ls -a ببینید.",
+      "hintsFa": [
+        "از فلگ -a یا -la در کنار ls استفاده کنید.",
+        "دستور ls -a را اجرا کنید."
+      ],
+      "solutionCommand": "ls -a",
+      "checks": [
+        { "type": "command_matches", "target": "^ls\\s+-[a-z]*a" },
+        { "type": "stdout_contains", "target": ".env" }
+      ],
+      "successMessageFa": "دقیقاً! دو فایل مخفی .env و .gitignore پیدا شدند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: خواندن تنظیمات محیطی",
+      "lessonFa": "فایل .env معمولاً متغیرهای حساس برنامه مثل آدرس دیتابیس را نگه می‌دارد. برای خواندن آن کافی است نام کاملش (با نقطه اول) را به cat بدهید.",
+      "taskFa": "محتوای فایل .env را با دستور cat نمایش دهید.",
+      "hintsFa": [
+        "نقطه ابتدای نام .env را فراموش نکنید.",
+        "دستور cat .env را اجرا کنید."
+      ],
+      "solutionCommand": "cat .env",
+      "checks": [
+        { "type": "command_matches", "target": "^cat\\s+\\.env" },
+        { "type": "stdout_contains", "target": "DB_HOST=localhost" }
+      ],
+      "successMessageFa": "آدرس دیتابیس localhost و پورت 5432 ثبت شده است."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: بررسی لیست نادیده‌گرفته‌های گیت",
+      "lessonFa": "فایل .gitignore به Git می‌گوید کدام پوشه‌ها و فایل‌های حساس (مثل .env و node_modules) نباید وارد مخزن کد شوند.",
+      "taskFa": "محتوای فایل .gitignore را بررسی کنید تا مطمئن شوید .env در آن قرار دارد.",
+      "hintsFa": [
+        "با cat فایل .gitignore را بخوانید.",
+        "دستور cat .gitignore را اجرا کنید."
+      ],
+      "solutionCommand": "cat .gitignore",
+      "checks": [
+        { "type": "command_matches", "target": "^cat\\s+\\.gitignore" },
+        { "type": "stdout_contains", "target": "node_modules" }
+      ],
+      "successMessageFa": "عالی! خیالتان راحت شد که .env و node_modules توسط گیت نادیده گرفته می‌شوند."
+    }
+  ]
+}

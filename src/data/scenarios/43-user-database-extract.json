@@ -1,0 +1,106 @@
+{
+  "id": "43-user-database-extract",
+  "titleFa": "ماموریت ۴۳: استخراج و گزارش‌گیری از فایل کاربران سیستم",
+  "descriptionFa": "مدیر سیستم از شما خواسته فهرست تمام کاربرانی را که دسترسی ورود با پوسته /bin/bash دارند از نسخه پشتیبان فایل passwd استخراج کنید و تعداد دقیق آن‌ها را گزارش دهید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 10,
+  "xpReward": 295,
+  "taughtCommands": ["grep", "cut", "sort", "wc"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "etc_backup": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "passwd": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nsara:x:1001:1001:Sara Dev:/home/sara:/bin/bash\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\namir:x:1002:1002:Amir Ops:/home/amir:/bin/bash\nnobody:x:65534:65534:nobody:/nonexistent:/usr/sbin/nologin\nmina:x:1003:1003:Mina SRE:/home/mina:/bin/bash\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: فیلتر کردن کاربران دارای پوسته bash",
+      "lessonFa": "در فایل passwd لینوکس، کاربران سیستمی معمولاً پوسته nologin دارند اما کاربران واقعی که می‌توانند وارد ترمینال شوند پوسته /bin/bash دارند. با grep این کاربران را جدا می‌کنیم.",
+      "taskFa": "خطوطی از فایل etc_backup/passwd را که شامل /bin/bash هستند نمایش دهید.",
+      "hintsFa": [
+        "عبارت /bin/bash را با grep در فایل etc_backup/passwd جستجو کنید.",
+        "دستور grep \"/bin/bash\" etc_backup/passwd را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"/bin/bash\" etc_backup/passwd",
+      "checks": [
+        { "type": "command_matches", "target": "grep\\s+.*bash.*etc_backup/passwd" },
+        { "type": "stdout_contains", "target": "sara:x:1001" }
+      ],
+      "successMessageFa": "عالی! فقط کاربرانی که اجازه ورود با bash دارند نمایش داده شدند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: شمارش تعداد کاربران مجاز به ورود",
+      "lessonFa": "با پایپ کردن خروجی grep به wc -l، می‌توانیم در یک لحظه تعداد دقیق حساب‌های کاربری دارای دسترسی bash را بشماریم.",
+      "taskFa": "تعداد کاربرانی را که پوسته /bin/bash دارند با ترکیب grep و wc -l بشمارید.",
+      "hintsFa": [
+        "خروجی دستور قبلی را با | به wc -l بفرستید.",
+        "دستور grep \"/bin/bash\" etc_backup/passwd | wc -l را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"/bin/bash\" etc_backup/passwd | wc -l",
+      "checks": [
+        { "type": "command_matches", "target": "grep.*bash.*\\|\\s*wc\\s+-l" },
+        { "type": "stdout_contains", "target": "4" }
+      ],
+      "successMessageFa": "دقیقاً ۴ کاربر روی این سرور دسترسی ورود با bash دارند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: استخراج نام‌های کاربری و مرتب‌سازی الفبایی",
+      "lessonFa": "فیلدهای فایل passwd با دونقطه (:) از هم جدا شده‌اند و نام کاربری همیشه در ستون اول است. با cut -d \":\" -f 1 نام کاربران را جدا کرده و با sort مرتب می‌کنیم.",
+      "taskFa": "نام کاربری کاربران دارای bash را استخراج و به ترتیب حروف الفبا مرتب کنید.",
+      "hintsFa": [
+        "از cut -d \":\" -f 1 و سپس sort در ادامه grep استفاده کنید.",
+        "دستور grep \"/bin/bash\" etc_backup/passwd | cut -d \":\" -f 1 | sort را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"/bin/bash\" etc_backup/passwd | cut -d \":\" -f 1 | sort",
+      "checks": [
+        { "type": "command_matches", "target": "cut\\s+-d\\s+[\"']:[\"']\\s+-f\\s*1\\s*\\|\\s*sort" },
+        { "type": "stdout_contains", "target": "amir" }
+      ],
+      "successMessageFa": "فهرست تمیز و مرتب نام‌های کاربری آماده شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: ذخیره فهرست نهایی در فایل گزارش",
+      "lessonFa": "در پایان، خروجی مرتب‌شده را با > در فایل bash_users.txt ذخیره می‌کنیم تا به گزارش ممیزی دسترسی‌ها پیوست شود.",
+      "taskFa": "لیست مرتب‌شده کاربران bash را در فایل bash_users.txt ذخیره کنید.",
+      "hintsFa": [
+        "به انتهای دستور قبلی > bash_users.txt اضافه کنید.",
+        "دستور grep \"/bin/bash\" etc_backup/passwd | cut -d \":\" -f 1 | sort > bash_users.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"/bin/bash\" etc_backup/passwd | cut -d \":\" -f 1 | sort > bash_users.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/bash_users.txt" },
+        { "type": "file_contains", "target": "/home/student/bash_users.txt", "expectedValue": "mina" },
+        { "type": "file_contains", "target": "/home/student/bash_users.txt", "expectedValue": "sara" }
+      ],
+      "successMessageFa": "گزارش کاربران در bash_users.txt ذخیره شد. ماموریت با موفقیت انجام شد!"
+    }
+  ]
+}

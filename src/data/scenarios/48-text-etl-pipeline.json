@@ -1,0 +1,107 @@
+{
+  "id": "48-text-etl-pipeline",
+  "titleFa": "ماموریت ۴۸: ساخت پایپ‌لاین ETL متنی با ۵ دستور زنجیره‌ای",
+  "descriptionFa": "یک فایل خام از برچسب‌های فنی (Tags) دریافت کرده‌اید که ترکیبی از حروف بزرگ و کوچک، خط زیر (_) و خط تیره (-) به همراه موارد تکراری است. باید یک پایپ‌لاین ۵ مرحله‌ای (Extract, Transform, Load) بسازید تا برچسب‌ها را یکدست و پاک‌سازی کنید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 11,
+  "xpReward": 330,
+  "taughtCommands": ["cat", "tr", "sed", "sort", "uniq"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "etl": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "raw_tags.txt": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "LINUX_OPS\nDOCKER_DEV\nlinux-ops\nK8S_CLUSTER\ndocker-dev\nTERRAFORM_IAC\nk8s-cluster\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: استخراج و کوچک کردن حروف با tr",
+      "lessonFa": "در گام اول تبدیل (Transform)، محتوای فایل را با cat می‌خوانیم و با tr A-Z a-z همه حروف را به حروف کوچک تبدیل می‌کنیم.",
+      "taskFa": "محتوای فایل etl/raw_tags.txt را بخوانید و تمام حروف آن را به حروف کوچک تبدیل کنید.",
+      "hintsFa": [
+        "خروجی cat etl/raw_tags.txt را به tr A-Z a-z پایپ کنید.",
+        "دستور cat etl/raw_tags.txt | tr A-Z a-z را اجرا کنید."
+      ],
+      "solutionCommand": "cat etl/raw_tags.txt | tr A-Z a-z",
+      "checks": [
+        { "type": "command_matches", "target": "cat\\s+etl/raw_tags\\.txt\\s*\\|\\s*tr\\s+A-Z\\s+a-z" },
+        { "type": "stdout_contains", "target": "linux_ops" }
+      ],
+      "successMessageFa": "گام اول انجام شد؛ حالا هنوز برخی برچسب‌ها خط زیر (_) و برخی خط تیره (-) دارند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: تبدیل همه خط‌زیرها (_) به خط‌تیره (-) با sed",
+      "lessonFa": "برای یکدست شدن قالب برچسب‌ها، خروجی مرحله قبل را به sed \"s/_/-/g\" می‌دهیم تا هر کاراکتر _ به - تبدیل شود.",
+      "taskFa": "در ادامه پایپ‌لاین قبلی، تمام کاراکترهای _ را با sed به - تبدیل کنید.",
+      "hintsFa": [
+        "به انتهای دستور قبلی | sed \"s/_/-/g\" اضافه کنید.",
+        "دستور cat etl/raw_tags.txt | tr A-Z a-z | sed \"s/_/-/g\" را اجرا کنید."
+      ],
+      "solutionCommand": "cat etl/raw_tags.txt | tr A-Z a-z | sed \"s/_/-/g\"",
+      "checks": [
+        { "type": "command_matches", "target": "tr\\s+A-Z\\s+a-z\\s*\\|\\s*sed\\s+[\"']s/_/-/g[\"']" },
+        { "type": "stdout_contains", "target": "terraform-iac" }
+      ],
+      "successMessageFa": "عالی! حالا همه برچسب‌ها قالب یکسان دارند و موارد تکراری قابل شناسایی هستند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: مرتب‌سازی و حذف تکراری‌ها در زنجیره ۵ دستوری",
+      "lessonFa": "با اضافه کردن | sort | uniq به انتهای زنجیره، تمام برچسب‌های تکراری حذف می‌شوند و یک فهرست مرتب و یکتا به دست می‌آید.",
+      "taskFa": "پایپ‌لاین ۵ دستوری کامل (cat، tr، sed، sort و uniq) را اجرا کنید تا برچسب‌های یکتا نمایش داده شوند.",
+      "hintsFa": [
+        "به ادامه دستور قبلی | sort | uniq اضافه کنید.",
+        "دستور cat etl/raw_tags.txt | tr A-Z a-z | sed \"s/_/-/g\" | sort | uniq را اجرا کنید."
+      ],
+      "solutionCommand": "cat etl/raw_tags.txt | tr A-Z a-z | sed \"s/_/-/g\" | sort | uniq",
+      "checks": [
+        { "type": "command_matches", "target": "sed.*\\|\\s*sort\\s*\\|\\s*uniq" },
+        { "type": "stdout_contains", "target": "docker-dev" },
+        { "type": "stdout_contains", "target": "k8s-cluster" }
+      ],
+      "successMessageFa": "فوق‌العاده! ۵ دستور کوچک لینوکس مثل یک موتور ETL حرفه‌ای عمل کردند."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: بارگذاری خروجی تمیز در فایل نهایی (Load)",
+      "lessonFa": "مرحله آخر ETL بارگذاری (Load) است؛ خروجی نهایی پایپ‌لاین را با > در فایل etl/clean_tags.txt ذخیره می‌کنیم.",
+      "taskFa": "نتیجه نهایی پایپ‌لاین ۵ دستوری را در فایل etl/clean_tags.txt ذخیره کنید.",
+      "hintsFa": [
+        "به انتهای پایپ‌لاین قبلی > etl/clean_tags.txt اضافه کنید.",
+        "دستور cat etl/raw_tags.txt | tr A-Z a-z | sed \"s/_/-/g\" | sort | uniq > etl/clean_tags.txt را اجرا کنید."
+      ],
+      "solutionCommand": "cat etl/raw_tags.txt | tr A-Z a-z | sed \"s/_/-/g\" | sort | uniq > etl/clean_tags.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/etl/clean_tags.txt" },
+        { "type": "file_contains", "target": "/home/student/etl/clean_tags.txt", "expectedValue": "terraform-iac" },
+        { "type": "file_contains", "target": "/home/student/etl/clean_tags.txt", "expectedValue": "linux-ops" }
+      ],
+      "successMessageFa": "تبریک! پایپ‌لاین ETL متنی با موفقیت کامل شد و فایل etl/clean_tags.txt آماده استفاده است."
+    }
+  ]
+}

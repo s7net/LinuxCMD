@@ -1,0 +1,108 @@
+{
+  "id": "45-api-latency-analysis",
+  "titleFa": "ماموریت ۴۵: تحلیل کندی سرویس‌های API از روی لاگ متریک",
+  "descriptionFa": "کاربران از کندی سامانه شکایت دارند. یک فایل CSV از زمان پاسخ‌دهی (بر حسب میلی‌ثانیه) سرویس‌های مختلف در اختیار دارید. باید درخواست‌های موفق را فیلتر کنید، کندترین‌ها را مرتب کنید و ۳ سرویس بحرانی را استخراج کنید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 11,
+  "xpReward": 310,
+  "taughtCommands": ["grep", "sort", "head", "cut"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "metrics": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "api_latency.csv": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "120,auth,200\n850,search,200\n45,health,200\n1420,reports,200\n980,checkout,200\n210,profile,200\n310,billing,500\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: فیلتر کردن درخواست‌های موفق (200)",
+      "lessonFa": "برای تحلیل دقیق تاخیر (Latency)، ابتدا خطاهای ۵۰۰ را کنار می‌گذاریم و با grep فقط رکوردهایی را نگه می‌داریم که کد وضعیت 200 دارند.",
+      "taskFa": "فقط خطوطی از metrics/api_latency.csv را که شامل ,200 هستند نمایش دهید.",
+      "hintsFa": [
+        "عبارت ,200 را با grep در فایل metrics/api_latency.csv جستجو کنید.",
+        "دستور grep \",200\" metrics/api_latency.csv را اجرا کنید."
+      ],
+      "solutionCommand": "grep \",200\" metrics/api_latency.csv",
+      "checks": [
+        { "type": "command_matches", "target": "grep\\s+.*200.*metrics/api_latency\\.csv" },
+        { "type": "stdout_contains", "target": "1420,reports,200" }
+      ],
+      "successMessageFa": "رکوردهای موفق جدا شدند و آماده مرتب‌سازی بر اساس زمان پاسخ هستند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: مرتب‌سازی نزولی بر اساس زمان پاسخ",
+      "lessonFa": "چون ستون اول هر خط عدد میلی‌ثانیه است، با پایپ به sort -nr می‌توانیم سرویس‌ها را از بیشترین تاخیر (کندترین) به کمترین مرتب کنیم.",
+      "taskFa": "درخواست‌های موفق را به‌صورت عددی و نزولی (از کندترین به سریع‌ترین) مرتب کنید.",
+      "hintsFa": [
+        "خروجی grep را با پایپ به sort -nr بفرستید.",
+        "دستور grep \",200\" metrics/api_latency.csv | sort -nr را اجرا کنید."
+      ],
+      "solutionCommand": "grep \",200\" metrics/api_latency.csv | sort -nr",
+      "checks": [
+        { "type": "command_matches", "target": "grep.*200.*\\|\\s*sort\\s+-nr" },
+        { "type": "stdout_contains", "target": "1420,reports,200" }
+      ],
+      "successMessageFa": "عالی! سرویس reports با ۱۴۲۰ میلی‌ثانیه در صدر کندترین‌ها قرار گرفت."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: استخراج نام ۳ سرویس کندتر",
+      "lessonFa": "با head -n 3 سه رکورد کندتر را جدا می‌کنیم و سپس با cut -d \",\" -f 2 فقط نام سرویس‌ها (ستون دوم) را بیرون می‌کشیم.",
+      "taskFa": "نام ۳ سرویس کندتر را با ترکیب head -n 3 و cut استخراج کنید.",
+      "hintsFa": [
+        "به ادامه دستور قبلی | head -n 3 | cut -d \",\" -f 2 اضافه کنید.",
+        "دستور grep \",200\" metrics/api_latency.csv | sort -nr | head -n 3 | cut -d \",\" -f 2 را اجرا کنید."
+      ],
+      "solutionCommand": "grep \",200\" metrics/api_latency.csv | sort -nr | head -n 3 | cut -d \",\" -f 2",
+      "checks": [
+        { "type": "command_matches", "target": "head\\s+-n\\s*3\\s*\\|\\s*cut\\s+-d\\s+[\"'],[\"']\\s+-f\\s*2" },
+        { "type": "stdout_contains", "target": "reports" },
+        { "type": "stdout_contains", "target": "checkout" }
+      ],
+      "successMessageFa": "سه سرویس بحرانی مشخص شدند: reports، checkout و search."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: ذخیره فهرست گلوگاه‌های عملکردی",
+      "lessonFa": "خروجی پایپ‌لاین را در فایل slow_services.txt ذخیره می‌کنیم تا تیم پرفورمنس بهینه‌سازی را از همین ۳ سرویس شروع کند.",
+      "taskFa": "نام ۳ سرویس کندتر را در فایل slow_services.txt ذخیره کنید.",
+      "hintsFa": [
+        "خروجی دستور قبلی را با > به slow_services.txt بفرستید.",
+        "دستور grep \",200\" metrics/api_latency.csv | sort -nr | head -n 3 | cut -d \",\" -f 2 > slow_services.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep \",200\" metrics/api_latency.csv | sort -nr | head -n 3 | cut -d \",\" -f 2 > slow_services.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/slow_services.txt" },
+        { "type": "file_contains", "target": "/home/student/slow_services.txt", "expectedValue": "reports" },
+        { "type": "file_contains", "target": "/home/student/slow_services.txt", "expectedValue": "checkout" },
+        { "type": "file_contains", "target": "/home/student/slow_services.txt", "expectedValue": "search" }
+      ],
+      "successMessageFa": "تحلیل کندی با موفقیت کامل شد و لیست سرویس‌های گلوگاه در slow_services.txt ثبت شد."
+    }
+  ]
+}

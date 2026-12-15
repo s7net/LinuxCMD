@@ -1,0 +1,114 @@
+{
+  "id": "13-safe-renaming-moving",
+  "titleFa": "ماموریت ۱۳: تغییر نام و جابه‌جایی منظم فایل‌ها (mv)",
+  "descriptionFa": "پوشه inbox پر از فایل‌های نامرتب است. در لینوکس دستور mv (مخفف move) دو نقش مهم دارد: هم فایل را به پوشه دیگر منتقل می‌کند و هم نام فایل را تغییر می‌دهد.",
+  "difficulty": "beginner",
+  "estimatedMinutes": 5,
+  "xpReward": 120,
+  "taughtCommands": ["mkdir", "mv", "ls"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "inbox": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "draft_v1.txt": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "Q1 Sales Summary - Approved\n"
+                  },
+                  "invoice_2026.txt": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "Invoice #2026 - Paid\n"
+                  },
+                  "notes.txt": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "Call design team on Sunday.\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: ساخت پوشه بایگانی",
+      "lessonFa": "پیش از جابه‌جایی فاکتورها، باید پوشه مقصدی به نام archive بسازیم تا فایل‌های قدیمی را آنجا بایگانی کنیم.",
+      "taskFa": "پوشه‌ای به نام archive در مسیر فعلی بسازید.",
+      "hintsFa": [
+        "از دستور mkdir استفاده کنید.",
+        "دستور mkdir archive را اجرا کنید."
+      ],
+      "solutionCommand": "mkdir archive",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/archive" }
+      ],
+      "successMessageFa": "پوشه archive آماده پذیرش فایل‌هاست."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: تغییر نام فایل با mv",
+      "lessonFa": "در لینوکس دستور جداگانه‌ای به نام rename برای کارهای روزمره لازم نیست؛ کافی است فایل را با mv به نام جدیدی در همان پوشه منتقل کنید.",
+      "taskFa": "نام فایل inbox/draft_v1.txt را به inbox/final_report.txt تغییر دهید.",
+      "hintsFa": [
+        "مسیر مبدا و مسیر مقصد (با نام جدید) را به mv بدهید.",
+        "دستور mv inbox/draft_v1.txt inbox/final_report.txt را اجرا کنید."
+      ],
+      "solutionCommand": "mv inbox/draft_v1.txt inbox/final_report.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/inbox/final_report.txt" },
+        { "type": "path_not_exists", "target": "/home/student/inbox/draft_v1.txt" }
+      ],
+      "successMessageFa": "عالی! فایل draft_v1.txt با موفقیت به final_report.txt تغییر نام داد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: انتقال فایل به پوشه archive",
+      "lessonFa": "اگر مقصد دستور mv یک پوشه موجود باشد، فایل با همان نام اصلی‌اش به داخل آن پوشه منتقل می‌شود و از مسیر قبلی برداشته می‌شود.",
+      "taskFa": "فایل inbox/invoice_2026.txt را به داخل پوشه archive منتقل کنید.",
+      "hintsFa": [
+        "مبدا inbox/invoice_2026.txt و مقصد archive است.",
+        "دستور mv inbox/invoice_2026.txt archive را اجرا کنید."
+      ],
+      "solutionCommand": "mv inbox/invoice_2026.txt archive",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/archive/invoice_2026.txt" },
+        { "type": "path_not_exists", "target": "/home/student/inbox/invoice_2026.txt" }
+      ],
+      "successMessageFa": "فاکتور با موفقیت به archive منتقل شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: اطمینان از انتقال فایل",
+      "lessonFa": "در پایان محتوای پوشه archive را بررسی می‌کنیم تا مطمئن شویم فایل در جای درستش قرار گرفته است.",
+      "taskFa": "محتوای پوشه archive را با دستور ls نمایش دهید.",
+      "hintsFa": [
+        "نام پوشه archive را به ls بدهید.",
+        "دستور ls archive را اجرا کنید."
+      ],
+      "solutionCommand": "ls archive",
+      "checks": [
+        { "type": "command_matches", "target": "^ls\\s+.*archive" },
+        { "type": "stdout_contains", "target": "invoice_2026.txt" }
+      ],
+      "successMessageFa": "آفرین! هم تغییر نام و هم جابه‌جایی فایل‌ها را با دستور mv یاد گرفتید."
+    }
+  ]
+}

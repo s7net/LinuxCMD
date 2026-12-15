@@ -1,0 +1,105 @@
+{
+  "id": "46-batch-config-migration",
+  "titleFa": "ماموریت ۴۶: مهاجرت تنظیمات از Staging به Production",
+  "descriptionFa": "سرویس جدید در محیط staging تست شده و حالا باید فایل تنظیمات آن را برای محیط production آماده کنید. با استفاده از cp و دو دستور زنجیره‌ای sed، آدرس‌ها و حالت دیباگ را به‌صورت امن مهاجرت دهید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 11,
+  "xpReward": 315,
+  "taughtCommands": ["cat", "cp", "sed", "grep"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "configs": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "staging.conf": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "APP_ENV=staging\nAPI_URL=https://staging.example.ir\nDEBUG=true\nLOG_LEVEL=info\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: بررسی فایل تنظیمات محیط staging",
+      "lessonFa": "پیش از مهاجرت تنظیمات، باید همه کلیدها و مقادیر فایل مبدا را دقیق ببینیم تا چیزی از قلم نیفتد.",
+      "taskFa": "محتوای فایل configs/staging.conf را با دستور cat نمایش دهید.",
+      "hintsFa": [
+        "از دستور cat روی فایل configs/staging.conf استفاده کنید.",
+        "دستور cat configs/staging.conf را اجرا کنید."
+      ],
+      "solutionCommand": "cat configs/staging.conf",
+      "checks": [
+        { "type": "command_matches", "target": "^cat\\s+configs/staging\\.conf" },
+        { "type": "stdout_contains", "target": "staging.example.ir" }
+      ],
+      "successMessageFa": "مشخص شد که باید هم عبارت staging به prod تبدیل شود و هم DEBUG خاموش شود."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: ایجاد نسخه پیش‌نویس برای پروداکشن",
+      "lessonFa": "همیشه پیش از ویرایش، یک کپی کاری از فایل مبدا می‌گیریم تا تنظیمات محیط staging دست‌نخورده بماند.",
+      "taskFa": "فایل configs/staging.conf را به مسیر configs/prod.draft کپی کنید.",
+      "hintsFa": [
+        "از دستور cp برای کپی به configs/prod.draft استفاده کنید.",
+        "دستور cp configs/staging.conf configs/prod.draft را اجرا کنید."
+      ],
+      "solutionCommand": "cp configs/staging.conf configs/prod.draft",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/configs/prod.draft" }
+      ],
+      "successMessageFa": "نسخه پیش‌نویس آماده اعمال تغییرات خودکار است."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: جایگزینی دوگانه با زنجیره sed",
+      "lessonFa": "می‌توانید خروجی یک sed را با پایپ به sed دوم بدهید تا همزمان هم staging به prod تبدیل شود و هم DEBUG=true به DEBUG=false تغییر کند، و خروجی نهایی را در configs/prod.conf ذخیره کنید.",
+      "taskFa": "در configs/prod.draft عبارت staging را به prod و DEBUG=true را به DEBUG=false تبدیل کرده و در configs/prod.conf ذخیره کنید.",
+      "hintsFa": [
+        "دو دستور sed را با | به هم وصل کنید و با > در configs/prod.conf بریزید.",
+        "دستور sed \"s/staging/prod/g\" configs/prod.draft | sed \"s/DEBUG=true/DEBUG=false/g\" > configs/prod.conf را اجرا کنید."
+      ],
+      "solutionCommand": "sed \"s/staging/prod/g\" configs/prod.draft | sed \"s/DEBUG=true/DEBUG=false/g\" > configs/prod.conf",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/configs/prod.conf" },
+        { "type": "file_contains", "target": "/home/student/configs/prod.conf", "expectedValue": "API_URL=https://prod.example.ir" },
+        { "type": "file_contains", "target": "/home/student/configs/prod.conf", "expectedValue": "DEBUG=false" }
+      ],
+      "successMessageFa": "عالی! هر دو تغییر با دقت بالا در فایل پروداکشن اعمال شدند."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: راستی‌آزمایی تنظیمات نهایی با grep",
+      "lessonFa": "برای اطمینان از اعمال صحیح آدرس و محیط پروداکشن، خطوط شامل prod را با grep در فایل جدید بررسی می‌کنیم.",
+      "taskFa": "خطوط شامل prod را در فایل configs/prod.conf جستجو و نمایش دهید.",
+      "hintsFa": [
+        "از grep \"prod\" روی configs/prod.conf استفاده کنید.",
+        "دستور grep \"prod\" configs/prod.conf را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"prod\" configs/prod.conf",
+      "checks": [
+        { "type": "command_matches", "target": "grep\\s+.*prod.*configs/prod\\.conf" },
+        { "type": "stdout_contains", "target": "APP_ENV=prod" }
+      ],
+      "successMessageFa": "مهاجرت تنظیمات با موفقیت انجام شد و فایل prod.conf آماده استقرار است."
+    }
+  ]
+}

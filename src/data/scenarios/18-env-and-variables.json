@@ -1,0 +1,99 @@
+{
+  "id": "18-env-and-variables",
+  "titleFa": "ماموریت ۱۸: آشنایی با متغیرهای محیطی (env و echo)",
+  "descriptionFa": "لینوکس اطلاعات مهم نشست فعلی شما — مثل نام کاربر، پوشه خانگی، مسیر فعلی و PATH — را در متغیرهای محیطی نگه می‌دارد تا اسکریپت‌ها و برنامه‌ها به آن‌ها دسترسی داشته باشند.",
+  "difficulty": "beginner",
+  "estimatedMinutes": 5,
+  "xpReward": 130,
+  "taughtCommands": ["env", "echo"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "env_notes.txt": {
+                "type": "file",
+                "permissions": "rw-r--r--",
+                "content": "Environment variables start with $ when referenced in the shell.\n"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: مشاهده تمام متغیرهای محیطی",
+      "lessonFa": "دستور env فهرست تمام متغیرهای محیطی فعال در نشست فعلی ترمینال را به شکل کلید=مقدار (KEY=VALUE) چاپ می‌کند.",
+      "taskFa": "با اجرای دستور env فهرست متغیرهای محیطی سیستم را ببینید.",
+      "hintsFa": [
+        "دستور env را بدون هیچ آرگومانی اجرا کنید.",
+        "فقط env را تایپ کرده و Enter بزنید."
+      ],
+      "solutionCommand": "env",
+      "checks": [
+        { "type": "command_matches", "target": "^env\\b" },
+        { "type": "stdout_contains", "target": "USER=student" }
+      ],
+      "successMessageFa": "عالی! متغیرهای مهمی مثل USER، HOME، PWD، HOSTNAME و PATH اینجا تعریف شده‌اند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: خواندن مقدار متغیر $USER",
+      "lessonFa": "برای استفاده از مقدار یک متغیر محیطی در ترمینال، کافی است علامت دلار ($) را قبل از نام آن (با حروف بزرگ) بگذارید تا شل مقدار آن را جایگزین کند.",
+      "taskFa": "مقدار متغیر $USER را با دستور echo چاپ کنید.",
+      "hintsFa": [
+        "نام متغیر به حروف بزرگ حساس است ($USER).",
+        "دستور echo $USER را اجرا کنید."
+      ],
+      "solutionCommand": "echo $USER",
+      "checks": [
+        { "type": "command_matches", "target": "^echo\\s+" },
+        { "type": "stdout_contains", "target": "student" }
+      ],
+      "successMessageFa": "درسته! شل مقدار $USER را با student جایگزین کرد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: چاپ مسیر پوشه خانگی با $HOME",
+      "lessonFa": "متغیر $HOME همیشه مسیر کامل پوشه خانگی کاربر فعلی را نگه می‌دارد و در اسکریپت‌نویسی بسیار پرکاربرد است.",
+      "taskFa": "مقدار متغیر $HOME را با دستور echo نمایش دهید.",
+      "hintsFa": [
+        "از echo همراه با $HOME استفاده کنید.",
+        "دستور echo $HOME را اجرا کنید."
+      ],
+      "solutionCommand": "echo $HOME",
+      "checks": [
+        { "type": "command_matches", "target": "^echo\\s+" },
+        { "type": "stdout_contains", "target": "/home/student" }
+      ],
+      "successMessageFa": "مسیر پوشه خانگی شما /home/student است."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: ترکیب دو متغیر در یک رشته",
+      "lessonFa": "داخل گیومه دوتایی (\"...\") می‌توانید چند متغیر محیطی را در کنار متن معمولی ترکیب کنید تا پیام‌ها یا آدرس‌های پویا بسازید.",
+      "taskFa": "عبارت \"$USER@$HOSTNAME\" را با echo چاپ کنید تا شناسه کامل کاربر و سرور دیده شود.",
+      "hintsFa": [
+        "دو متغیر $USER و $HOSTNAME را با @ بینشان داخل گیومه بگذارید.",
+        "دستور echo \"$USER@$HOSTNAME\" را اجرا کنید."
+      ],
+      "solutionCommand": "echo \"$USER@$HOSTNAME\"",
+      "checks": [
+        { "type": "command_matches", "target": "^echo\\s+" },
+        { "type": "stdout_contains", "target": "student@linuxcmd" }
+      ],
+      "successMessageFa": "فوق‌العاده! خروجی student@linuxcmd دقیقاً از ترکیب دو متغیر محیطی ساخته شد."
+    }
+  ]
+}

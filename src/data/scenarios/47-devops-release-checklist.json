@@ -1,0 +1,110 @@
+{
+  "id": "47-devops-release-checklist",
+  "titleFa": "ماموریت ۴۷: اجرای چک‌لیست کامل انتشار نسخه جدید",
+  "descriptionFa": "وقت انتشار نسخه ۳.۰ است. به‌عنوان مهندس DevOps باید ساختار استاندارد بسته انتشار را بسازید، فایل‌های بیلد را کپی کنید، اسکریپت راه‌اندازی را اجرایی کنید، فایل نسخه را ثبت کنید و درخت نهایی را بررسی کنید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 11,
+  "xpReward": 320,
+  "taughtCommands": ["mkdir", "cp", "chmod", "echo", "tree"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "build": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "start.sh": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "#!/bin/bash\necho \"Starting App v3.0...\"\n"
+                  },
+                  "app.conf": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "PORT=3000\nWORKERS=4\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: ساخت پوشه‌های اسکریپت و تنظیمات انتشار",
+      "lessonFa": "با ترکیب mkdir -p و عملگر && می‌توانیم همزمان هر دو شاخه release/v3.0/scripts و release/v3.0/config را در یک خط فرمان بسازیم.",
+      "taskFa": "پوشه‌های release/v3.0/scripts و release/v3.0/config را ایجاد کنید.",
+      "hintsFa": [
+        "دو دستور mkdir -p را با && به هم متصل کنید.",
+        "دستور mkdir -p release/v3.0/scripts && mkdir -p release/v3.0/config را اجرا کنید."
+      ],
+      "solutionCommand": "mkdir -p release/v3.0/scripts && mkdir -p release/v3.0/config",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/release/v3.0/scripts" },
+        { "type": "path_exists", "target": "/home/student/release/v3.0/config" }
+      ],
+      "successMessageFa": "ساختار پوشه‌های نسخه ۳.۰ با موفقیت آماده شد."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: انتقال فایل‌های بیلد به بسته انتشار",
+      "lessonFa": "حالا فایل‌های خروجی پوشه build را هر کدام در شاخه متناظرشان داخل release/v3.0 کپی می‌کنیم.",
+      "taskFa": "فایل build/start.sh را به release/v3.0/scripts/start.sh و فایل build/app.conf را به release/v3.0/config/app.conf کپی کنید.",
+      "hintsFa": [
+        "دو دستور cp را با && پشت سر هم اجرا کنید.",
+        "دستور cp build/start.sh release/v3.0/scripts/start.sh && cp build/app.conf release/v3.0/config/app.conf را اجرا کنید."
+      ],
+      "solutionCommand": "cp build/start.sh release/v3.0/scripts/start.sh && cp build/app.conf release/v3.0/config/app.conf",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/release/v3.0/scripts/start.sh" },
+        { "type": "path_exists", "target": "/home/student/release/v3.0/config/app.conf" }
+      ],
+      "successMessageFa": "فایل‌های بیلد با موفقیت در جایگاه درست خود کپی شدند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: اجرایی کردن اسکریپت و ثبت فایل VERSION",
+      "lessonFa": "اسکریپت start.sh برای اجرا نیاز به مجوز 755 دارد و همچنین ثبت شماره نسخه در فایل VERSION به تیم عملیات کمک می‌کند نسخه جاری را سریع تشخیص دهد.",
+      "taskFa": "مجوز release/v3.0/scripts/start.sh را 755 کنید و عبارت RELEASE=v3.0 را در فایل release/v3.0/VERSION بنویسید.",
+      "hintsFa": [
+        "دستور chmod 755 و دستور echo ... > ... را با && ترکیب کنید.",
+        "دستور chmod 755 release/v3.0/scripts/start.sh && echo \"RELEASE=v3.0\" > release/v3.0/VERSION را اجرا کنید."
+      ],
+      "solutionCommand": "chmod 755 release/v3.0/scripts/start.sh && echo \"RELEASE=v3.0\" > release/v3.0/VERSION",
+      "checks": [
+        { "type": "permission_equals", "target": "/home/student/release/v3.0/scripts/start.sh", "expectedValue": "rwxr-xr-x" },
+        { "type": "file_contains", "target": "/home/student/release/v3.0/VERSION", "expectedValue": "RELEASE=v3.0" }
+      ],
+      "successMessageFa": "اسکریپت آماده اجراست و برچسب نسخه هم ثبت شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: بازبینی نهایی ساختار بسته با tree",
+      "lessonFa": "پیش از تحویل بسته انتشار، دستور tree تمام ساختار تودرتوی پوشه‌ها و فایل‌ها را به‌صورت دیداری نشان می‌دهد تا از کامل بودن چک‌لیست مطمئن شویم.",
+      "taskFa": "ساختار درختی پوشه release را با دستور tree نمایش دهید.",
+      "hintsFa": [
+        "نام پوشه release را به دستور tree بدهید.",
+        "دستور tree release را اجرا کنید."
+      ],
+      "solutionCommand": "tree release",
+      "checks": [
+        { "type": "command_matches", "target": "^tree\\s+release" },
+        { "type": "stdout_contains", "target": "start.sh" }
+      ],
+      "successMessageFa": "چک‌لیست انتشار با موفقیت کامل شد! بسته نسخه ۳.۰ آماده دیپلوی است."
+    }
+  ]
+}

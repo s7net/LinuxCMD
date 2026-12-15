@@ -1,0 +1,125 @@
+{
+  "id": "26-disk-usage-inspector",
+  "titleFa": "ماموریت ۲۶: بررسی حجم پوشه‌ها و فضای دیسک سرور",
+  "descriptionFa": "سیستم پایش هشدار پر شدن فضای دیسک را ارسال کرده است. با دستورهای df، du و stat فضای کل پارتیشن‌ها، حجم پوشه‌ها و جزئیات فایل‌ها را بررسی می‌کنید.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 6,
+  "xpReward": 170,
+  "taughtCommands": ["du", "df", "stat"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "storage": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "backups": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "db.sql": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "-- PostgreSQL dump\nCREATE TABLE users (id INT, name TEXT);\nINSERT INTO users VALUES (1, 'sara'), (2, 'ali');\n"
+                      }
+                    }
+                  },
+                  "cache": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "temp.bin": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "cached-page-payload-001\n"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: بررسی فضای آزاد دیسک‌ها با df -h",
+      "lessonFa": "دستور df (مخفف disk free) وضعیت پارتیشن‌ها و فضای آزاد دیسک را گزارش می‌دهد. فلگ -h اعداد را به شکل خوانا (گیگابایت و مگابایت) نمایش می‌دهد.",
+      "taskFa": "وضعیت فضای دیسک‌های سیستم را به شکل خوانا با df -h بررسی کنید.",
+      "hintsFa": [
+        "از دستور df همراه با فلگ -h استفاده کنید.",
+        "دستور df -h را اجرا کنید."
+      ],
+      "solutionCommand": "df -h",
+      "checks": [
+        { "type": "command_matches", "target": "^df\\s+-h" },
+        { "type": "stdout_contains", "target": "/dev/nvme0n1p2" },
+        { "type": "stdout_contains", "target": "34%" }
+      ],
+      "successMessageFa": "خوشبختانه پارتیشن اصلی فقط ۳۴ درصد پر است و ۷۶ گیگابایت فضای آزاد دارد."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: مشاهده حجم زیرپوشه‌های storage با du -h",
+      "lessonFa": "دستور du (مخفف disk usage) حجم اشغال‌شده توسط پوشه‌ها و زیرپوشه‌ها را محاسبه می‌کند. با du -h می‌توانید ببینید کدام زیرپوشه فضای بیشتری گرفته است.",
+      "taskFa": "حجم زیرپوشه‌های داخل storage را به شکل خوانا با du -h نمایش دهید.",
+      "hintsFa": [
+        "دستور du -h را روی پوشه storage اجرا کنید.",
+        "دستور du -h storage را اجرا کنید."
+      ],
+      "solutionCommand": "du -h storage",
+      "checks": [
+        { "type": "command_matches", "target": "^du\\s+-h\\s+storage" },
+        { "type": "stdout_contains", "target": "storage/backups" },
+        { "type": "stdout_contains", "target": "storage/cache" }
+      ],
+      "successMessageFa": "عالی! حجم تفکیک‌شده هر زیرپوشه به‌وضوح مشخص شد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: دریافت جمع کل حجم با du -sh",
+      "lessonFa": "اگر فقط مجموع کل حجم یک پوشه را بدون لیست کردن زیرپوشه‌ها می‌خواهید، فلگ -s (مخفف summary) را کنار -h بگذارید.",
+      "taskFa": "مجموع کل حجم پوشه storage را در یک خط خلاصه با du -sh ببینید.",
+      "hintsFa": [
+        "فلگ‌های -s و -h را به‌صورت -sh ترکیب کنید.",
+        "دستور du -sh storage را اجرا کنید."
+      ],
+      "solutionCommand": "du -sh storage",
+      "checks": [
+        { "type": "command_matches", "target": "^du\\s+-(sh|hs)\\s+storage" },
+        { "type": "stdout_contains", "target": "storage" }
+      ],
+      "successMessageFa": "دقیقاً! خلاصه حجم کل پوشه در یک خط آماده شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: بررسی شناسنامه کامل فایل با stat",
+      "lessonFa": "دستور stat اطلاعات دقیق یک فایل شامل اندازه دقیق به بایت، نوع فایل، مجوزها و شناسه مالک (Uid/Gid) را نمایش می‌دهد.",
+      "taskFa": "جزئیات کامل فایل storage/backups/db.sql را با دستور stat مشاهده کنید.",
+      "hintsFa": [
+        "دستور stat را همراه با مسیر فایل بکاپ اجرا کنید.",
+        "دستور stat storage/backups/db.sql را اجرا کنید."
+      ],
+      "solutionCommand": "stat storage/backups/db.sql",
+      "checks": [
+        { "type": "command_matches", "target": "^stat\\s+storage/backups/db\\.sql" },
+        { "type": "stdout_contains", "target": "regular file" },
+        { "type": "stdout_contains", "target": "db.sql" }
+      ],
+      "successMessageFa": "آفرین! حالا ابزارهای کلیدی بررسی دیسک و متادیتای فایل‌ها را در اختیار دارید."
+    }
+  ]
+}

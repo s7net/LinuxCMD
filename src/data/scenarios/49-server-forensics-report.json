@@ -1,0 +1,110 @@
+{
+  "id": "49-server-forensics-report",
+  "titleFa": "ماموریت ۴۹: گزارش جامع جرم‌شناسی دیجیتال پس از نفوذ",
+  "descriptionFa": "سیستم تشخیص نفوذ (IDS) هشدار فعالیت مشکوک روی سرور داده است. باید فرآیندهای در حال اجرا را بررسی کنید، اسکریپت مشکوک را بیابید، مجوز اجرای آن را برای خنثی‌سازی بگیرید و شواهد ورودهای ناموفق را در یک گزارش جرم‌شناسی ثبت کنید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 12,
+  "xpReward": 340,
+  "taughtCommands": ["ps", "find", "chmod", "echo", "grep"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "audit": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "auth.log": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "May 12 03:11:04 linuxcmd sshd: Failed password for root from 203.0.113.77\nMay 12 03:11:09 linuxcmd sshd: Accepted publickey for student from 10.0.0.5\nMay 12 03:11:15 linuxcmd sshd: Failed password for root from 203.0.113.77\nMay 12 03:12:01 linuxcmd sshd: Failed password for admin from 203.0.113.77\n"
+                  },
+                  "suspicious.sh": {
+                    "type": "file",
+                    "permissions": "rwxrwxrwx",
+                    "content": "#!/bin/bash\n# unauthorized persistence payload\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: بررسی فرآیندهای فعال سیستم با ps",
+      "lessonFa": "در جرم‌شناسی زنده سرور، اولین گام بررسی فرآیندهای در حال اجرا با دستور ps است تا مطمئن شویم پردازه ناشناسی در پس‌زمینه فعال نیست.",
+      "taskFa": "فهرست فرآیندهای در حال اجرا را با دستور ps مشاهده کنید.",
+      "hintsFa": [
+        "دستور ps را اجرا کنید.",
+        "کافی است ps را تایپ کرده و Enter بزنید."
+      ],
+      "solutionCommand": "ps",
+      "checks": [
+        { "type": "command_matches", "target": "^ps(\\s|$)" },
+        { "type": "stdout_contains", "target": "PID" }
+      ],
+      "successMessageFa": "فهرست فرآیندها بررسی شد؛ حالا باید فایل‌های مشکوک داخل پوشه audit را پیدا کنیم."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: کشف اسکریپت مشکوک با find",
+      "lessonFa": "مهاجمان معمولاً اسکریپت‌های خود را با پسوند .sh در مسیرهای مختلف قرار می‌دهند. با find پوشه audit را برای یافتن فایل‌های شل می‌گردیم.",
+      "taskFa": "تمام فایل‌های با پسوند .sh را در پوشه audit پیدا کنید.",
+      "hintsFa": [
+        "از find audit -name \"*.sh\" استفاده کنید.",
+        "دستور find audit -name \"*.sh\" را اجرا کنید."
+      ],
+      "solutionCommand": "find audit -name \"*.sh\"",
+      "checks": [
+        { "type": "command_matches", "target": "find\\s+audit\\s+-name\\s+[\"']\\*\\.sh[\"']" },
+        { "type": "stdout_contains", "target": "suspicious.sh" }
+      ],
+      "successMessageFa": "فایل مشکوک audit/suspicious.sh با مجوز خطرناک 777 شناسایی شد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: قرنطینه و خنثی‌سازی اسکریپت با chmod",
+      "lessonFa": "در جرم‌شناسی، به‌جای حذف فوری مدرک جرم، ابتدا مجوز اجرای آن را می‌گیریم و دسترسی را فقط به مالک محدود می‌کنیم (600) تا هم خنثی شود و هم برای بررسی بعدی حفظ بماند.",
+      "taskFa": "مجوز فایل audit/suspicious.sh را به 600 تغییر دهید تا غیرقابل اجرا و قرنطینه شود.",
+      "hintsFa": [
+        "از دستور chmod 600 روی فایل audit/suspicious.sh استفاده کنید.",
+        "دستور chmod 600 audit/suspicious.sh را اجرا کنید."
+      ],
+      "solutionCommand": "chmod 600 audit/suspicious.sh",
+      "checks": [
+        { "type": "permission_equals", "target": "/home/student/audit/suspicious.sh", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "اسکریپت مشکوک قرنطینه شد و دیگر امکان اجرا شدن ندارد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: تدوین گزارش شواهد نفوذ",
+      "lessonFa": "با ترکیب echo و > عنوان گزارش را می‌سازیم و سپس با grep و >> تمام تلاش‌های ناموفق ورود (Failed) را از لاگ احراز هویت به انتهای گزارش اضافه می‌کنیم.",
+      "taskFa": "عبارت FORENSICS REPORT را در فایل forensics_report.txt بنویسید و خطوط شامل Failed از audit/auth.log را به آن اضافه کنید.",
+      "hintsFa": [
+        "از echo \"FORENSICS REPORT\" > forensics_report.txt && grep \"Failed\" audit/auth.log >> forensics_report.txt استفاده کنید.",
+        "دستور echo \"FORENSICS REPORT\" > forensics_report.txt && grep \"Failed\" audit/auth.log >> forensics_report.txt را اجرا کنید."
+      ],
+      "solutionCommand": "echo \"FORENSICS REPORT\" > forensics_report.txt && grep \"Failed\" audit/auth.log >> forensics_report.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/forensics_report.txt" },
+        { "type": "file_contains", "target": "/home/student/forensics_report.txt", "expectedValue": "FORENSICS REPORT" },
+        { "type": "file_contains", "target": "/home/student/forensics_report.txt", "expectedValue": "203.0.113.77" }
+      ],
+      "successMessageFa": "عالی! گزارش جرم‌شناسی دیجیتال تکمیل شد و شواهد IP مهاجم ثبت گردید."
+    }
+  ]
+}

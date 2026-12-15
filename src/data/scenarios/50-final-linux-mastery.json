@@ -1,0 +1,123 @@
+{
+  "id": "50-final-linux-mastery",
+  "titleFa": "ماموریت ۵۰: آزمون نهایی تسلط بر لینوکس (چالش جامع SRE)",
+  "descriptionFa": "این آخرین و جامع‌ترین ماموریت LinuCMD است! در نقش مهندس ارشد SRE باید فایل‌های پوشه sre را کشف کنید، منبع خطای ۵۰۲ درگاه پرداخت را از لاگ استخراج کنید، اسکریپت بازیابی را از حالت آزمایشی به حالت عملیاتی تبدیل کنید و مجوز فایل‌ها را طبق استاندارد امنیت قفل و تنظیم کنید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 12,
+  "xpReward": 350,
+  "taughtCommands": ["find", "grep", "cut", "sort", "uniq", "sed", "chmod"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "sre": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "logs": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "gateway.log": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "10.50.1.9 502 /pay\n10.50.1.2 200 /home\n10.50.1.9 502 /pay\n10.50.1.4 502 /auth\n10.50.1.9 502 /pay\n10.50.1.2 200 /status\n"
+                      }
+                    }
+                  },
+                  "scripts": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "recover.sh": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "#!/bin/bash\nMODE=dry_run\necho \"Recovery mode: $MODE\"\n"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: نقشه‌برداری از تمام فایل‌های محیط SRE",
+      "lessonFa": "هر مهندس SRE کار را با شناخت دقیق دارایی‌ها شروع می‌کند. با find و گزینه -type f فقط فایل‌های معمولی داخل پوشه sre را فهرست می‌کنیم.",
+      "taskFa": "تمام فایل‌های موجود در پوشه sre را با دستور find پیدا کنید.",
+      "hintsFa": [
+        "از find sre -type f استفاده کنید.",
+        "دستور find sre -type f را اجرا کنید."
+      ],
+      "solutionCommand": "find sre -type f",
+      "checks": [
+        { "type": "command_matches", "target": "find\\s+sre\\s+-type\\s+f" },
+        { "type": "stdout_contains", "target": "gateway.log" },
+        { "type": "stdout_contains", "target": "recover.sh" }
+      ],
+      "successMessageFa": "هر دو فایل کلیدی gateway.log و recover.sh شناسایی شدند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: استخراج IPهای دچار خطای ۵۰۲ با پایپ تحلیلی",
+      "lessonFa": "با ترکیب grep، cut، sort، uniq -c و sort -nr فهرست رتبه‌بندی‌شده IPهایی را که خطای 502 دریافت کرده‌اند در فایل sre/outage_ips.txt ذخیره می‌کنیم.",
+      "taskFa": "خطوط شامل 502 در sre/logs/gateway.log را فیلتر کرده، IPها را شمارش و نزولی مرتب کنید و در sre/outage_ips.txt ذخیره کنید.",
+      "hintsFa": [
+        "از پایپ grep \"502\" sre/logs/gateway.log | cut -d \" \" -f 1 | sort | uniq -c | sort -nr استفاده کنید و با > در sre/outage_ips.txt بریزید.",
+        "دستور grep \"502\" sre/logs/gateway.log | cut -d \" \" -f 1 | sort | uniq -c | sort -nr > sre/outage_ips.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"502\" sre/logs/gateway.log | cut -d \" \" -f 1 | sort | uniq -c | sort -nr > sre/outage_ips.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/sre/outage_ips.txt" },
+        { "type": "file_contains", "target": "/home/student/sre/outage_ips.txt", "expectedValue": "3 10.50.1.9" }
+      ],
+      "successMessageFa": "گزارش قطعی ساخته شد! نود 10.50.1.9 با ۳ خطای ۵۰۲ کانون اصلی مشکل است."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: تبدیل اسکریپت بازیابی به حالت عملیاتی (live)",
+      "lessonFa": "اسکریپت recover.sh فعلاً روی حالت dry_run تنظیم شده است. با sed آن را به live تغییر می‌دهیم و در فایل جدید sre/scripts/recover_live.sh ذخیره می‌کنیم.",
+      "taskFa": "عبارت dry_run را در sre/scripts/recover.sh به live تبدیل کرده و نتیجه را در sre/scripts/recover_live.sh ذخیره کنید.",
+      "hintsFa": [
+        "از sed \"s/dry_run/live/g\" و ریدایرکت > استفاده کنید.",
+        "دستور sed \"s/dry_run/live/g\" sre/scripts/recover.sh > sre/scripts/recover_live.sh را اجرا کنید."
+      ],
+      "solutionCommand": "sed \"s/dry_run/live/g\" sre/scripts/recover.sh > sre/scripts/recover_live.sh",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/sre/scripts/recover_live.sh" },
+        { "type": "file_contains", "target": "/home/student/sre/scripts/recover_live.sh", "expectedValue": "MODE=live" }
+      ],
+      "successMessageFa": "اسکریپت بازیابی عملیاتی ساخته شد و آماده تنظیم مجوز نهایی است."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: تنظیم مجوزهای استاندارد امنیتی و اجرایی",
+      "lessonFa": "در گام پایانی، اسکریپت بازیابی باید اجرایی (755) و فایل گزارش IPهای بحران باید محرمانه و فقط در دسترس مالک (600) باشد. هر دو را با && اعمال می‌کنیم.",
+      "taskFa": "مجوز sre/scripts/recover_live.sh را به 755 و مجوز sre/outage_ips.txt را به 600 تغییر دهید.",
+      "hintsFa": [
+        "دو دستور chmod را با عملگر && ترکیب کنید.",
+        "دستور chmod 755 sre/scripts/recover_live.sh && chmod 600 sre/outage_ips.txt را اجرا کنید."
+      ],
+      "solutionCommand": "chmod 755 sre/scripts/recover_live.sh && chmod 600 sre/outage_ips.txt",
+      "checks": [
+        { "type": "permission_equals", "target": "/home/student/sre/scripts/recover_live.sh", "expectedValue": "rwxr-xr-x" },
+        { "type": "permission_equals", "target": "/home/student/sre/outage_ips.txt", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "تبریک بزرگ! شما تمام ۵۰ ماموریت ترمینال LinuCMD را با موفقیت پشت سر گذاشتید و حالا به خط فرمان لینوکس مسلط هستید."
+    }
+  ]
+}

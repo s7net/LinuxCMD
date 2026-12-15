@@ -1,0 +1,106 @@
+{
+  "id": "23-search-replace-sed",
+  "titleFa": "ماموریت ۲۳: جایگزینی متن در ترمینال با sed",
+  "descriptionFa": "دامنه شرکت تغییر کرده و باید آدرس‌های قدیمی داخل فایل تنظیمات لینک‌ها را به‌روزرسانی کنید. با ویرایشگر جریانی sed این کار را بدون باز کردن ویرایشگر متنی انجام می‌دهید.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "xpReward": 180,
+  "taughtCommands": ["sed", "cat"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "config": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "links.txt": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "api=http://old.example.ir/api\ndocs=http://old.example.ir/docs\nstatus=http://old.example.ir/status\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: بررسی فایل تنظیمات فعلی",
+      "lessonFa": "پیش از هرگونه جایگزینی متنی، همیشه فایل مبدا را بخوانید تا الگوی دقیق رشته‌های قدیمی را ببینید.",
+      "taskFa": "محتوای فایل config/links.txt را با دستور cat مشاهده کنید.",
+      "hintsFa": [
+        "از دستور cat برای خواندن config/links.txt استفاده کنید.",
+        "دستور cat config/links.txt را اجرا کنید."
+      ],
+      "solutionCommand": "cat config/links.txt",
+      "checks": [
+        { "type": "command_matches", "target": "^cat\\s+config/links\\.txt" },
+        { "type": "stdout_contains", "target": "http://old.example.ir/api" }
+      ],
+      "successMessageFa": "تمام سه خط هنوز از دامنه old.example.ir و پروتکل ناامن http استفاده می‌کنند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: پیش‌نمایش جایگزینی دامنه با sed",
+      "lessonFa": "الگوی s/قدیمی/جدید/g در دستور sed تمام تکرارهای عبارت قدیمی را در هر خط با عبارت جدید جایگزین می‌کند و نتیجه را فقط روی صفحه چاپ می‌کند (فایل اصلی دست‌نخورده می‌ماند).",
+      "taskFa": "با دستور sed عبارت old.example.ir را در config/links.txt به new.example.ir تغییر دهید و نتیجه را در ترمینال ببینید.",
+      "hintsFa": [
+        "الگوی 's/old.example.ir/new.example.ir/g' را به sed بدهید.",
+        "دستور sed 's/old.example.ir/new.example.ir/g' config/links.txt را اجرا کنید."
+      ],
+      "solutionCommand": "sed 's/old.example.ir/new.example.ir/g' config/links.txt",
+      "checks": [
+        { "type": "command_matches", "target": "sed\\s+" },
+        { "type": "stdout_contains", "target": "http://new.example.ir/api" },
+        { "type": "stdout_contains", "target": "http://new.example.ir/status" }
+      ],
+      "successMessageFa": "عالی! پیش‌نمایش دقیق است و فایل اصلی هم سالم مانده است."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: ارتقای پروتکل و ذخیره نسخه نهایی",
+      "lessonFa": "می‌توانیم دو دستور sed را با پایپ به هم وصل کنیم: اول دامنه را عوض کنیم، بعد http را به https ارتقا دهیم و خروجی را با > در یک فایل جدید ذخیره کنیم.",
+      "taskFa": "در config/links.txt هم دامنه old.example.ir را به new.example.ir و هم http را به https تبدیل کنید و خروجی را در config/links.prod.txt ذخیره کنید.",
+      "hintsFa": [
+        "دو دستور sed را با | پشت سر هم قرار دهید و با > به config/links.prod.txt بفرستید.",
+        "دستور sed 's/old.example.ir/new.example.ir/g' config/links.txt | sed 's/http/https/g' > config/links.prod.txt را اجرا کنید."
+      ],
+      "solutionCommand": "sed 's/old.example.ir/new.example.ir/g' config/links.txt | sed 's/http/https/g' > config/links.prod.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/config/links.prod.txt" },
+        { "type": "file_contains", "target": "/home/student/config/links.prod.txt", "expectedValue": "https://new.example.ir/api" },
+        { "type": "file_contains", "target": "/home/student/config/links.prod.txt", "expectedValue": "https://new.example.ir/docs" }
+      ],
+      "successMessageFa": "فایل تولیدی config/links.prod.txt با آدرس‌های امن HTTPS ساخته شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: تایید محتوای فایل نهایی",
+      "lessonFa": "همیشه پس از تولید یک فایل تنظیمات جدید، محتوای آن را بازبینی کنید تا از نبود خطای تایپی مطمئن شوید.",
+      "taskFa": "محتوای فایل config/links.prod.txt را با cat نمایش دهید.",
+      "hintsFa": [
+        "دستور cat config/links.prod.txt را اجرا کنید."
+      ],
+      "solutionCommand": "cat config/links.prod.txt",
+      "checks": [
+        { "type": "command_matches", "target": "^cat\\s+config/links\\.prod\\.txt" },
+        { "type": "stdout_contains", "target": "https://new.example.ir/status" }
+      ],
+      "successMessageFa": "بی‌نقص! حالا با sed می‌توانید فایل‌های متنی بزرگ را در کسری از ثانیه اصلاح کنید."
+    }
+  ]
+}

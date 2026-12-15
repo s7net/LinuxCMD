@@ -1,0 +1,105 @@
+{
+  "id": "20-removing-duplicates-uniq",
+  "titleFa": "ماموریت ۲۰: حذف تکراری‌ها و شمارش تکرار (sort و uniq)",
+  "descriptionFa": "در فایل لاگ بازدیدکنندگان سرور، آدرس‌های IP بارها تکرار شده‌اند. با ترکیب کلاسیک sort و uniq یاد می‌گیرید تکراری‌ها را حذف کنید و پرتکرارترین IPها را شناسایی کنید.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 6,
+  "xpReward": 160,
+  "taughtCommands": ["sort", "uniq"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "logs": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "visitors.txt": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "192.168.1.10\n192.168.1.25\n192.168.1.10\n192.168.1.40\n192.168.1.25\n192.168.1.10\n192.168.1.40\n192.168.1.99\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: حذف خطوط تکراری با sort | uniq",
+      "lessonFa": "دستور uniq فقط خطوط تکراریِ «کنار هم» را حذف می‌کند؛ به همین دلیل در لینوکس تقریباً همیشه اول فایل را با sort مرتب می‌کنند تا تکراری‌ها کنار هم بیفتند و بعد با پایپ به uniq می‌دهند.",
+      "taskFa": "آدرس‌های IP یکتای فایل logs/visitors.txt را با ترکیب sort و uniq نمایش دهید.",
+      "hintsFa": [
+        "خروجی sort logs/visitors.txt را با | به uniq بفرستید.",
+        "دستور sort logs/visitors.txt | uniq را اجرا کنید."
+      ],
+      "solutionCommand": "sort logs/visitors.txt | uniq",
+      "checks": [
+        { "type": "command_matches", "target": "sort\\s+logs/visitors\\.txt\\s*\\|\\s*uniq\\b" },
+        { "type": "stdout_contains", "target": "192.168.1.99" }
+      ],
+      "successMessageFa": "عالی! از ۸ خط لاگ، فقط ۴ آدرس IP یکتا استخراج شد."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: شمارش تعداد تکرار هر IP با uniq -c",
+      "lessonFa": "فلگ -c (مخفف count) کنار هر خط یکتا می‌نویسد که آن خط چند بار در فایل تکرار شده است. این ابزار برای تحلیل ترافیک سرور فوق‌العاده است.",
+      "taskFa": "تعداد درخواست هر IP در logs/visitors.txt را با sort و uniq -c بشمارید.",
+      "hintsFa": [
+        "فلگ -c را به uniq اضافه کنید.",
+        "دستور sort logs/visitors.txt | uniq -c را اجرا کنید."
+      ],
+      "solutionCommand": "sort logs/visitors.txt | uniq -c",
+      "checks": [
+        { "type": "command_matches", "target": "sort\\s+logs/visitors\\.txt\\s*\\|\\s*uniq\\s+-c" },
+        { "type": "stdout_contains", "target": "3 192.168.1.10" }
+      ],
+      "successMessageFa": "می‌بینید که آدرس 192.168.1.10 سه بار درخواست فرستاده است."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: نمایش فقط IPهای تکراری با uniq -d",
+      "lessonFa": "گاهی فقط می‌خواهید بدانید کدام موارد بیش از یک بار تکرار شده‌اند (duplicates). فلگ -d فقط خطوط تکراری را نگه می‌دارد و مواردی که فقط یک بار آمده‌اند را حذف می‌کند.",
+      "taskFa": "فقط IPهایی را نمایش دهید که بیش از یک بار در logs/visitors.txt آمده‌اند.",
+      "hintsFa": [
+        "از uniq -d بعد از sort استفاده کنید.",
+        "دستور sort logs/visitors.txt | uniq -d را اجرا کنید."
+      ],
+      "solutionCommand": "sort logs/visitors.txt | uniq -d",
+      "checks": [
+        { "type": "command_matches", "target": "sort\\s+logs/visitors\\.txt\\s*\\|\\s*uniq\\s+-d" },
+        { "type": "stdout_contains", "target": "192.168.1.25" }
+      ],
+      "successMessageFa": "دقیقاً! آدرس 192.168.1.99 که فقط یک بار آمده بود از لیست حذف شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: رتبه‌بندی پرتکرارترین IPها",
+      "lessonFa": "حالا یکی از معروف‌ترین پایپ‌لاین‌های دنیای لینوکس را می‌سازیم: خروجی sort | uniq -c را به sort -rn می‌دهیم تا پرتکرارترین IP دقیقاً در خط اول قرار بگیرد.",
+      "taskFa": "آمار تکرار IPها را با پایپ به sort -rn بفرستید تا از بیشترین به کمترین مرتب شوند.",
+      "hintsFa": [
+        "سه دستور sort، uniq -c و sort -rn را با | به هم وصل کنید.",
+        "دستور sort logs/visitors.txt | uniq -c | sort -rn را اجرا کنید."
+      ],
+      "solutionCommand": "sort logs/visitors.txt | uniq -c | sort -rn",
+      "checks": [
+        { "type": "command_matches", "target": "sort\\s+logs/visitors\\.txt\\s*\\|\\s*uniq\\s+-c\\s*\\|\\s*sort\\s+-(rn|nr)" },
+        { "type": "stdout_contains", "target": "3 192.168.1.10" }
+      ],
+      "successMessageFa": "فوق‌العاده! این الگوی sort | uniq -c | sort -rn یکی از قدرتمندترین ترفندهای تحلیل لاگ در لینوکس است."
+    }
+  ]
+}

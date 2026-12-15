@@ -1,0 +1,103 @@
+{
+  "id": "40-deploy-script-preparation",
+  "titleFa": "ماموریت ۴۰: آماده‌سازی و ایمن‌سازی محیط دیپلوی",
+  "descriptionFa": "قرار است نسخه دوم سرویس روی سرور پروداکشن منتشر شود، اما تنها قالب اسکریپت دیپلوی محیط staging را دارید. باید ساختار پوشه انتشار را بسازید، قالب را کپی کنید، مقادیر را با sed به production تبدیل کنید و اسکریپت را اجرایی کنید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 10,
+  "xpReward": 270,
+  "taughtCommands": ["mkdir", "cp", "sed", "chmod"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "templates": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "deploy.sh": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "#!/bin/bash\nENV=staging\nHOST=staging.internal\necho \"Deploying to $HOST\"\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: ساخت ساختار پوشه‌های انتشار",
+      "lessonFa": "وقتی می‌خواهید چند پوشه تودرتو را در یک مرحله بسازید، فلگ -p در دستور mkdir تمام پوشه‌های والد را هم به‌صورت خودکار ایجاد می‌کند.",
+      "taskFa": "مسیر پوشه releases/v2/bin را با یک دستور mkdir -p بسازید.",
+      "hintsFa": [
+        "از mkdir -p همراه با مسیر کامل releases/v2/bin استفاده کنید.",
+        "دستور mkdir -p releases/v2/bin را اجرا کنید."
+      ],
+      "solutionCommand": "mkdir -p releases/v2/bin",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/releases/v2/bin" }
+      ],
+      "successMessageFa": "ساختار پوشه انتشار با موفقیت ایجاد شد."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: کپی کردن قالب اسکریپت دیپلوی",
+      "lessonFa": "برای آنکه فایل قالب اصلی دست‌نخورده بماند، ابتدا با cp یک نسخه از آن در پوشه releases/v2 کپی می‌کنیم.",
+      "taskFa": "فایل templates/deploy.sh را به مسیر releases/v2/deploy.sh کپی کنید.",
+      "hintsFa": [
+        "از دستور cp با مسیر مبدا و مقصد استفاده کنید.",
+        "دستور cp templates/deploy.sh releases/v2/deploy.sh را اجرا کنید."
+      ],
+      "solutionCommand": "cp templates/deploy.sh releases/v2/deploy.sh",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/releases/v2/deploy.sh" }
+      ],
+      "successMessageFa": "نسخه پشتیبان قالب در پوشه نسخه جدید کپی شد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: تبدیل تنظیمات به production با sed",
+      "lessonFa": "دستور sed با الگوی s/old/new/g تمام تکرارهای یک عبارت را در کل فایل جایگزین می‌کند. چون خروجی sed در ترمینال چاپ می‌شود، آن را با > در فایل نهایی releases/v2/bin/deploy.sh ذخیره می‌کنیم.",
+      "taskFa": "تمام عبارت‌های staging را در releases/v2/deploy.sh به production تبدیل کرده و نتیجه را در releases/v2/bin/deploy.sh ذخیره کنید.",
+      "hintsFa": [
+        "از sed \"s/staging/production/g\" و ریدایرکت > استفاده کنید.",
+        "دستور sed \"s/staging/production/g\" releases/v2/deploy.sh > releases/v2/bin/deploy.sh را اجرا کنید."
+      ],
+      "solutionCommand": "sed \"s/staging/production/g\" releases/v2/deploy.sh > releases/v2/bin/deploy.sh",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/releases/v2/bin/deploy.sh" },
+        { "type": "file_contains", "target": "/home/student/releases/v2/bin/deploy.sh", "expectedValue": "ENV=production" },
+        { "type": "file_contains", "target": "/home/student/releases/v2/bin/deploy.sh", "expectedValue": "HOST=production.internal" }
+      ],
+      "successMessageFa": "عالی! تنظیمات دیپلوی بدون خطای تایپی به محیط پروداکشن تبدیل شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: اعطای مجوز اجرا به اسکریپت نهایی",
+      "lessonFa": "فایل جدیدی که با ریدایرکت > ساخته می‌شود به‌طور پیش‌فرض مجوز اجرا ندارد. با chmod 755 آن را آماده اجرای مستقیم می‌کنیم.",
+      "taskFa": "مجوز فایل releases/v2/bin/deploy.sh را به 755 تغییر دهید.",
+      "hintsFa": [
+        "از chmod 755 روی releases/v2/bin/deploy.sh استفاده کنید.",
+        "دستور chmod 755 releases/v2/bin/deploy.sh را اجرا کنید."
+      ],
+      "solutionCommand": "chmod 755 releases/v2/bin/deploy.sh",
+      "checks": [
+        { "type": "permission_equals", "target": "/home/student/releases/v2/bin/deploy.sh", "expectedValue": "rwxr-xr-x" }
+      ],
+      "successMessageFa": "تبریک! اسکریپت دیپلوی نسخه دوم کاملاً آماده و اجرایی است."
+    }
+  ]
+}

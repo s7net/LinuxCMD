@@ -1,0 +1,106 @@
+{
+  "id": "38-data-cleaning-pipeline",
+  "titleFa": "ماموریت ۳۸: پاک‌سازی و استانداردسازی لیست ایمیل‌ها",
+  "descriptionFa": "لیست ایمیل‌های خبرنامه که از فرم‌های مختلف جمع شده، پر از حروف بزرگ و کوچک نامنظم و آدرس‌های تکراری است. باید با یک پایپ‌لاین متنی آن را یکدست و پاک‌سازی کنید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 9,
+  "xpReward": 250,
+  "taughtCommands": ["cat", "tr", "sort", "uniq"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "data": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "raw_emails.txt": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "Ali@Example.COM\nSARA@company.ir\nali@example.com\nReza@Dev.IO\nsara@company.ir\nMina@Linux.ORG\nREZA@DEV.IO\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: مشاهده لیست خام ایمیل‌ها",
+      "lessonFa": "قبل از هرگونه پاک‌سازی داده، باید ساختار فایل ورودی را ببینیم. دستور cat محتوای فایل را مستقیم در ترمینال چاپ می‌کند.",
+      "taskFa": "محتوای فایل data/raw_emails.txt را بررسی کنید.",
+      "hintsFa": [
+        "از دستور cat برای خواندن فایل استفاده کنید.",
+        "دستور cat data/raw_emails.txt را اجرا کنید."
+      ],
+      "solutionCommand": "cat data/raw_emails.txt",
+      "checks": [
+        { "type": "command_matches", "target": "^cat\\s+data/raw_emails\\.txt" },
+        { "type": "stdout_contains", "target": "Ali@Example.COM" }
+      ],
+      "successMessageFa": "می‌بینید که برخی ایمیل‌ها با حروف بزرگ و کوچک مختلف تکرار شده‌اند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: یکسان‌سازی حروف به کوچک با tr",
+      "lessonFa": "دستور tr کاراکترهای ورودی استاندارد (stdin) را تبدیل می‌کند. با tr A-Z a-z تمام حروف بزرگ انگلیسی به حروف کوچک تبدیل می‌شوند تا سیستم ایمیل‌های تکراری را تشخیص دهد.",
+      "taskFa": "محتوای data/raw_emails.txt را بخوانید و همه حروف را با tr به حروف کوچک تبدیل کنید.",
+      "hintsFa": [
+        "خروجی cat را با پایپ به tr A-Z a-z بفرستید.",
+        "دستور cat data/raw_emails.txt | tr A-Z a-z را اجرا کنید."
+      ],
+      "solutionCommand": "cat data/raw_emails.txt | tr A-Z a-z",
+      "checks": [
+        { "type": "command_matches", "target": "cat\\s+data/raw_emails\\.txt\\s*\\|\\s*tr\\s+A-Z\\s+a-z" },
+        { "type": "stdout_contains", "target": "ali@example.com" }
+      ],
+      "successMessageFa": "همه آدرس‌ها یکدست و با حروف کوچک شدند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: مرتب‌سازی و حذف تکراری‌ها",
+      "lessonFa": "دستور uniq فقط خطوط تکراریِ چسبیده به هم را حذف می‌کند؛ بنابراین همیشه باید پیش از آن از sort استفاده کنیم تا خطوط یکسان کنار هم قرار بگیرند.",
+      "taskFa": "ایمیل‌های کوچک‌شده را مرتب کنید و موارد تکراری را با uniq حذف کنید.",
+      "hintsFa": [
+        "به انتهای دستور قبلی | sort | uniq اضافه کنید.",
+        "دستور cat data/raw_emails.txt | tr A-Z a-z | sort | uniq را اجرا کنید."
+      ],
+      "solutionCommand": "cat data/raw_emails.txt | tr A-Z a-z | sort | uniq",
+      "checks": [
+        { "type": "command_matches", "target": "tr\\s+A-Z\\s+a-z\\s*\\|\\s*sort\\s*\\|\\s*uniq" },
+        { "type": "stdout_contains", "target": "mina@linux.org" }
+      ],
+      "successMessageFa": "عالی! از ۷ ردیف خام فقط ۴ ایمیل یکتا و تمیز باقی ماند."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: ذخیره لیست پاک‌سازی‌شده",
+      "lessonFa": "حالا خروجی نهایی این پایپ‌لاین پاک‌سازی را در فایل جدید data/clean_emails.txt ذخیره می‌کنیم تا آماده وارد کردن به سرویس ارسال ایمیل باشد.",
+      "taskFa": "لیست نهایی و یکتای ایمیل‌ها را در فایل data/clean_emails.txt ذخیره کنید.",
+      "hintsFa": [
+        "خروجی پایپ‌لاین قبلی را با > به data/clean_emails.txt هدایت کنید.",
+        "دستور cat data/raw_emails.txt | tr A-Z a-z | sort | uniq > data/clean_emails.txt را اجرا کنید."
+      ],
+      "solutionCommand": "cat data/raw_emails.txt | tr A-Z a-z | sort | uniq > data/clean_emails.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/data/clean_emails.txt" },
+        { "type": "file_contains", "target": "/home/student/data/clean_emails.txt", "expectedValue": "sara@company.ir" },
+        { "type": "file_contains", "target": "/home/student/data/clean_emails.txt", "expectedValue": "reza@dev.io" }
+      ],
+      "successMessageFa": "تبریک! لیست ایمیل‌ها کاملاً استاندارد و بدون تکرار در فایل جدید ذخیره شد."
+    }
+  ]
+}

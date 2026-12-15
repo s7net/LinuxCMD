@@ -1,0 +1,97 @@
+{
+  "id": "07-first-files-touch",
+  "titleFa": "ماموریت ۷: اسکلت‌بندی پروژه جدید (mkdir و touch)",
+  "descriptionFa": "قرار است استارت یک پروژه وب جدید را بزنید. پیش از نوشتن کد، باید پوشه‌های تودرتو و فایل‌های اولیه پروژه را با سرعت و نظم از داخل ترمینال بسازید.",
+  "difficulty": "beginner",
+  "estimatedMinutes": 4,
+  "xpReward": 100,
+  "taughtCommands": ["mkdir", "touch", "ls"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "README.txt": {
+                "type": "file",
+                "permissions": "rw-r--r--",
+                "content": "خوش آمدید! ساختار پروژه webapp را اینجا بسازید.\n"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: ساخت پوشه‌های تودرتو با یک دستور",
+      "lessonFa": "دستور mkdir پوشه جدید می‌سازد. اگر بخواهید چند پوشه تو در تو را یک‌جا بسازید (بدون اینکه پوشه‌های والد از قبل وجود داشته باشند)، از فلگ -p (مخفف parents) استفاده کنید.",
+      "taskFa": "مسیر پوشه‌های تودرتوی webapp/src/components را با یک دستور mkdir -p بسازید.",
+      "hintsFa": [
+        "برای ساخت خودکار پوشه‌های میانی، فلگ -p را بعد از mkdir قرار دهید.",
+        "دستور mkdir -p webapp/src/components را اجرا کنید."
+      ],
+      "solutionCommand": "mkdir -p webapp/src/components",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/webapp/src/components" }
+      ],
+      "successMessageFa": "عالی! هر سه پوشه webapp، src و components یک‌جا ساخته شدند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: ساخت هم‌زمان چند فایل خالی",
+      "lessonFa": "دستور touch برای ساخت سریع فایل‌های خالی کاربرد دارد. می‌توانید چند مسیر فایل را با فاصله پشت سر هم بدهید تا همه را یک‌جا ایجاد کند.",
+      "taskFa": "دو فایل webapp/README.md و webapp/src/index.ts را با دستور touch بسازید.",
+      "hintsFa": [
+        "نام هر دو فایل را با یک فاصله بعد از touch بنویسید.",
+        "دستور touch webapp/README.md webapp/src/index.ts را اجرا کنید."
+      ],
+      "solutionCommand": "touch webapp/README.md webapp/src/index.ts",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/webapp/README.md" },
+        { "type": "path_exists", "target": "/home/student/webapp/src/index.ts" }
+      ],
+      "successMessageFa": "فایل‌های اولیه پروژه با موفقیت ایجاد شدند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: اضافه کردن اولین کامپوننت",
+      "lessonFa": "حالا داخل پوشه components اولین فایل کامپوننت را می‌سازیم. در لینوکس نام فایل‌ها به حروف بزرگ و کوچک حساس است؛ بنابراین Header.tsx با header.tsx تفاوت دارد.",
+      "taskFa": "فایل webapp/src/components/Header.tsx را با touch بسازید.",
+      "hintsFa": [
+        "دقت کنید حرف H در Header.tsx بزرگ است.",
+        "دستور touch webapp/src/components/Header.tsx را اجرا کنید."
+      ],
+      "solutionCommand": "touch webapp/src/components/Header.tsx",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/webapp/src/components/Header.tsx" }
+      ],
+      "successMessageFa": "کامپوننت Header.tsx آماده است!"
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: بررسی ساختار ساخته‌شده",
+      "lessonFa": "همیشه پس از ساخت فایل‌ها و پوشه‌ها، با ls -l محتوای مسیر را بررسی کنید تا از درست بودن نام‌ها و جایگاه آن‌ها مطمئن شوید.",
+      "taskFa": "فهرست فایل‌ها و پوشه‌های داخل webapp/src را با جزئیات (ls -l) ببینید.",
+      "hintsFa": [
+        "مسیر webapp/src را به عنوان آرگومان به ls -l بدهید.",
+        "دستور ls -l webapp/src را اجرا کنید."
+      ],
+      "solutionCommand": "ls -l webapp/src",
+      "checks": [
+        { "type": "command_matches", "target": "^ls\\s+-[a-z]*l[a-z]*\\s+webapp/src" },
+        { "type": "stdout_contains", "target": "index.ts" }
+      ],
+      "successMessageFa": "آفرین! اسکلت پروژه وب شما در چند ثانیه و کاملاً تمیز ساخته شد."
+    }
+  ]
+}

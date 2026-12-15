@@ -1,0 +1,106 @@
+{
+  "id": "36-top-error-ips",
+  "titleFa": "ماموریت ۳۶: شکار IPهای مزاحم در لاگ با پایپ چندمرحله‌ای",
+  "descriptionFa": "فایروال گزارش تلاش‌های مشکوک برای ورود غیرمجاز را داده است. باید با ترکیب چند دستور در یک پایپ‌لاین، لاگ دسترسی وب‌سرور را تحلیل کنید و پرتکرارترین IPهای مهاجم را برای مسدودسازی استخراج کنید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 8,
+  "xpReward": 240,
+  "taughtCommands": ["grep", "cut", "sort", "uniq", "head"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "logs": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "access.log": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "185.14.22.9 403 POST /api/login\n10.0.0.12 200 GET /index.html\n185.14.22.9 403 POST /api/login\n192.168.1.40 403 POST /admin\n185.14.22.9 403 POST /api/login\n45.77.10.2 403 GET /wp-login.php\n10.0.0.15 200 GET /dashboard\n185.14.22.9 403 POST /api/login\n192.168.1.40 403 POST /admin\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: فیلتر کردن درخواست‌های ردشده (403)",
+      "lessonFa": "در لاگ وب‌سرور، کد وضعیت 403 نشان‌دهنده تلاش برای دسترسی غیرمجاز است. ابتدا با دستور grep فقط خطوطی را جدا می‌کنیم که شامل کد خطای 403 هستند.",
+      "taskFa": "تمام خطوط شامل 403 را از فایل logs/access.log فیلتر و نمایش دهید.",
+      "hintsFa": [
+        "از grep برای جستجوی عدد 403 در فایل logs/access.log استفاده کنید.",
+        "دستور grep \"403\" logs/access.log را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"403\" logs/access.log",
+      "checks": [
+        { "type": "command_matches", "target": "grep\\s+.*403.*logs/access\\.log" },
+        { "type": "stdout_contains", "target": "185.14.22.9 403" }
+      ],
+      "successMessageFa": "عالی! تمام درخواست‌های مشکوک با وضعیت 403 جدا شدند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: استخراج ستون IP و مرتب‌سازی",
+      "lessonFa": "برای شمارش تکرار IPها، ابتدا باید فقط ستون اول (آدرس IP) را با cut -d \" \" -f 1 جدا کنیم و سپس با sort مرتب کنیم تا IPهای تکراری کنار هم قرار بگیرند.",
+      "taskFa": "آدرس‌های IP خطوط 403 را استخراج کرده و به‌صورت مرتب‌شده نمایش دهید.",
+      "hintsFa": [
+        "خروجی grep را با پایپ به cut -d \" \" -f 1 و سپس به sort بدهید.",
+        "دستور grep \"403\" logs/access.log | cut -d \" \" -f 1 | sort را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"403\" logs/access.log | cut -d \" \" -f 1 | sort",
+      "checks": [
+        { "type": "command_matches", "target": "grep.*403.*\\|\\s*cut\\s+-d.*-f\\s*1.*\\|\\s*sort" },
+        { "type": "stdout_contains", "target": "185.14.22.9" }
+      ],
+      "successMessageFa": "IPهای تکراری حالا پشت سر هم چیده شده‌اند و آماده شمارش هستند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: شمارش و رتبه‌بندی مهاجمان",
+      "lessonFa": "دستور uniq -c تعداد تکرار هر خط مجاور را می‌شمارد. وقتی خروجی آن را به sort -nr می‌دهیم، فهرست به‌صورت عددی و نزولی (از بیشترین حمله به کمترین) مرتب می‌شود.",
+      "taskFa": "تعداد خطاهای 403 هر IP را بشمارید و از بیشترین به کمترین مرتب کنید.",
+      "hintsFa": [
+        "به انتهای پایپ‌لاین قبلی | uniq -c | sort -nr اضافه کنید.",
+        "دستور grep \"403\" logs/access.log | cut -d \" \" -f 1 | sort | uniq -c | sort -nr را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"403\" logs/access.log | cut -d \" \" -f 1 | sort | uniq -c | sort -nr",
+      "checks": [
+        { "type": "command_matches", "target": "uniq\\s+-c\\s*\\|\\s*sort\\s+-nr" },
+        { "type": "stdout_contains", "target": "4 185.14.22.9" }
+      ],
+      "successMessageFa": "مهاجم اصلی مشخص شد! IP شماره 185.14.22.9 با ۴ تلاش در صدر جدول است."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: ذخیره ۲ مهاجم برتر در لیست مسدودسازی",
+      "lessonFa": "در مرحله آخر با head -n 2 فقط ۲ رکورد اول را نگه می‌داریم و با ریدایرکت > نتیجه را در فایل blocked_ips.txt ذخیره می‌کنیم تا تیم امنیت اعمال کند.",
+      "taskFa": "۲ آدرس IP پرتکرار را در فایل blocked_ips.txt ذخیره کنید.",
+      "hintsFa": [
+        "خروجی دستور قبلی را به head -n 2 پایپ کنید و با > در blocked_ips.txt بریزید.",
+        "دستور grep \"403\" logs/access.log | cut -d \" \" -f 1 | sort | uniq -c | sort -nr | head -n 2 > blocked_ips.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"403\" logs/access.log | cut -d \" \" -f 1 | sort | uniq -c | sort -nr | head -n 2 > blocked_ips.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/blocked_ips.txt" },
+        { "type": "file_contains", "target": "/home/student/blocked_ips.txt", "expectedValue": "4 185.14.22.9" },
+        { "type": "file_contains", "target": "/home/student/blocked_ips.txt", "expectedValue": "2 192.168.1.40" }
+      ],
+      "successMessageFa": "آفرین! لیست مسدودسازی آماده شد و یک پایپ‌لاین واقعی تحلیل امنیت ساختید."
+    }
+  ]
+}

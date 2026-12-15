@@ -1,0 +1,99 @@
+{
+  "id": "09-who-am-i-system",
+  "titleFa": "ماموریت ۹: شناخت هویت کاربر و مشخصات سیستم",
+  "descriptionFa": "وقتی با SSH به یک سرور لینوکسی ناشناس وصل می‌شوید، اولین کار بررسی این است که با چه کاربری وارد شده‌اید، چه دسترسی‌هایی دارید و روی چه سیستمی هستید.",
+  "difficulty": "beginner",
+  "estimatedMinutes": 4,
+  "xpReward": 100,
+  "taughtCommands": ["whoami", "id", "hostname", "uname"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "checklist.txt": {
+                "type": "file",
+                "permissions": "rw-r--r--",
+                "content": "1. Check current user\n2. Check user groups\n3. Check server hostname\n4. Check kernel version\n"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: من چه کاربری هستم؟",
+      "lessonFa": "دستور whoami نام کاربری فعلی شما را در ترمینال چاپ می‌کند. پیش از اجرای دستورات حساس، همیشه خوب است مطمئن شوید با کاربر عادی وارد شده‌اید یا root.",
+      "taskFa": "نام کاربری فعلی خود را با دستور whoami ببینید.",
+      "hintsFa": [
+        "فقط نام دستور whoami را بدون هیچ آرگومانی اجرا کنید.",
+        "دستور whoami را تایپ کرده و Enter بزنید."
+      ],
+      "solutionCommand": "whoami",
+      "checks": [
+        { "type": "command_matches", "target": "^whoami\\b" },
+        { "type": "stdout_contains", "target": "student" }
+      ],
+      "successMessageFa": "درسته! شما با کاربر student وارد سیستم شده‌اید."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: بررسی شناسه و گروه‌های کاربری",
+      "lessonFa": "دستور id اطلاعات کامل‌تری از هویت شما می‌دهد: شناسه عددی کاربر (uid)، شناسه گروه اصلی (gid) و فهرست تمام گروه‌هایی که عضو آن‌ها هستید (مثل sudo یا docker).",
+      "taskFa": "با دستور id ببینید کاربر student عضو کدام گروه‌هاست.",
+      "hintsFa": [
+        "دستور دوحرفی id را اجرا کنید.",
+        "فقط id را تایپ کنید و Enter بزنید."
+      ],
+      "solutionCommand": "id",
+      "checks": [
+        { "type": "command_matches", "target": "^id\\b" },
+        { "type": "stdout_contains", "target": "uid=1000(student)" }
+      ],
+      "successMessageFa": "می‌بینید که کاربر student علاوه بر گروه خودش، عضو گروه‌های sudo و docker هم هست."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: نام میزبان (Hostname) سرور چیست؟",
+      "lessonFa": "وقتی چند پنجره ترمینال به سرورهای مختلف باز است، دستور hostname نام دقیق دستگاهی که به آن وصل هستید را نشان می‌دهد تا اشتباهی روی سرور اشتباه دستور نزنید.",
+      "taskFa": "نام میزبان این سیستم را با دستور hostname نمایش دهید.",
+      "hintsFa": [
+        "دستور hostname را بدون آرگومان اجرا کنید.",
+        "hostname را تایپ کنید و Enter بزنید."
+      ],
+      "solutionCommand": "hostname",
+      "checks": [
+        { "type": "command_matches", "target": "^hostname\\b" },
+        { "type": "stdout_contains", "target": "linuxcmd" }
+      ],
+      "successMessageFa": "نام میزبان این سرور linuxcmd است."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: مشخصات کامل هسته (Kernel) لینوکس",
+      "lessonFa": "دستور uname اطلاعات سیستم‌عامل و هسته لینوکس را نمایش می‌دهد. افزودن فلگ -a (مخفف all) تمام جزئیات از جمله نسخه کرنل و معماری پردازنده (x86_64) را چاپ می‌کند.",
+      "taskFa": "تمام مشخصات کرنل و سیستم را با uname -a بررسی کنید.",
+      "hintsFa": [
+        "از فلگ -a در کنار uname استفاده کنید.",
+        "دستور uname -a را اجرا کنید."
+      ],
+      "solutionCommand": "uname -a",
+      "checks": [
+        { "type": "command_matches", "target": "^uname\\s+-a" },
+        { "type": "stdout_contains", "target": "6.8.0-linuxcmd" }
+      ],
+      "successMessageFa": "عالی! حالا چک‌لیست شناسایی اولیه سرور را کامل و حرفه‌ای انجام دادید."
+    }
+  ]
+}

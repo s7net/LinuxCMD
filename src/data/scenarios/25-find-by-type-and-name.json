@@ -1,0 +1,153 @@
+{
+  "id": "25-find-by-type-and-name",
+  "titleFa": "ماموریت ۲۵: شکار فایل‌ها و پوشه‌ها در عمق سیستم با find",
+  "descriptionFa": "پروژه workspace چندین زیرپوشه تودرتو دارد و باید تمام فایل‌های تنظیمات و لاگ‌های پراکنده را سریع پیدا کنید. دستور find ابزار جستجوی عمیق در ساختار فایل‌سیستم است.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "xpReward": 190,
+  "taughtCommands": ["find", "ls"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "workspace": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "services": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "api": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          "api.conf": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "port=8080\n"
+                          },
+                          "api.log": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "API started\n"
+                          }
+                        }
+                      },
+                      "worker": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          "worker.conf": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "concurrency=4\n"
+                          },
+                          "worker.log": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "Worker ready\n"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "nginx": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "site.conf": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "listen 80;\n"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: نگاه سریع به سطح اول پروژه",
+      "lessonFa": "دستور ls فقط سطح اول یک پوشه را نشان می‌دهد. بیایید ابتدا ببینیم داخل workspace چه پوشه‌هایی وجود دارد.",
+      "taskFa": "محتوای پوشه workspace را با دستور ls نمایش دهید.",
+      "hintsFa": [
+        "دستور ls workspace را اجرا کنید."
+      ],
+      "solutionCommand": "ls workspace",
+      "checks": [
+        { "type": "command_matches", "target": "^ls\\s+workspace" },
+        { "type": "stdout_contains", "target": "services" },
+        { "type": "stdout_contains", "target": "nginx" }
+      ],
+      "successMessageFa": "پوشه‌های nginx و services را می‌بینیم، اما فایل‌های اصلی در لایه‌های عمیق‌تر هستند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: لیست کردن تمام پوشه‌ها با -type d",
+      "lessonFa": "دستور find به‌صورت بازگشتی تمام زیرپوشه‌ها را می‌گردد. با فلگ -type d فقط پوشه‌ها (Directories) را فیلتر می‌کنیم.",
+      "taskFa": "تمام پوشه‌های موجود داخل workspace را با دستور find پیدا کنید.",
+      "hintsFa": [
+        "مسیر شروع را workspace و نوع را -type d قرار دهید.",
+        "دستور find workspace -type d را اجرا کنید."
+      ],
+      "solutionCommand": "find workspace -type d",
+      "checks": [
+        { "type": "command_matches", "target": "find\\s+workspace\\s+-type\\s+d" },
+        { "type": "stdout_contains", "target": "workspace/services/api" },
+        { "type": "stdout_contains", "target": "workspace/services/worker" }
+      ],
+      "successMessageFa": "عالی! تمام پوشه‌های تودرتو تا آخرین سطح پیدا شدند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: یافتن فایل‌های تنظیمات با -type f و -name",
+      "lessonFa": "با ترکیب -type f (فقط فایل‌ها) و -name \"*.conf\" می‌توانید تمام فایل‌های کانفیگ پروژه را بدون توجه به عمق پوشه‌شان شکار کنید.",
+      "taskFa": "تمام فایل‌هایی که پسوند .conf دارند را داخل workspace پیدا کنید.",
+      "hintsFa": [
+        "از -type f همراه با -name \"*.conf\" استفاده کنید.",
+        "دستور find workspace -type f -name \"*.conf\" را اجرا کنید."
+      ],
+      "solutionCommand": "find workspace -type f -name \"*.conf\"",
+      "checks": [
+        { "type": "command_matches", "target": "find\\s+workspace.*-name" },
+        { "type": "stdout_contains", "target": "workspace/nginx/site.conf" },
+        { "type": "stdout_contains", "target": "workspace/services/api/api.conf" },
+        { "type": "stdout_contains", "target": "workspace/services/worker/worker.conf" }
+      ],
+      "successMessageFa": "فوق‌العاده! هر سه فایل تنظیمات در یک دستور پیدا شدند."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: ذخیره فهرست فایل‌های لاگ",
+      "lessonFa": "خروجی find را می‌توان مستقیم در یک فایل ذخیره کرد تا فهرست دقیقی از مسیر فایل‌های لاگ برای پاک‌سازی یا بکاپ داشته باشیم.",
+      "taskFa": "تمام فایل‌های با پسوند .log را در workspace پیدا کرده و مسیرشان را در فایل log-files.txt ذخیره کنید.",
+      "hintsFa": [
+        "خروجی find workspace -type f -name \"*.log\" را با > به log-files.txt بفرستید.",
+        "دستور find workspace -type f -name \"*.log\" > log-files.txt را اجرا کنید."
+      ],
+      "solutionCommand": "find workspace -type f -name \"*.log\" > log-files.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/log-files.txt" },
+        { "type": "file_contains", "target": "/home/student/log-files.txt", "expectedValue": "workspace/services/api/api.log" },
+        { "type": "file_contains", "target": "/home/student/log-files.txt", "expectedValue": "workspace/services/worker/worker.log" }
+      ],
+      "successMessageFa": "تبریک! فهرست تمام فایل‌های لاگ در log-files.txt ثبت شد."
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "id": "16-writing-notes-echo",
+  "titleFa": "ماموریت ۱۶: یادداشت‌نویسی و افزودن متن با echo",
+  "descriptionFa": "گاهی لازم است بدون باز کردن هیچ ویرایشگر متنی، سریع یک یادداشت یا لیست کارها (To-Do) بسازید و خط‌های جدیدی به آن اضافه کنید. ابزار سریع این کار دستور echo است.",
+  "difficulty": "beginner",
+  "estimatedMinutes": 5,
+  "xpReward": 120,
+  "taughtCommands": ["echo", "cat"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {}
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: چاپ پیام در ترمینال",
+      "lessonFa": "دستور echo هر متنی که به آن بدهید را دقیقاً در خروجی استاندارد (ترمینال) چاپ می‌کند. قرار دادن متن داخل گیومه دوتایی (\"...\") باعث می‌شود فاصله‌ها و کاراکترها درست حفظ شوند.",
+      "taskFa": "عبارت Buy coffee را با دستور echo در ترمینال چاپ کنید.",
+      "hintsFa": [
+        "متن را داخل گیومه بعد از echo بنویسید.",
+        "دستور echo \"Buy coffee\" را اجرا کنید."
+      ],
+      "solutionCommand": "echo \"Buy coffee\"",
+      "checks": [
+        { "type": "command_matches", "target": "^echo\\s+" },
+        { "type": "stdout_contains", "target": "Buy coffee" }
+      ],
+      "successMessageFa": "عالی! متن دقیقاً در ترمینال چاپ شد."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: ساخت فایل یادداشت با >",
+      "lessonFa": "وقتی خروجی echo را با عملگر > به سمت یک فایل هدایت می‌کنیم، فایل جدید ساخته می‌شود و متن داخل آن ذخیره می‌گردد.",
+      "taskFa": "عبارت Task 1: Learn Linux را داخل فایل todo.txt بنویسید.",
+      "hintsFa": [
+        "از > برای نوشتن خروجی echo داخل todo.txt استفاده کنید.",
+        "دستور echo \"Task 1: Learn Linux\" > todo.txt را اجرا کنید."
+      ],
+      "solutionCommand": "echo \"Task 1: Learn Linux\" > todo.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/todo.txt" },
+        { "type": "file_contains", "target": "/home/student/todo.txt", "expectedValue": "Task 1: Learn Linux" }
+      ],
+      "successMessageFa": "فایل todo.txt با اولین کار روزانه ساخته شد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: افزودن خط دوم بدون پاک کردن خط اول",
+      "lessonFa": "اگر دوباره از > استفاده کنید، خط اول پاک می‌شود! برای اضافه کردن خط جدید به انتهای فایل موجود، باید از دو علامت >> استفاده کنید.",
+      "taskFa": "عبارت Task 2: Practice Terminal را به انتهای فایل todo.txt اضافه کنید.",
+      "hintsFa": [
+        "حتماً از >> (دوتا علامت بزرگ‌تر) استفاده کنید.",
+        "دستور echo \"Task 2: Practice Terminal\" >> todo.txt را اجرا کنید."
+      ],
+      "solutionCommand": "echo \"Task 2: Practice Terminal\" >> todo.txt",
+      "checks": [
+        { "type": "file_contains", "target": "/home/student/todo.txt", "expectedValue": "Task 1: Learn Linux" },
+        { "type": "file_contains", "target": "/home/student/todo.txt", "expectedValue": "Task 2: Practice Terminal" }
+      ],
+      "successMessageFa": "دقیقاً! هر دو خط در فایل todo.txt در کنار هم ذخیره شدند."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: خواندن فهرست کامل یادداشت‌ها",
+      "lessonFa": "در پایان با دستور cat محتوای فایل todo.txt را می‌خوانیم تا نتیجه کارمان را ببینیم.",
+      "taskFa": "محتوای فایل todo.txt را با cat نمایش دهید.",
+      "hintsFa": [
+        "دستور cat todo.txt را اجرا کنید."
+      ],
+      "solutionCommand": "cat todo.txt",
+      "checks": [
+        { "type": "command_matches", "target": "^cat\\s+todo\\.txt" },
+        { "type": "stdout_contains", "target": "Task 2: Practice Terminal" }
+      ],
+      "successMessageFa": "آفرین! حالا می‌توانید خیلی سریع از داخل ترمینال یادداشت و فایل متنی بسازید."
+    }
+  ]
+}

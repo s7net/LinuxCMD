@@ -1,0 +1,89 @@
+{
+  "id": "10-reading-top-and-bottom",
+  "titleFa": "ماموریت ۱۰: خواندن ابتدا و انتهای فایل‌ها (head و tail)",
+  "descriptionFa": "فایل‌های لاگ سرور معمولاً هزاران خط دارند و چاپ کردن کل آن‌ها با cat ترمینال را شلوغ می‌کند. یاد می‌گیرید فقط چند خط اول یا آخر فایل را دقیق و سریع بخوانید.",
+  "difficulty": "beginner",
+  "estimatedMinutes": 5,
+  "xpReward": 110,
+  "taughtCommands": ["head", "tail", "cat"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "logs": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "server.log": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "[08:00:01] BOOT Server initialized\n[08:00:02] INFO Loading config /etc/app.conf\n[08:00:04] INFO Listening on port 8080\n[08:01:15] INFO Health check OK\n[08:02:30] INFO User ali logged in\n[08:04:12] INFO Cache warmed up\n[08:05:40] WARN Slow query detected (420ms)\n[08:07:09] INFO Backup job queued\n[08:08:22] INFO Backup job finished\n[08:09:51] WARN Memory usage reached 82%\n[08:10:33] ERROR Worker process restarted\n[08:11:45] ALERT High memory usage detected\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: بررسی ۳ خط ابتدایی لاگ",
+      "lessonFa": "دستور head به صورت پیش‌فرض ۱۰ خط اول فایل را نشان می‌دهد. با فلگ -n می‌توانید تعداد دقیق خطوط دلخواهتان را مشخص کنید تا ببینید سرور چطور راه‌اندازی شده است.",
+      "taskFa": "فقط ۳ خط اول فایل logs/server.log را با دستور head نمایش دهید.",
+      "hintsFa": [
+        "از فلگ -n 3 همراه با head استفاده کنید.",
+        "دستور head -n 3 logs/server.log را اجرا کنید."
+      ],
+      "solutionCommand": "head -n 3 logs/server.log",
+      "checks": [
+        { "type": "command_matches", "target": "^head\\s+(-n\\s*3|-3)\\s+logs/server\\.log" },
+        { "type": "stdout_contains", "target": "BOOT Server initialized" }
+      ],
+      "successMessageFa": "دقیقاً! در ۳ خط اول می‌بینیم که سرور روی پورت 8080 بالا آمده است."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: دیدن آخرین رویدادها با tail",
+      "lessonFa": "جدیدترین خطاهای سرور همیشه در انتهای فایل لاگ ثبت می‌شوند. دستور tail آخرین خطوط فایل را نمایش می‌دهد و با -n تعداد خطوط را محدود می‌کند.",
+      "taskFa": "۳ خط آخر فایل logs/server.log را با tail ببینید.",
+      "hintsFa": [
+        "از tail با فلگ -n 3 استفاده کنید.",
+        "دستور tail -n 3 logs/server.log را اجرا کنید."
+      ],
+      "solutionCommand": "tail -n 3 logs/server.log",
+      "checks": [
+        { "type": "command_matches", "target": "^tail\\s+(-n\\s*3|-3)\\s+logs/server\\.log" },
+        { "type": "stdout_contains", "target": "ALERT High memory usage detected" }
+      ],
+      "successMessageFa": "آفرین! آخرین هشدار حافظه (ALERT) را بدون شلوغ کردن صفحه پیدا کردید."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: خواندن کامل فایل با شماره‌خط",
+      "lessonFa": "گاهی لازم است کل یک فایل کوتاه را ببینید و هم‌زمان شماره هر خط را هم بدانید تا به همکارتان بگویید خطا دقیقاً در کدام خط رخ داده است. فلگ -n در دستور cat کنار هر خط شماره می‌اندازد.",
+      "taskFa": "محتوای logs/server.log را همراه با شماره خطوط (cat -n) نمایش دهید.",
+      "hintsFa": [
+        "فلگ -n را بعد از cat بگذارید.",
+        "دستور cat -n logs/server.log را اجرا کنید."
+      ],
+      "solutionCommand": "cat -n logs/server.log",
+      "checks": [
+        { "type": "command_matches", "target": "^cat\\s+-n\\s+logs/server\\.log" },
+        { "type": "stdout_contains", "target": "12" }
+      ],
+      "successMessageFa": "عالی! حالا دقیق می‌دانید هشدار نهایی در خط ۱۲ فایل ثبت شده است."
+    }
+  ]
+}

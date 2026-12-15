@@ -1,0 +1,127 @@
+{
+  "id": "35-backup-and-verify",
+  "titleFa": "ماموریت ۳۵: بکاپ‌گیری از پروژه و تایید فایل‌ها",
+  "descriptionFa": "پیش از انجام یک به‌روزرسانی حساس، باید از پوشه project یک نسخه پشتیبان کامل بسازید و با find، du و stat سلامت و حجم فایل‌های بکاپ را تایید کنید.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 8,
+  "xpReward": 220,
+  "taughtCommands": ["cp", "find", "stat", "du"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "project": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "src": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "main.ts": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "export const version = \"2.4.0\";\n"
+                      }
+                    }
+                  },
+                  "config.json": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "{\"port\": 4000, \"mode\": \"production\"}\n"
+                  },
+                  "README.md": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "# Core Service\n"
+                  }
+                }
+              },
+              "backups": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: کپی بازگشتی پروژه در پوشه backups",
+      "lessonFa": "برای کپی کردن یک پوشه به همراه تمام زیرپوشه‌ها و فایل‌هایش، استفاده از فلگ -r (بازگشتی / recursive) در دستور cp ضروری است.",
+      "taskFa": "پوشه project را با دستور cp -r به مسیر backups/project-bak کپی کنید.",
+      "hintsFa": [
+        "از فلگ -r در دستور cp استفاده کنید.",
+        "دستور cp -r project backups/project-bak را اجرا کنید."
+      ],
+      "solutionCommand": "cp -r project backups/project-bak",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/backups/project-bak" },
+        { "type": "path_exists", "target": "/home/student/backups/project-bak/src/main.ts" },
+        { "type": "path_exists", "target": "/home/student/backups/project-bak/config.json" }
+      ],
+      "successMessageFa": "نسخه پشتیبان کامل در backups/project-bak ایجاد شد."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: تایید وجود تمام فایل‌ها با find",
+      "lessonFa": "در کارهای واقعی، هیچ بکاپی بدون تایید (Verification) معتبر نیست. با find -type f مطمئن می‌شویم تمام فایل‌های اصلی داخل نسخه پشتیبان حضور دارند.",
+      "taskFa": "تمام فایل‌های موجود در backups/project-bak را با دستور find لیست کنید.",
+      "hintsFa": [
+        "از find backups/project-bak -type f استفاده کنید.",
+        "دستور find backups/project-bak -type f را اجرا کنید."
+      ],
+      "solutionCommand": "find backups/project-bak -type f",
+      "checks": [
+        { "type": "command_matches", "target": "find\\s+backups/project-bak.*-type\\s+f" },
+        { "type": "stdout_contains", "target": "backups/project-bak/src/main.ts" },
+        { "type": "stdout_contains", "target": "backups/project-bak/config.json" }
+      ],
+      "successMessageFa": "عالی! تمام سه فایل پروژه به‌درستی داخل نسخه پشتیبان کپی شده‌اند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: بررسی حجم کل بکاپ با du -sh",
+      "lessonFa": "بررسی حجم کل نسخه پشتیبان با du -sh کمک می‌کند مطمئن شوید بکاپ خالی یا ناقص نیست.",
+      "taskFa": "حجم کل پوشه backups/project-bak را به‌صورت خلاصه و خوانا با du -sh بررسی کنید.",
+      "hintsFa": [
+        "دستور du -sh backups/project-bak را اجرا کنید."
+      ],
+      "solutionCommand": "du -sh backups/project-bak",
+      "checks": [
+        { "type": "command_matches", "target": "^du\\s+-(sh|hs)\\s+backups/project-bak" },
+        { "type": "stdout_contains", "target": "backups/project-bak" }
+      ],
+      "successMessageFa": "حجم بکاپ طبیعی و کامل است."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: کنترل نهایی فایل حساس config.json با stat",
+      "lessonFa": "در پایان، با دستور stat اندازه و مجوز فایل حساس config.json در نسخه پشتیبان را کنترل می‌کنیم تا از سلامت آن مطمئن شویم.",
+      "taskFa": "جزئیات فایل backups/project-bak/config.json را با دستور stat نمایش دهید.",
+      "hintsFa": [
+        "دستور stat backups/project-bak/config.json را اجرا کنید."
+      ],
+      "solutionCommand": "stat backups/project-bak/config.json",
+      "checks": [
+        { "type": "command_matches", "target": "^stat\\s+backups/project-bak/config\\.json" },
+        { "type": "stdout_contains", "target": "regular file" },
+        { "type": "stdout_contains", "target": "config.json" }
+      ],
+      "successMessageFa": "آفرین! بکاپ‌گیری و راستی‌آزمایی پروژه با استاندارد کامل انجام شد."
+    }
+  ]
+}

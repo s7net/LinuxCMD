@@ -1,0 +1,108 @@
+{
+  "id": "31-csv-sales-report",
+  "titleFa": "ماموریت ۳۱: تحلیل گزارش فروش CSV با پایپ",
+  "descriptionFa": "مدیر فروش می‌خواهد بداند کدام محصول بیشترین سفارش را داشته و کدام شهر پرتکرارترین مشتری‌ها را دارد. با ترکیب cut، sort و uniq در یک خط گزارش تحلیلی می‌سازید.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 8,
+  "xpReward": 210,
+  "taughtCommands": ["cut", "sort", "uniq"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "sales": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "orders.csv": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "1001,laptop,tehran\n1002,mouse,shiraz\n1003,laptop,tehran\n1004,keyboard,isfahan\n1005,laptop,mashhad\n1006,mouse,tehran\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: استخراج ستون نام محصولات",
+      "lessonFa": "در فایل sales/orders.csv ستون اول شماره سفارش، ستون دوم نام محصول و ستون سوم شهر است. ابتدا ستون محصولات را با cut جدا می‌کنیم.",
+      "taskFa": "ستون دوم (نام محصولات) را از sales/orders.csv با دستور cut استخراج کنید.",
+      "hintsFa": [
+        "از جداکننده کاما (-d \",\") و ستون دوم (-f 2) استفاده کنید.",
+        "دستور cut -d \",\" -f 2 sales/orders.csv را اجرا کنید."
+      ],
+      "solutionCommand": "cut -d \",\" -f 2 sales/orders.csv",
+      "checks": [
+        { "type": "command_matches", "target": "cut\\s+.*-f\\s*2" },
+        { "type": "stdout_contains", "target": "laptop" },
+        { "type": "stdout_contains", "target": "keyboard" }
+      ],
+      "successMessageFa": "خوب است! اما محصولات نامرتب هستند و تکرارها کنار هم قرار نگرفته‌اند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: مرتب‌سازی محصولات با sort",
+      "lessonFa": "دستور uniq فقط سطرهای تکراریِ «کنار هم» را تشخیص می‌دهد؛ بنابراین قبل از شمارش تکرارها، همیشه باید خروجی را با sort مرتب کنید.",
+      "taskFa": "ستون محصولات را از sales/orders.csv استخراج کرده و با پایپ به sort بدهید تا مرتب شوند.",
+      "hintsFa": [
+        "خروجی cut را با | به sort بفرستید.",
+        "دستور cut -d \",\" -f 2 sales/orders.csv | sort را اجرا کنید."
+      ],
+      "solutionCommand": "cut -d \",\" -f 2 sales/orders.csv | sort",
+      "checks": [
+        { "type": "command_matches", "target": "cut.*\\|\\s*sort" },
+        { "type": "stdout_contains", "target": "laptop" },
+        { "type": "stdout_contains", "target": "mouse" }
+      ],
+      "successMessageFa": "عالی! حالا همه laptopها و mouseها کنار هم ردیف شده‌اند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: شمارش تعداد فروش هر محصول با uniq -c",
+      "lessonFa": "فلگ -c در دستور uniq تعداد تکرار هر سطر یکسان را در کنار آن چاپ می‌کند. الگوی cut | sort | uniq -c یکی از مشهورترین پایپ‌لاین‌های تحلیل داده در لینوکس است.",
+      "taskFa": "تعداد سفارش هر محصول را با ترکیب cut، sort و uniq -c محاسبه کنید.",
+      "hintsFa": [
+        "در انتهای دستور قبلی | uniq -c را اضافه کنید.",
+        "دستور cut -d \",\" -f 2 sales/orders.csv | sort | uniq -c را اجرا کنید."
+      ],
+      "solutionCommand": "cut -d \",\" -f 2 sales/orders.csv | sort | uniq -c",
+      "checks": [
+        { "type": "command_matches", "target": "sort\\s*\\|\\s*uniq\\s+-c" },
+        { "type": "stdout_contains", "target": "3 laptop" },
+        { "type": "stdout_contains", "target": "2 mouse" }
+      ],
+      "successMessageFa": "بی‌نظیر! مشخص شد laptop با ۳ سفارش پرفروش‌ترین محصول است."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: ذخیره گزارش فروش به تفکیک شهر",
+      "lessonFa": "حالا همین پایپ‌لاین را روی ستون سوم (شهرها) اجرا می‌کنیم و خروجی آن را در فایل sales/city-summary.txt ذخیره می‌کنیم.",
+      "taskFa": "تعداد سفارش هر شهر (ستون ۳) را با cut، sort و uniq -c محاسبه کرده و در sales/city-summary.txt ذخیره کنید.",
+      "hintsFa": [
+        "شماره ستون را به 3 تغییر دهید و با > در sales/city-summary.txt ذخیره کنید.",
+        "دستور cut -d \",\" -f 3 sales/orders.csv | sort | uniq -c > sales/city-summary.txt را اجرا کنید."
+      ],
+      "solutionCommand": "cut -d \",\" -f 3 sales/orders.csv | sort | uniq -c > sales/city-summary.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/sales/city-summary.txt" },
+        { "type": "file_contains", "target": "/home/student/sales/city-summary.txt", "expectedValue": "3 tehran" }
+      ],
+      "successMessageFa": "تبریک! گزارش تحلیلی فروش آماده شد و بدون نیاز به هیچ ابزار گرافیکی کار را تمام کردید."
+    }
+  ]
+}

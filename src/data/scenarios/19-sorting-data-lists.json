@@ -1,0 +1,110 @@
+{
+  "id": "19-sorting-data-lists",
+  "titleFa": "ماموریت ۱۹: مرتب‌سازی الفبایی و عددی لیست‌ها (sort)",
+  "descriptionFa": "داده‌های خامی که از دیتابیس یا فرم‌ها می‌گیریم معمولاً نامرتب هستند. با دستور sort یاد می‌گیرید فهرست‌های متنی و عددی را صعودی، نزولی و دقیق مرتب کنید و در فایل جدید ذخیره نمایید.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 6,
+  "xpReward": 150,
+  "taughtCommands": ["sort", "cat"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "data": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "cities.txt": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "Tehran\nShiraz\nIsfahan\nTabriz\nMashhad\n"
+                  },
+                  "scores.txt": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "95\n12\n100\n45\n8\n73\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: مرتب‌سازی الفبایی شهرها",
+      "lessonFa": "دستور sort به صورت پیش‌فرض خطوط یک فایل را بر اساس حروف الفبا (از A تا Z) مرتب کرده و در خروجی نمایش می‌دهد؛ بدون اینکه فایل اصلی را تغییر دهد.",
+      "taskFa": "فایل data/cities.txt را به ترتیب الفبایی مرتب کنید.",
+      "hintsFa": [
+        "مسیر فایل را به دستور sort بدهید.",
+        "دستور sort data/cities.txt را اجرا کنید."
+      ],
+      "solutionCommand": "sort data/cities.txt",
+      "checks": [
+        { "type": "command_matches", "target": "^sort\\s+data/cities\\.txt" },
+        { "type": "stdout_contains", "target": "Isfahan\nMashhad\nShiraz\nTabriz\nTehran" }
+      ],
+      "successMessageFa": "عالی! نام شهرها از Isfahan تا Tehran به ترتیب الفبا مرتب شدند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: مرتب‌سازی معکوس با -r",
+      "lessonFa": "اگر بخواهید ترتیب مرتب‌سازی برعکس شود (از Z به A یا از بزرگ به کوچک)، کافی است فلگ -r (مخفف reverse) را اضافه کنید.",
+      "taskFa": "فهرست شهرهای data/cities.txt را به صورت معکوس (نزولی) مرتب کنید.",
+      "hintsFa": [
+        "از فلگ -r در کنار sort استفاده کنید.",
+        "دستور sort -r data/cities.txt را اجرا کنید."
+      ],
+      "solutionCommand": "sort -r data/cities.txt",
+      "checks": [
+        { "type": "command_matches", "target": "^sort\\s+-r\\s+data/cities\\.txt" },
+        { "type": "stdout_contains", "target": "Tehran\nTabriz\nShiraz" }
+      ],
+      "successMessageFa": "دقیقاً! لیست به ترتیب نزولی از Tehran شروع شد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: مرتب‌سازی عددی با -n",
+      "lessonFa": "یک نکته بسیار مهم: اگر sort معمولی را روی اعداد بزنید، عدد 100 را قبل از 8 می‌آورد چون آن‌ها را مثل متن (حرف به حرف) مقایسه می‌کند! برای مرتب‌سازی واقعی اعداد باید از فلگ -n (numeric) استفاده کنید.",
+      "taskFa": "اعداد داخل data/scores.txt را با مرتب‌سازی عددی (sort -n) از کوچک به بزرگ بچینید.",
+      "hintsFa": [
+        "فلگ -n باعث مقایسه عددی واقعی می‌شود.",
+        "دستور sort -n data/scores.txt را اجرا کنید."
+      ],
+      "solutionCommand": "sort -n data/scores.txt",
+      "checks": [
+        { "type": "command_matches", "target": "^sort\\s+-n\\s+data/scores\\.txt" },
+        { "type": "stdout_contains", "target": "8\n12\n45\n73\n95\n100" }
+      ],
+      "successMessageFa": "آفرین! می‌بینید که 8 در ابتدا و 100 در انتها قرار گرفت."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: ذخیره خروجی مرتب‌شده در فایل جدید",
+      "lessonFa": "از آنجا که sort فایل اصلی را دست‌نخورده نگه می‌دارد، برای نگهداری نتیجه مرتب‌شده کافی است خروجی آن را با > داخل یک فایل جدید بریزید.",
+      "taskFa": "اعداد مرتب‌شده data/scores.txt را در فایل data/sorted_scores.txt ذخیره کنید.",
+      "hintsFa": [
+        "خروجی sort -n data/scores.txt را با > به data/sorted_scores.txt بفرستید.",
+        "دستور sort -n data/scores.txt > data/sorted_scores.txt را اجرا کنید."
+      ],
+      "solutionCommand": "sort -n data/scores.txt > data/sorted_scores.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/data/sorted_scores.txt" },
+        { "type": "file_contains", "target": "/home/student/data/sorted_scores.txt", "expectedValue": "8\n12\n45" }
+      ],
+      "successMessageFa": "تبریک! فایل sorted_scores.txt با اعداد مرتب‌شده ذخیره شد."
+    }
+  ]
+}
