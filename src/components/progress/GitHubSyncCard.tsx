@@ -39,6 +39,7 @@ function GitHubIcon({ className }: { className?: string }) {
 export function GitHubSyncCard() {
   const [config, setConfig] = useState<GitHubSyncConfig | null>(null);
   const [busy, setBusy] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const [connectingStage, setConnectingStage] = useState<string | null>(null);
   const [showManualToken, setShowManualToken] = useState(false);
   const [manualToken, setManualToken] = useState("");
@@ -397,11 +398,13 @@ export function GitHubSyncCard() {
         <div className="mx-auto flex max-w-sm flex-col items-center gap-4">
           <a
             href="/api/github-login"
-            onClick={() => setConnectingStage("در حال انتقال به صفحه تایید گیتهاب...")}
+            onClick={() => setRedirecting(true)}
             className="focus-ring-geist inline-flex h-10 items-center gap-2.5 rounded-[2px] bg-fg px-5 text-xs font-bold text-canvas transition-opacity duration-150 hover:opacity-90"
           >
             <GitHubIcon className="h-4 w-4" />
-            <span>اتصال به گیتهاب</span>
+            <span>
+              {redirecting ? "در انتظار تایید دسترسی..." : "اتصال به گیتهاب"}
+            </span>
           </a>
 
           <p className="text-xs text-fg-muted">
