@@ -1,0 +1,43 @@
+{
+  "name": "ss",
+  "categorySlugs": ["network", "system-information"],
+  "tldrFa": "بررسی پورت‌های باز، اتصالات شبکه و پروسس‌های در حال گوش دادن (جایگزین مدرن netstat)",
+  "descriptionFa": "دستور ss (مخفف Socket Statistics) ابزار سریع و مدرن لینوکس برای دیدن تمام پورت‌های باز (TCP/UDP) و اتصالات فعال شبکه است. هر وقت می‌خواهید بفهمید کدام برنامه پورت 80 یا 3000 را اشغال کرده، ss جواب دقیق را می‌دهد.",
+  "syntax": "ss [OPTIONS]",
+  "dangerLevel": "safe",
+  "keywords": ["پورت باز", "شبکه", "اتصالات", "سوکت", "ss", "netstat", "ports", "tcp", "udp"],
+  "flags": [
+    { "flag": "-t, --tcp", "descriptionFa": "نمایش فقط سوکت‌ها و پورت‌های TCP", "isCommon": true },
+    { "flag": "-u, --udp", "descriptionFa": "نمایش فقط سوکت‌ها و پورت‌های UDP", "isCommon": true },
+    { "flag": "-l, --listening", "descriptionFa": "نمایش فقط پورت‌هایی که در حالت شنود (Listening) هستند", "isCommon": true },
+    { "flag": "-n, --numeric", "descriptionFa": "نمایش شماره پورت عددی به‌جای نام سرویس (مثلاً 80 به‌جای http)", "isCommon": true },
+    { "flag": "-p, --processes", "descriptionFa": "نمایش نام و PID پروسسی که هر پورت را باز کرده (معمولاً با sudo)", "isCommon": true }
+  ],
+  "examples": [
+    {
+      "id": "ss-tulnp",
+      "titleFa": "مشاهده تمام پورت‌های باز سرور و برنامه‌های مرتبط",
+      "scenarioFa": "می‌خواهید ببینید چه سرویس‌هایی روی کدام پورت‌های سرور در حال اجرا هستند.",
+      "code": "sudo ss -tulnp",
+      "outputSample": "Netid State  Recv-Q Send-Q Local Address:Port Peer Address:Port Process\ntcp   LISTEN 0      511    0.0.0.0:80         0.0.0.0:*         users:((\"nginx\",pid=1042,fd=6))\ntcp   LISTEN 0      128    0.0.0.0:22         0.0.0.0:*         users:((\"sshd\",pid=812,fd=3))",
+      "tokens": [
+        { "part": "sudo", "role": "sudo", "titleFa": "اجرا با دسترسی مدیر", "explanationFa": "برای دیدن نام پروسس‌های سیستمی با فلگ -p به sudo نیاز است." },
+        { "part": "ss", "role": "command", "titleFa": "آمار سوکت‌های شبکه", "explanationFa": "وضعیت پورت‌ها و اتصالات شبکه را نمایش می‌دهد." },
+        { "part": "-tulnp", "role": "flag", "titleFa": "پورت‌های باز TCP/UDP + پروسس", "explanationFa": "ترکیب -t (TCP)، -u (UDP)، -l (در حال شنود)، -n (شماره پورت عددی) و -p (نام پروسس)." }
+      ]
+    },
+    {
+      "id": "ss-filter-port",
+      "titleFa": "بررسی اشغال بودن یک پورت خاص مثل 3000",
+      "scenarioFa": "برنامه Node.js خطای EADDRINUSE می‌دهد و می‌خواهید ببینید چه چیزی روی پورت 3000 است.",
+      "code": "ss -ltnp 'sport = :3000'",
+      "outputSample": "State  Recv-Q Send-Q Local Address:Port Peer Address:Port Process\nLISTEN 0      511    127.0.0.1:3000     0.0.0.0:*         users:((\"node\",pid=5412,fd=21))",
+      "tokens": [
+        { "part": "ss", "role": "command", "titleFa": "بررسی پورت‌ها", "explanationFa": "سوکت‌های فعال را فیلتر و نمایش می‌دهد." },
+        { "part": "-ltnp", "role": "flag", "titleFa": "پورت‌های TCP در حال شنود", "explanationFa": "پورت‌های TCP شنودکننده را با عدد و نام پروسس چاپ می‌کند." },
+        { "part": "'sport = :3000'", "role": "argument", "titleFa": "فیلتر شماره پورت", "explanationFa": "نتیجه را فقط به پورت محلی 3000 محدود می‌کند." }
+      ]
+    }
+  ],
+  "relatedCommands": ["ip", "ufw", "ps", "kill"]
+}

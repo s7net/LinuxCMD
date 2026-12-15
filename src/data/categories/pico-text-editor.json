@@ -1,0 +1,161 @@
+{
+  "slug": "pico-text-editor",
+  "titleFa": "ویرایشگر متن Pico",
+  "titleEn": "Pico Text Editor",
+  "icon": "FileText",
+  "order": 29,
+  "summaryFa": "چیت‌شیت ویرایشگر کلاسیک Pico (پیشگام Nano) شامل شروع به کار، ناوبری با میانبرهای سبک Emacs، عملیات فایل، ویرایش و جستجو.",
+  "difficulty": "beginner",
+  "sections": [
+    {
+      "headingFa": "شروع به کار با Pico",
+      "tipFa": "Pico ویرایشگر داخلی کلاینت ایمیل Pine و سلف مستقیم Nano است. در بسیاری از سیستم‌های مدرن pico یک alias برای nano است. نماد ^ در پایین صفحه به معنای Ctrl است.",
+      "items": [
+        {
+          "titleFa": "باز کردن فایل در Pico",
+          "command": "pico textfile.txt",
+          "explanationFa": "فایل متنی مشخص‌شده را در ویرایشگر ساده Pico باز می‌کند."
+        },
+        {
+          "titleFa": "باز کردن فایل در شماره خط مشخص",
+          "command": "pico +25 textfile.txt",
+          "explanationFa": "فایل را باز کرده و مکان‌نما را مستقیم روی خط ۲۵ قرار می‌دهد."
+        },
+        {
+          "titleFa": "نمایش متن راهنما",
+          "command": "Ctrl+g",
+          "explanationFa": "صفحه راهنمای داخلی Pico را نمایش می‌دهد."
+        },
+        {
+          "titleFa": "خروج از Pico",
+          "command": "Ctrl+x",
+          "explanationFa": "از ویرایشگر خارج می‌شود و در صورت وجود تغییرات ذخیره‌نشده سؤال می‌پرسد."
+        }
+      ]
+    },
+    {
+      "headingFa": "ناوبری در متن (Navigation)",
+      "tipFa": "علاوه بر کلیدهای جهت‌نما، Pico از میانبرهای حرکتی سبک Emacs نیز پشتیبانی می‌کند.",
+      "items": [
+        {
+          "titleFa": "حرکت یک کاراکتر به جلو",
+          "command": "Ctrl+f",
+          "explanationFa": "مکان‌نما را یک کاراکتر به راست می‌برد."
+        },
+        {
+          "titleFa": "حرکت یک کاراکتر به عقب",
+          "command": "Ctrl+b",
+          "explanationFa": "مکان‌نما را یک کاراکتر به چپ می‌برد."
+        },
+        {
+          "titleFa": "رفتن به خط بعدی",
+          "command": "Ctrl+n",
+          "explanationFa": "مکان‌نما را یک خط به پایین منتقل می‌کند."
+        },
+        {
+          "titleFa": "رفتن به خط قبلی",
+          "command": "Ctrl+p",
+          "explanationFa": "مکان‌نما را یک خط به بالا منتقل می‌کند."
+        },
+        {
+          "titleFa": "رفتن به ابتدای خط",
+          "command": "Ctrl+a",
+          "explanationFa": "به آغاز خط جاری می‌پرد."
+        },
+        {
+          "titleFa": "رفتن به انتهای خط",
+          "command": "Ctrl+e",
+          "explanationFa": "به انتهای خط جاری می‌پرد."
+        },
+        {
+          "titleFa": "اسکرول یک صفحه به پایین",
+          "command": "Ctrl+v",
+          "explanationFa": "نمایش متن را یک صفحه به سمت پایین می‌برد."
+        },
+        {
+          "titleFa": "اسکرول یک صفحه به بالا",
+          "command": "Ctrl+y",
+          "explanationFa": "نمایش متن را یک صفحه به سمت بالا برمی‌گرداند."
+        },
+        {
+          "titleFa": "نمایش موقعیت فعلی مکان‌نما",
+          "command": "Ctrl+c",
+          "explanationFa": "شماره خط و ستون فعلی مکان‌نما را نمایش می‌دهد."
+        }
+      ]
+    },
+    {
+      "headingFa": "عملیات فایل (File Operations)",
+      "tipFa": "Pico هنگام ذخیره، نام فایل را می‌پرسد تا در صورت تمایل آن را با نام دیگری ذخیره کنید.",
+      "items": [
+        {
+          "titleFa": "ذخیره فایل فعلی (Write Out)",
+          "command": "Ctrl+o",
+          "explanationFa": "محتوای ویرایش‌شده را روی دیسک ذخیره می‌کند."
+        },
+        {
+          "titleFa": "خواندن و درج یک فایل دیگر",
+          "command": "Ctrl+r",
+          "explanationFa": "محتوای فایل دیگری را در محل مکان‌نما به فایل فعلی اضافه می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "ویرایش متن (Editing)",
+      "tipFa": "برای انتخاب بخشی از متن، ابتدا با Ctrl+^ نقطه شروع را علامت‌گذاری کنید و سپس با حرکت مکان‌نما انتخاب را گسترش دهید.",
+      "items": [
+        {
+          "titleFa": "حذف کاراکتر زیر مکان‌نما",
+          "command": "Ctrl+d",
+          "explanationFa": "کاراکتری را که مکان‌نما رویش قرار دارد پاک می‌کند."
+        },
+        {
+          "titleFa": "علامت‌گذاری شروع انتخاب (Mark)",
+          "command": "Ctrl+^",
+          "explanationFa": "انتخاب ناحیه متنی را برای برش آغاز می‌کند."
+        },
+        {
+          "titleFa": "برش خط فعلی یا متن انتخاب‌شده",
+          "command": "Ctrl+k",
+          "explanationFa": "خط جاری یا متن انتخاب‌شده را برش می‌دهد."
+        },
+        {
+          "titleFa": "چسباندن آخرین متن بریده‌شده (Uncut)",
+          "command": "Ctrl+u",
+          "explanationFa": "آخرین متنی را که با Ctrl+k بریده‌اید در محل مکان‌نما قرار می‌دهد."
+        },
+        {
+          "titleFa": "درج کاراکتر Tab",
+          "command": "Ctrl+i",
+          "explanationFa": "یک کاراکتر تب در محل مکان‌نما وارد می‌کند."
+        },
+        {
+          "titleFa": "تراز کردن پاراگراف فعلی",
+          "command": "Ctrl+j",
+          "explanationFa": "خطوط پاراگراف جاری را مرتب و هم‌عرض می‌کند."
+        },
+        {
+          "titleFa": "بررسی املای متن (Spell Check)",
+          "command": "Ctrl+t",
+          "explanationFa": "غلط‌یاب املایی را روی متن اجرا می‌کند."
+        },
+        {
+          "titleFa": "تازه‌سازی نمایش صفحه",
+          "command": "Ctrl+l",
+          "explanationFa": "در صورت به‌هم‌ریختگی نمایش ترمینال، صفحه را دوباره رسم می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "جستجو (Search)",
+      "tipFa": "کلید Ctrl+w مخفف Where is است؛ اگر در کادر جستجو بدون تایپ متن جدید Enter بزنید، جستجوی قبلی تکرار می‌شود.",
+      "items": [
+        {
+          "titleFa": "جستجوی متن در فایل",
+          "command": "Ctrl+w",
+          "explanationFa": "عبارت دلخواه شما را در فایل جستجو می‌کند."
+        }
+      ]
+    }
+  ]
+}

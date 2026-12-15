@@ -1,0 +1,37 @@
+{
+  "name": "uptime",
+  "categorySlugs": ["system-information"],
+  "tldrFa": "نمایش مدت‌زمان روشن بودن سیستم، تعداد کاربران فعال و میانگین بار پردازنده",
+  "descriptionFa": "دستور uptime در یک خط خلاصه نشان می‌دهد سرور از چه زمانی روشن است، چند کاربر وارد شده‌اند و میانگین بار سیستم (Load Average) در ۱، ۵ و ۱۵ دقیقه گذشته چقدر بوده است. برای ارزیابی سریع سلامت و فشار روی سرور عالی است.",
+  "syntax": "uptime [OPTIONS]",
+  "dangerLevel": "safe",
+  "keywords": ["مدت روشن بودن", "بار سیستم", "سلامت سرور", "uptime", "load average", "system"],
+  "flags": [
+    { "flag": "-p, --pretty", "descriptionFa": "نمایش مدت‌زمان روشن بودن سیستم به‌صورت خوانا و ساده", "isCommon": true },
+    { "flag": "-s, --since", "descriptionFa": "نمایش تاریخ و ساعت دقیق آخرین روشن شدن (Boot) سیستم", "isCommon": true }
+  ],
+  "examples": [
+    {
+      "id": "uptime-basic",
+      "titleFa": "بررسی سریع وضعیت و بار سرور",
+      "scenarioFa": "می‌خواهید ببینید سرور چند روز است بدون ری‌استارت کار می‌کند و فشار CPU چقدر است.",
+      "code": "uptime",
+      "outputSample": " 15:40:12 up 14 days,  3:22,  2 users,  load average: 0.42, 0.35, 0.28",
+      "tokens": [
+        { "part": "uptime", "role": "command", "titleFa": "زمان کارکرد و بار سیستم", "explanationFa": "ساعت فعلی، مدت روشن بودن، کاربران آنلاین و میانگین بار ۱، ۵ و ۱۵ دقیقه‌ای را نشان می‌دهد." }
+      ]
+    },
+    {
+      "id": "uptime-pretty",
+      "titleFa": "نمایش خوانا و کوتاه مدت روشن بودن",
+      "scenarioFa": "فقط می‌خواهید به شکل ساده بدانید سیستم چند روز و چند ساعت است روشن است.",
+      "code": "uptime -p",
+      "outputSample": "up 2 weeks, 3 hours, 22 minutes",
+      "tokens": [
+        { "part": "uptime", "role": "command", "titleFa": "مدت کارکرد سیستم", "explanationFa": "زمان روشن بودن سیستم را گزارش می‌دهد." },
+        { "part": "-p", "role": "flag", "titleFa": "قالب خوانا", "explanationFa": "مخفف Pretty؛ فقط مدت روشن بودن را با متن ساده نشان می‌دهد." }
+      ]
+    }
+  ],
+  "relatedCommands": ["top", "htop", "free", "uname"]
+}

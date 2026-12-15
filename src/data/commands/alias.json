@@ -1,0 +1,36 @@
+{
+  "name": "alias",
+  "categorySlugs": ["one-liners", "shell-scripting"],
+  "tldrFa": "ساخت میانبر و نام مستعار کوتاه برای دستورات طولانی و پرتکرار ترمینال",
+  "descriptionFa": "دستور alias به شما اجازه می‌دهد برای دستورات طولانی و روزمره مثل ls -la یا git status یک نام کوتاه و اختصاصی بسازید. برای دائمی شدن میانبرها، کافی است آن‌ها را در فایل ~/.bashrc یا ~/.zshrc ذخیره کنید.",
+  "syntax": "alias [NAME='COMMAND']",
+  "dangerLevel": "safe",
+  "keywords": ["میانبر", "نام مستعار", "سفارشی‌سازی", "شل", "alias", "shortcut", "bashrc", "zshrc"],
+  "flags": [
+    { "flag": "-p", "descriptionFa": "نمایش فهرست تمام میانبرهای تعریف‌شده در نشست فعلی", "isCommon": true }
+  ],
+  "examples": [
+    {
+      "id": "alias-create",
+      "titleFa": "ساخت میانبر ll برای اجرای ls -la",
+      "scenarioFa": "به‌جای تایپ مداوم ls -la می‌خواهید فقط ll بزنید.",
+      "code": "alias ll='ls -la'",
+      "outputSample": "",
+      "tokens": [
+        { "part": "alias", "role": "command", "titleFa": "تعریف نام مستعار", "explanationFa": "یک میانبر جدید در شل فعلی ثبت می‌کند." },
+        { "part": "ll='ls -la'", "role": "argument", "titleFa": "نام و دستور مقصد", "explanationFa": "هر زمان ll تایپ شود، شل آن را به ls -la ترجمه می‌کند." }
+      ]
+    },
+    {
+      "id": "alias-list",
+      "titleFa": "مشاهده تمام میانبرهای فعال",
+      "scenarioFa": "می‌خواهید ببینید الان چه میانبرهایی در ترمینال شما تعریف شده‌اند.",
+      "code": "alias",
+      "outputSample": "alias ll='ls -la'\nalias gs='git status'\nalias grep='grep --color=auto'",
+      "tokens": [
+        { "part": "alias", "role": "command", "titleFa": "نمایش میانبرها", "explanationFa": "بدون آرگومان، لیست کل aliasهای فعلی را چاپ می‌کند." }
+      ]
+    }
+  ],
+  "relatedCommands": ["history", "echo", "ls", "git"]
+}

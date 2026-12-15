@@ -1,0 +1,37 @@
+{
+  "name": "whoami",
+  "categorySlugs": ["users-and-groups", "system-information"],
+  "tldrFa": "نمایش نام کاربری فعلی که ترمینال با آن در حال اجراست",
+  "descriptionFa": "دستور whoami به سادگی نام کاربری مؤثر (Effective Username) نشست فعلی شما را چاپ می‌کند. این دستور به‌خصوص زمانی مفید است که با sudo یا su بین کاربران مختلف جابه‌جا شده‌اید و می‌خواهید مطمئن شوید الان دقیقاً با کدام حساب کار می‌کنید.",
+  "syntax": "whoami",
+  "dangerLevel": "safe",
+  "keywords": ["کاربر فعلی", "نام کاربری", "هویت", "whoami", "user", "identity"],
+  "flags": [
+    { "flag": "--help", "descriptionFa": "نمایش راهنمای کوتاه دستور", "isCommon": false },
+    { "flag": "--version", "descriptionFa": "نمایش نسخه ابزار", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "whoami-basic",
+      "titleFa": "بررسی نام کاربری فعلی",
+      "scenarioFa": "می‌خواهید مطمئن شوید الان کاربر معمولی هستید یا root.",
+      "code": "whoami",
+      "outputSample": "student",
+      "tokens": [
+        { "part": "whoami", "role": "command", "titleFa": "نمایش کاربر فعلی", "explanationFa": "نام کاربری فعلی ترمینال را در خروجی چاپ می‌کند." }
+      ]
+    },
+    {
+      "id": "whoami-sudo",
+      "titleFa": "بررسی هویت هنگام اجرا با sudo",
+      "scenarioFa": "می‌خواهید ببینید با پیشوند sudo سیستم شما را چه کاربری می‌شناسد.",
+      "code": "sudo whoami",
+      "outputSample": "root",
+      "tokens": [
+        { "part": "sudo", "role": "sudo", "titleFa": "اجرا با دسترسی مدیر", "explanationFa": "دستور بعدی را با هویت کاربر root اجرا می‌کند." },
+        { "part": "whoami", "role": "command", "titleFa": "نمایش کاربر فعلی", "explanationFa": "چون با sudo اجرا شده، مقدار root را برمی‌گرداند." }
+      ]
+    }
+  ],
+  "relatedCommands": ["id", "groups", "su", "sudo"]
+}

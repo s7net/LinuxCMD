@@ -1,0 +1,44 @@
+{
+  "name": "tree",
+  "categorySlugs": ["files-and-folders"],
+  "tldrFa": "نمایش ساختار پوشه‌ها و فایل‌ها به شکل درختی زیبا و خوانا",
+  "descriptionFa": "دستور tree تمام پوشه‌ها و زیرپوشه‌های یک پروژه را مثل یک نقشه درختی رسم می‌کند. برای درک سریع معماری یک پروژه جدید یا مستندسازی ساختار پوشه‌ها فوق‌العاده است.",
+  "syntax": "tree [OPTIONS] [DIRECTORY]",
+  "dangerLevel": "safe",
+  "keywords": ["درخت پوشه", "ساختار پروژه", "فهرست درختی", "tree", "structure"],
+  "flags": [
+    { "flag": "-L", "argHint": "<LEVEL>", "descriptionFa": "محدود کردن عمق نمایش درخت (مثلاً -L 2 فقط تا دو سطح)", "isCommon": true },
+    { "flag": "-d", "descriptionFa": "نمایش فقط پوشه‌ها (بدون فایل‌ها)", "isCommon": true },
+    { "flag": "-a", "descriptionFa": "نمایش فایل‌ها و پوشه‌های مخفی", "isCommon": false },
+    { "flag": "-I", "argHint": "<PATTERN>", "descriptionFa": "نادیده گرفتن پوشه‌هایی مثل node_modules یا .git", "isCommon": true }
+  ],
+  "examples": [
+    {
+      "id": "tree-depth",
+      "titleFa": "نمایش ساختار پروژه تا عمق ۲ سطح (بدون node_modules)",
+      "scenarioFa": "می‌خواهید ساختار یک پروژه React یا Next.js را تمیز و خلاصه ببینید.",
+      "code": "tree -L 2 -I \"node_modules|.next\"",
+      "outputSample": ".\n├── package.json\n├── src\n│   ├── app\n│   └── components\n└── tsconfig.json",
+      "tokens": [
+        { "part": "tree", "role": "command", "titleFa": "نمایش درختی", "explanationFa": "ساختار پوشه‌ها را رسم می‌کند." },
+        { "part": "-L", "role": "flag", "titleFa": "محدودیت عمق", "explanationFa": "مشخص می‌کند تا چند لایه پایین برود." },
+        { "part": "2", "role": "argument", "titleFa": "حداکثر ۲ سطح", "explanationFa": "نمایش پوشه‌های سطح اول و دوم." },
+        { "part": "-I", "role": "flag", "titleFa": "نادیده گرفتن الگو (Ignore)", "explanationFa": "پوشه‌های مزاحم و حجیم را از خروجی حذف می‌کند." },
+        { "part": "\"node_modules|.next\"", "role": "argument", "titleFa": "لیست پوشه‌های نادیده‌گرفته‌شده", "explanationFa": "جدا شده با | برای حذف هر دو پوشه." }
+      ]
+    },
+    {
+      "id": "tree-dirs",
+      "titleFa": "نمایش فقط پوشه‌های پروژه",
+      "scenarioFa": "می‌خواهید فقط اسکلت دایرکتوری‌ها را ببینید بدون شلوغی فایل‌ها.",
+      "code": "tree -d -L 3",
+      "tokens": [
+        { "part": "tree", "role": "command", "titleFa": "نمایش درختی", "explanationFa": "رسم نقشه پوشه‌ها." },
+        { "part": "-d", "role": "flag", "titleFa": "فقط پوشه‌ها (Directories)", "explanationFa": "فایل‌ها را مخفی می‌کند و فقط دایرکتوری‌ها را نشان می‌دهد." },
+        { "part": "-L", "role": "flag", "titleFa": "محدودیت عمق", "explanationFa": "کنترل عمق نمایش." },
+        { "part": "3", "role": "argument", "titleFa": "۳ سطح عمق", "explanationFa": "حداکثر ۳ لایه زیرپوشه." }
+      ]
+    }
+  ],
+  "relatedCommands": ["ls", "find", "du"]
+}

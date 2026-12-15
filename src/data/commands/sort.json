@@ -1,0 +1,169 @@
+{
+  "name": "sort",
+  "categorySlugs": ["text-processing"],
+  "tldrFa": "مرتب‌سازی خطوط یک فایل یا خروجی دستورات بر اساس حروف الفبا، عدد یا ستون دلخواه",
+  "descriptionFa": "دستور sort خطوط متن ورودی را به‌صورت الفبایی، عددی یا بر اساس یک ستون مشخص مرتب می‌کند. این ابزار پایه‌ای معمولاً در کنار پایپ (|) و دستوراتی مثل uniq و cut برای تحلیل سریع فایل‌های لاگ، فهرست‌ها و داده‌های CSV به کار می‌رود و به‌طور پیش‌فرض تغییری در فایل اصلی نمی‌دهد.",
+  "syntax": "sort [OPTIONS] [FILE...]",
+  "dangerLevel": "safe",
+  "keywords": ["مرتب‌سازی", "سورت", "چینش", "الفبایی", "عددی", "متن", "sort", "order", "numeric", "text"],
+  "flags": [
+    {
+      "flag": "-n, --numeric-sort",
+      "descriptionFa": "مرتب‌سازی بر اساس ارزش عددی (مثلاً 2 قبل از 10 قرار می‌گیرد، نه برعکس)",
+      "isCommon": true
+    },
+    {
+      "flag": "-r, --reverse",
+      "descriptionFa": "معکوس کردن ترتیب مرتب‌سازی (نزولی به جای صعودی)",
+      "isCommon": true
+    },
+    {
+      "flag": "-u, --unique",
+      "descriptionFa": "حذف خطوط تکراری هم‌زمان با مرتب‌سازی خروجی",
+      "isCommon": true
+    },
+    {
+      "flag": "-k, --key",
+      "argHint": "POS",
+      "descriptionFa": "مرتب‌سازی بر اساس شماره ستون یا فیلد مشخص (مثلاً -k 2 برای ستون دوم)",
+      "isCommon": true
+    },
+    {
+      "flag": "-t, --field-separator",
+      "argHint": "SEP",
+      "descriptionFa": "تعیین کاراکتر جداکننده ستون‌ها (مثلاً کاما برای فایل‌های CSV)",
+      "isCommon": false
+    },
+    {
+      "flag": "-h, --human-numeric-sort",
+      "descriptionFa": "مرتب‌سازی عددی با درک واحدهای حجم خوانا برای انسان مانند K، M و G",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "sort-numeric-reverse",
+      "titleFa": "مرتب‌سازی عددی و نزولی امتیازها یا مقادیر",
+      "scenarioFa": "فایلی از اعداد دارید و می‌خواهید بزرگ‌ترین عدد در خط اول نمایش داده شود.",
+      "code": "sort -nr scores.txt",
+      "outputSample": "100\n95\n42\n8",
+      "tokens": [
+        {
+          "part": "sort",
+          "role": "command",
+          "titleFa": "مرتب‌ساز خطوط",
+          "explanationFa": "خطوط فایل ورودی را مرتب کرده و در خروجی استاندارد چاپ می‌کند."
+        },
+        {
+          "part": "-nr",
+          "role": "flag",
+          "titleFa": "مرتب‌سازی عددی و معکوس",
+          "explanationFa": "ترکیب فلگ -n (مقایسه عددی به جای متنی) و -r (ترتیب نزولی از بزرگ به کوچک)."
+        },
+        {
+          "part": "scores.txt",
+          "role": "argument",
+          "titleFa": "فایل ورودی",
+          "explanationFa": "فایلی که خطوط آن باید مرتب شوند."
+        }
+      ]
+    },
+    {
+      "id": "sort-csv-column",
+      "titleFa": "مرتب‌سازی فایل CSV بر اساس ستون دوم",
+      "scenarioFa": "فهرست کاربران و سن آن‌ها با کاما جدا شده است و می‌خواهید آن‌ها را از جوان‌ترین به مسن‌ترین مرتب کنید.",
+      "code": "sort -t ',' -k 2 -n users.csv",
+      "outputSample": "sara,22\nali,28\nreza,35",
+      "tokens": [
+        {
+          "part": "sort",
+          "role": "command",
+          "titleFa": "دستور مرتب‌سازی",
+          "explanationFa": "خطوط فایل CSV را مرتب می‌کند."
+        },
+        {
+          "part": "-t",
+          "role": "flag",
+          "titleFa": "تعیین جداکننده ستون",
+          "explanationFa": "مشخص می‌کند ستون‌ها با چه کاراکتری از هم جدا شده‌اند."
+        },
+        {
+          "part": "','",
+          "role": "argument",
+          "titleFa": "کاراکتر کاما",
+          "explanationFa": "کاما به عنوان جداکننده فیلدها در فایل CSV معرفی می‌شود."
+        },
+        {
+          "part": "-k",
+          "role": "flag",
+          "titleFa": "انتخاب ستون کلیدی",
+          "explanationFa": "ستونی که ملاک مرتب‌سازی است را مشخص می‌کند."
+        },
+        {
+          "part": "2",
+          "role": "argument",
+          "titleFa": "شماره ستون دوم",
+          "explanationFa": "مرتب‌سازی بر اساس ستون دوم (سن) انجام می‌شود."
+        },
+        {
+          "part": "-n",
+          "role": "flag",
+          "titleFa": "مرتب‌سازی عددی",
+          "explanationFa": "مقادیر ستون دوم را به صورت عدد مقایسه می‌کند."
+        },
+        {
+          "part": "users.csv",
+          "role": "argument",
+          "titleFa": "فایل CSV",
+          "explanationFa": "فایل داده‌ای که باید مرتب شود."
+        }
+      ]
+    },
+    {
+      "id": "sort-du-human",
+      "titleFa": "پیدا کردن حجیم‌ترین پوشه‌ها با ترکیب du و sort",
+      "scenarioFa": "می‌خواهید خروجی حجم پوشه‌ها را بر اساس مگابایت و گیگابایت از بزرگ‌ترین به کوچک‌ترین ببینید.",
+      "code": "du -sh * | sort -hr",
+      "outputSample": "1.4G\tnode_modules\n240M\tassets\n12K\tREADME.md",
+      "tokens": [
+        {
+          "part": "du",
+          "role": "command",
+          "titleFa": "محاسبه حجم پوشه‌ها",
+          "explanationFa": "فضای مصرفی فایل‌ها و پوشه‌ها را محاسبه می‌کند."
+        },
+        {
+          "part": "-sh",
+          "role": "flag",
+          "titleFa": "خلاصه + فرمت خوانا",
+          "explanationFa": "جمع کل حجم هر مورد را با واحدهایی مثل K، M و G نشان می‌دهد."
+        },
+        {
+          "part": "*",
+          "role": "argument",
+          "titleFa": "تمام فایل‌ها و پوشه‌ها",
+          "explanationFa": "همه موارد موجود در دایرکتوری فعلی را شامل می‌شود."
+        },
+        {
+          "part": "|",
+          "role": "operator",
+          "titleFa": "پایپ (Pipe)",
+          "explanationFa": "خروجی دستور du را به ورودی sort می‌فرستد."
+        },
+        {
+          "part": "sort",
+          "role": "command",
+          "titleFa": "مرتب‌سازی خروجی",
+          "explanationFa": "لیست حجم‌ها را مرتب می‌کند."
+        },
+        {
+          "part": "-hr",
+          "role": "flag",
+          "titleFa": "مرتب‌سازی واحدهای حجم + نزولی",
+          "explanationFa": "ترکیب -h (درک واحدهای K/M/G) و -r (نمایش بزرگ‌ترین حجم در بالا)."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["uniq", "cut", "awk", "du", "wc"]
+}

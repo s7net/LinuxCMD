@@ -1,0 +1,127 @@
+{
+  "name": "sudo",
+  "categorySlugs": ["users-and-groups", "system-control"],
+  "tldrFa": "اجرای یک دستور با سطح دسترسی مدیر سیستم (root) یا کاربر دیگر به‌صورت موقت",
+  "descriptionFa": "دستور sudo (مخفف Superuser Do) به کاربران مجاز اجازه می‌دهد بدون نیاز به لاگین دائمی با حساب root، فقط دستوراتی را که نیاز به دسترسی مدیریتی دارند (مثل نصب بسته، ویرایش فایل‌های سیستمی یا مدیریت سرویس‌ها) اجرا کنند. تمام اجراهای sudo در لاگ سیستم ثبت می‌شود که امنیت و ردیابی را بالا می‌برد.",
+  "syntax": "sudo [OPTIONS] [COMMAND [ARG...]]",
+  "dangerLevel": "dangerous",
+  "dangerNoteFa": "دستوراتی که با sudo اجرا می‌شوند هیچ محدودیت امنیتی ندارند و می‌توانند فایل‌های حیاتی سیستم را حذف یا خراب کنند. هرگز دستوراتی را که از اینترنت کپی کرده‌اید بدون درک کامل با sudo اجرا نکنید.",
+  "keywords": ["مدیر", "روت", "دسترسی ادمین", "سطح دسترسی", "سوپریوزر", "root", "admin", "superuser", "privilege"],
+  "flags": [
+    {
+      "flag": "-u, --user",
+      "argHint": "USER",
+      "descriptionFa": "اجرای دستور با هویت یک کاربر مشخص به جای کاربر root",
+      "isCommon": true
+    },
+    {
+      "flag": "-i, --login",
+      "descriptionFa": "باز کردن یک شل کامل (Login Shell) با محیط و متغیرهای کاربر root",
+      "isCommon": true
+    },
+    {
+      "flag": "-s, --shell",
+      "descriptionFa": "اجرای شل جدید با دسترسی root در حالی که متغیرهای محیطی کاربر فعلی حفظ می‌شوند",
+      "isCommon": true
+    },
+    {
+      "flag": "-l, --list",
+      "descriptionFa": "نمایش فهرست دستورات و دسترسی‌هایی که کاربر فعلی اجازه اجرای آن‌ها را با sudo دارد",
+      "isCommon": true
+    },
+    {
+      "flag": "-k, --reset-timestamp",
+      "descriptionFa": "باطل کردن کش رمز عبور sudo تا در اجرای بعدی دوباره رمز پرسیده شود",
+      "isCommon": false
+    },
+    {
+      "flag": "-v, --validate",
+      "descriptionFa": "تمدید زمان اعتبار کش رمز عبور بدون اجرای هیچ دستوری",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "sudo-apt-update",
+      "titleFa": "به‌روزرسانی لیست بسته‌ها با دسترسی مدیر",
+      "scenarioFa": "می‌خواهید مخازن نرم‌افزاری سیستم را در اوبونتو/دبیان به‌روزرسانی کنید که نیاز به دسترسی root دارد.",
+      "code": "sudo apt update",
+      "outputSample": "[sudo] password for ali:\nHit:1 http://archive.ubuntu.com/ubuntu noble InRelease\nReading package lists... Done",
+      "tokens": [
+        {
+          "part": "sudo",
+          "role": "sudo",
+          "titleFa": "ارتقای دسترسی موقت",
+          "explanationFa": "دستور بعدی را با دسترسی کاربر root اجرا می‌کند و رمز عبور خودتان را می‌پرسد."
+        },
+        {
+          "part": "apt",
+          "role": "command",
+          "titleFa": "مدیر بسته",
+          "explanationFa": "ابزار مدیریت و نصب نرم‌افزار در توزیع‌های مبتنی بر دبیان."
+        },
+        {
+          "part": "update",
+          "role": "subcommand",
+          "titleFa": "به‌روزرسانی فهرست",
+          "explanationFa": "اطلاعات جدیدترین نسخه‌های بسته‌ها را از مخازن دریافت می‌کند."
+        }
+      ]
+    },
+    {
+      "id": "sudo-as-user",
+      "titleFa": "اجرای دستور با هویت یک کاربر دیگر",
+      "scenarioFa": "می‌خواهید بدون تغییر کامل نشست، دستور whoami یا اسکریپتی را به‌عنوان کاربر postgres اجرا کنید.",
+      "code": "sudo -u postgres whoami",
+      "outputSample": "postgres",
+      "tokens": [
+        {
+          "part": "sudo",
+          "role": "sudo",
+          "titleFa": "اجرا با کاربر دیگر",
+          "explanationFa": "دستور را تحت هویت کاربر مشخص‌شده اجرا می‌کند."
+        },
+        {
+          "part": "-u",
+          "role": "flag",
+          "titleFa": "انتخاب کاربر هدف",
+          "explanationFa": "تعیین می‌کند دستور به جای root با کدام کاربر اجرا شود."
+        },
+        {
+          "part": "postgres",
+          "role": "argument",
+          "titleFa": "نام کاربر هدف",
+          "explanationFa": "کاربر سرویس پایگاه‌داده PostgreSQL."
+        },
+        {
+          "part": "whoami",
+          "role": "command",
+          "titleFa": "نمایش کاربر فعال",
+          "explanationFa": "نام کاربری را که این دستور تحت آن اجرا شده چاپ می‌کند."
+        }
+      ]
+    },
+    {
+      "id": "sudo-list-privileges",
+      "titleFa": "بررسی دسترسی‌های sudo کاربر فعلی",
+      "scenarioFa": "وارد یک سرور جدید شده‌اید و می‌خواهید بدانید دقیقاً چه دستوراتی را مجاز هستید با sudo اجرا کنید.",
+      "code": "sudo -l",
+      "outputSample": "User ali may run the following commands on server1:\n    (ALL : ALL) ALL",
+      "tokens": [
+        {
+          "part": "sudo",
+          "role": "command",
+          "titleFa": "ابزار sudo",
+          "explanationFa": "بررسی قوانین تنظیم‌شده در فایل /etc/sudoers."
+        },
+        {
+          "part": "-l",
+          "role": "flag",
+          "titleFa": "فهرست دسترسی‌ها",
+          "explanationFa": "لیست مجوزهای sudo متعلق به کاربر فعلی را نمایش می‌دهد."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["su", "whoami", "id", "passwd", "usermod"]
+}

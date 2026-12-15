@@ -1,0 +1,134 @@
+{
+  "name": "tail",
+  "categorySlugs": ["text-processing", "files-and-folders"],
+  "tldrFa": "نمایش خطوط انتهایی یک فایل و دنبال کردن زنده لاگ‌ها",
+  "descriptionFa": "دستور tail به‌صورت پیش‌فرض ۱۰ خط آخر یک فایل را نشان می‌دهد؛ جایی که معمولاً تازه‌ترین رویدادهای یک لاگ ثبت شده‌اند. قدرت اصلی آن فلگ -f است که فایل را باز نگه می‌دارد و هر خط جدیدی که اضافه شود را بلافاصله نمایش می‌دهد؛ ابزاری حیاتی برای عیب‌یابی زنده سرورها.",
+  "syntax": "tail [OPTIONS] [FILE...]",
+  "dangerLevel": "safe",
+  "keywords": ["انتهای فایل", "خطوط آخر", "لاگ زنده", "مانیتورینگ", "tail", "follow", "log", "last lines"],
+  "flags": [
+    {
+      "flag": "-n, --lines",
+      "argHint": "NUM",
+      "descriptionFa": "تعیین تعداد خطوط انتهایی (با +NUM از خط شماره NUM به بعد چاپ می‌شود)",
+      "isCommon": true
+    },
+    {
+      "flag": "-f, --follow",
+      "descriptionFa": "دنبال کردن زنده فایل و نمایش خطوط جدید به محض اضافه شدن (با Ctrl+C خارج شوید)",
+      "isCommon": true
+    },
+    {
+      "flag": "-F",
+      "descriptionFa": "مانند -f اما اگر فایل حذف یا چرخانده (Log Rotate) شود، دوباره آن را باز می‌کند",
+      "isCommon": false
+    },
+    {
+      "flag": "-c, --bytes",
+      "argHint": "NUM",
+      "descriptionFa": "نمایش تعداد مشخصی بایت از انتهای فایل",
+      "isCommon": false
+    },
+    {
+      "flag": "--pid",
+      "argHint": "PID",
+      "descriptionFa": "همراه با -f، وقتی پروسس مشخص‌شده تمام شد دنبال کردن را متوقف می‌کند",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "tail-follow-log",
+      "titleFa": "دنبال کردن زنده لاگ وب‌سرور",
+      "scenarioFa": "سایت خطا می‌دهد و می‌خواهید همزمان با رفرش صفحه، خطاهای جدید را در لاگ ببینید.",
+      "code": "tail -f /var/log/nginx/error.log",
+      "outputSample": "2026/12/15 10:21:03 [error] 812#812: *41 open() \"/var/www/favicon.ico\" failed (2: No such file or directory)",
+      "tokens": [
+        {
+          "part": "tail",
+          "role": "command",
+          "titleFa": "نمایش انتهای فایل",
+          "explanationFa": "خطوط آخر فایل را چاپ می‌کند."
+        },
+        {
+          "part": "-f",
+          "role": "flag",
+          "titleFa": "دنبال کردن زنده (Follow)",
+          "explanationFa": "فایل را رها نمی‌کند و هر خط تازه را فوراً نشان می‌دهد؛ برای خروج Ctrl+C بزنید."
+        },
+        {
+          "part": "/var/log/nginx/error.log",
+          "role": "argument",
+          "titleFa": "فایل لاگ خطا",
+          "explanationFa": "مسیر لاگ خطاهای وب‌سرور Nginx."
+        }
+      ]
+    },
+    {
+      "id": "tail-n20",
+      "titleFa": "دیدن ۲۰ خط آخر یک فایل",
+      "scenarioFa": "می‌خواهید آخرین رویدادهای ثبت‌شده در لاگ برنامه را مرور کنید.",
+      "code": "tail -n 20 app.log",
+      "tokens": [
+        {
+          "part": "tail",
+          "role": "command",
+          "titleFa": "نمایش انتهای فایل",
+          "explanationFa": "خطوط پایانی فایل را چاپ می‌کند."
+        },
+        {
+          "part": "-n",
+          "role": "flag",
+          "titleFa": "تعداد خطوط",
+          "explanationFa": "تعداد خطوطی که از انتها نمایش داده می‌شود."
+        },
+        {
+          "part": "20",
+          "role": "argument",
+          "titleFa": "عدد خطوط",
+          "explanationFa": "۲۰ خط آخر فایل."
+        },
+        {
+          "part": "app.log",
+          "role": "argument",
+          "titleFa": "فایل لاگ",
+          "explanationFa": "فایلی که انتهای آن خوانده می‌شود."
+        }
+      ]
+    },
+    {
+      "id": "tail-skip-header",
+      "titleFa": "حذف سطر عنوان از ابتدای فایل",
+      "scenarioFa": "یک فایل CSV دارید و می‌خواهید همه ردیف‌ها به‌جز سطر اول (عنوان ستون‌ها) را داشته باشید.",
+      "code": "tail -n +2 users.csv",
+      "outputSample": "1,Ali,ali@example.com\n2,Sara,sara@example.com",
+      "tokens": [
+        {
+          "part": "tail",
+          "role": "command",
+          "titleFa": "نمایش انتهای فایل",
+          "explanationFa": "در این حالت از یک خط مشخص تا آخر فایل را چاپ می‌کند."
+        },
+        {
+          "part": "-n",
+          "role": "flag",
+          "titleFa": "تعداد/شروع خطوط",
+          "explanationFa": "با علامت + معنایش عوض می‌شود: «از این خط به بعد»."
+        },
+        {
+          "part": "+2",
+          "role": "argument",
+          "titleFa": "شروع از خط دوم",
+          "explanationFa": "خروجی از خط شماره 2 شروع می‌شود و سطر عنوان کنار می‌رود."
+        },
+        {
+          "part": "users.csv",
+          "role": "argument",
+          "titleFa": "فایل ورودی",
+          "explanationFa": "فایل داده CSV."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["head", "less", "cat", "journalctl"]
+}

@@ -1,0 +1,136 @@
+{
+  "slug": "cryptocurrencies",
+  "titleFa": "ارزهای دیجیتال",
+  "titleEn": "Cryptocurrencies",
+  "icon": "Database",
+  "order": 22,
+  "summaryFa": "ابزارهای خط فرمان و نودهای بلاکچین در لینوکس شامل ماینرها، اجرای نود کامل بیت‌کوین و اتریوم، کیف‌پول‌ها، ربات‌های معامله‌گر و رصد زنده قیمت بازار در ترمینال.",
+  "difficulty": "intermediate",
+  "sections": [
+    {
+      "headingFa": "ماینرها (Miners)",
+      "tipFa": "استخراج رمزارزهای مبتنی بر اثبات کار (Proof-of-Work) با استفاده از CPU، GPU یا سخت‌افزارهای ASIC.",
+      "items": [
+        {
+          "titleFa": "ماینر پرکارایی CPU و GPU (XMRig)",
+          "command": "xmrig",
+          "explanationFa": "ماینر متن‌باز و محبوب برای استخراج رمزارزهای مبتنی بر الگوریتم RandomX (مانند Monero)."
+        },
+        {
+          "titleFa": "ماینر ماژولار ASIC و FPGA (BFGMiner)",
+          "command": "bfgminer",
+          "explanationFa": "ابزار خط فرمان با قابلیت مانیتورینگ، کنترل فن و تنظیم فرکانس برای دستگاه‌های ماینینگ."
+        },
+        {
+          "titleFa": "ماینر چندنخی ASIC و FPGA (CGMiner)",
+          "command": "cgminer",
+          "explanationFa": "یکی از قدیمی‌ترین و پایدارترین ابزارهای استخراج برای سخت‌افزارهای ASIC."
+        },
+        {
+          "titleFa": "ماینر شبکه Filecoin (Lotus Miner)",
+          "command": "lotus-miner",
+          "explanationFa": "ارائه فضای ذخیره‌سازی و استخراج بلوک در شبکه غیرمتمرکز Filecoin."
+        }
+      ]
+    },
+    {
+      "headingFa": "نرم‌افزار نود کامل (Node Software)",
+      "tipFa": "اجرای نود کامل (Full Node) برای اعتبارسنجی مستقل و بازپخش تراکنش‌ها روی شبکه بلاکچین.",
+      "items": [
+        {
+          "titleFa": "دیمون نود کامل بیت‌کوین (Bitcoin Core)",
+          "command": "bitcoind",
+          "explanationFa": "سرویس پس‌زمینه رسمی بیت‌کوین برای همگام‌سازی بلاکچین و تأیید کامل تراکنش‌ها."
+        },
+        {
+          "titleFa": "رابط خط فرمان کنترل نود بیت‌کوین",
+          "command": "bitcoin-cli",
+          "explanationFa": "ارسال دستورات RPC به bitcoind برای بررسی بلوک‌ها، کیف‌پول و شبکه."
+        },
+        {
+          "titleFa": "کلاینت رسمی اتریوم با زبان Go (Geth)",
+          "command": "geth",
+          "explanationFa": "اجرای نود کامل اتریوم، همگام‌سازی زنجیره و تعامل با قراردادهای هوشمند."
+        },
+        {
+          "titleFa": "نود اصلی شبکه کاردانو",
+          "command": "cardano-node",
+          "explanationFa": "مؤلفه هسته برای اتصال به شبکه بلاکچین Cardano و اجرای استخر استیکینگ."
+        },
+        {
+          "titleFa": "نود شبکه پولکادات (Polkadot)",
+          "command": "polkadot",
+          "explanationFa": "اجرای نود اعتبارسنج یا همگام‌ساز در اکوسیستم چندزنجیره‌ای Polkadot."
+        },
+        {
+          "titleFa": "دیمون شبکه لایتنینگ بیت‌کوین (LND)",
+          "command": "lnd",
+          "explanationFa": "اجرای نود لایه دوم Lightning Network برای پرداخت‌های آنی و کم‌کارمزد بیت‌کوین."
+        },
+        {
+          "titleFa": "نود کامل شبکه دوج‌کوین",
+          "command": "dogecoincore",
+          "explanationFa": "اجرای نود کامل Dogecoin برای نگهداری و اعتبارسنجی تراکنش‌های این شبکه."
+        }
+      ]
+    },
+    {
+      "headingFa": "کیف‌پول‌ها (Wallets)",
+      "tipFa": "مدیریت کلیدهای خصوصی، آدرس‌ها و ارسال تراکنش بدون نیاز به دانلود کل بلاکچین.",
+      "items": [
+        {
+          "titleFa": "کیف‌پول سبک و سریع بیت‌کوین (Electrum)",
+          "command": "electrum",
+          "explanationFa": "کیف‌پول سبک با پشتیبانی از کیف‌پول سخت‌افزاری، چندامضایی و کارمزد سفارشی."
+        },
+        {
+          "titleFa": "کیف‌پول متمرکز بر حریم خصوصی (Wasabi)",
+          "command": "wasabi",
+          "explanationFa": "کیف‌پول متن‌باز بیت‌کوین با پشتیبانی داخلی از Tor و تراکنش‌های CoinJoin."
+        }
+      ]
+    },
+    {
+      "headingFa": "ربات‌های معامله‌گر (Trading Bots)",
+      "tipFa": "خودکارسازی استراتژی‌های معاملاتی و بک‌تست از طریق API صرافی‌ها.",
+      "items": [
+        {
+          "titleFa": "ربات معامله‌گر متن‌باز پایتون (Freqtrade)",
+          "command": "freqtrade",
+          "explanationFa": "اجرای استراتژی‌های معاملاتی، بک‌تست و بهینه‌سازی با کنترل از طریق تلگرام و وب."
+        },
+        {
+          "titleFa": "موتور معاملاتی با زبان Go (GoCryptoTrader)",
+          "command": "gocryptotrader",
+          "explanationFa": "ربات و چارچوب معاملاتی پرسرعت با پشتیبانی از صرافی‌های متعدد."
+        },
+        {
+          "titleFa": "ربات بازارسازی و آربیتراژ (Hummingbot)",
+          "command": "hummingbot",
+          "explanationFa": "اجرای استراتژی‌های بازارسازی (Market Making) و آربیتراژ در صرافی‌های متمرکز و غیرمتمرکز."
+        },
+        {
+          "titleFa": "پلتفرم خودکارسازی معاملات (OctoBot)",
+          "command": "octobot",
+          "explanationFa": "ربات معاملاتی قابل‌توسعه با استراتژی‌های آماده تحلیل تکنیکال و هوش مصنوعی."
+        }
+      ]
+    },
+    {
+      "headingFa": "رصد قیمت در ترمینال (Price Tracking)",
+      "tipFa": "پیگیری زنده قیمت‌ها و سبد دارایی بدون خارج شدن از محیط ترمینال.",
+      "items": [
+        {
+          "titleFa": "داشبورد تعاملی قیمت رمزارزها (Cointop)",
+          "command": "cointop",
+          "explanationFa": "نمایش زنده قیمت‌ها، نمودارها و سبد دارایی در ترمینال با کلیدهای میانبر شبیه Vim."
+        },
+        {
+          "titleFa": "نوار قیمت زنده سهام و رمزارز (Ticker)",
+          "command": "ticker",
+          "explanationFa": "نمایشگر سبک و زنده قیمت بازار سهام و رمزارزها همراه با محاسبه سود و زیان."
+        }
+      ]
+    }
+  ]
+}

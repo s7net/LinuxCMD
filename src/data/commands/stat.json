@@ -1,0 +1,39 @@
+{
+  "name": "stat",
+  "categorySlugs": ["files-and-folders"],
+  "tldrFa": "نمایش شناسنامه کامل و متادیتای دقیق یک فایل یا پوشه",
+  "descriptionFa": "اگر ls -l فقط یک خلاصه می‌دهد، دستور stat تمام اطلاعات فنی یک فایل را روی میز می‌گذارد: حجم دقیق به بایت، مجوزها هم به شکل عددی (0755) و هم نمادین، شماره Inode، مالک و سه زمان دقیق دسترسی، تغییر محتوا و تغییر وضعیت.",
+  "syntax": "stat [OPTIONS] FILE...",
+  "dangerLevel": "safe",
+  "keywords": ["مشخصات فایل", "متادیتا", "تاریخ ویرایش", "inode", "metadata", "info"],
+  "flags": [
+    { "flag": "-c, --format", "argHint": "<FORMAT>", "descriptionFa": "استخراج فقط یک فیلد خاص مثل مجوز عددی (%a) یا حجم (%s)", "isCommon": true }
+  ],
+  "examples": [
+    {
+      "id": "stat-full",
+      "titleFa": "مشاهده مشخصات کامل یک فایل",
+      "scenarioFa": "می‌خواهید دقیقاً ببینید آخرین بار فایل کی خوانده یا ویرایش شده و مجوز عددی‌اش چیست.",
+      "code": "stat deploy.sh",
+      "outputSample": "  File: deploy.sh\n  Size: 2148       Blocks: 8\nAccess: (0755/-rwxr-xr-x)  Uid: ( 1000/ student)",
+      "tokens": [
+        { "part": "stat", "role": "command", "titleFa": "شناسنامه کامل فایل", "explanationFa": "تمام متادیتای فایل را از سیستم فایل می‌خواند." },
+        { "part": "deploy.sh", "role": "argument", "titleFa": "فایل هدف", "explanationFa": "فایلی که مشخصاتش بررسی می‌شود." }
+      ]
+    },
+    {
+      "id": "stat-octal",
+      "titleFa": "استخراج فقط کد عددی مجوز فایل",
+      "scenarioFa": "در یک اسکریپت فقط عدد مجوز (مثل 600 یا 755) را نیاز دارید.",
+      "code": "stat -c \"%a %n\" deploy.sh",
+      "outputSample": "755 deploy.sh",
+      "tokens": [
+        { "part": "stat", "role": "command", "titleFa": "مشخصات فایل", "explanationFa": "استخراج متادیتا." },
+        { "part": "-c", "role": "flag", "titleFa": "قالب خروجی سفارشی", "explanationFa": "تعیین فرمت دقیق چاپ." },
+        { "part": "\"%a %n\"", "role": "argument", "titleFa": "الگوی مجوز عددی + نام", "explanationFa": "%a مجوز عددی و %n نام فایل را چاپ می‌کند." },
+        { "part": "deploy.sh", "role": "argument", "titleFa": "فایل هدف", "explanationFa": "فایل مورد بررسی." }
+      ]
+    }
+  ],
+  "relatedCommands": ["ls", "file", "chmod"]
+}

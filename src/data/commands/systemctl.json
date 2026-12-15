@@ -1,0 +1,148 @@
+{
+  "name": "systemctl",
+  "categorySlugs": ["system-control", "system-recovery"],
+  "tldrFa": "مدیریت کامل سرویس‌ها، دیمون‌ها و وضعیت سیستم در توزیع‌های مبتنی بر systemd",
+  "descriptionFa": "دستور systemctl مرکز فرماندهی اصلی systemd در اکثر توزیع‌های مدرن لینوکس (مانند Ubuntu، Debian، Fedora و Arch) است. با این دستور می‌توانید سرویس‌ها (مثل nginx، ssh یا docker) را روشن، خاموش یا ری‌استارت کنید، وضعیت سلامت آن‌ها را ببینید و مشخص کنید کدام سرویس‌ها هنگام بالا آمدن سیستم به صورت خودکار اجرا شوند.",
+  "syntax": "systemctl [OPTIONS] COMMAND [UNIT...]",
+  "dangerLevel": "caution",
+  "dangerNoteFa": "متوقف کردن یا غیرفعال کردن سرویس‌های حیاتی مثل sshd، networking یا systemd-journald می‌تواند دسترسی شما به سرور ریموت را قطع کند. پیش از stop یا disable کردن سرویس‌های سیستمی، مطمئن شوید اثر آن را می‌شناسید.",
+  "keywords": [
+    "سرویس",
+    "دیمون",
+    "مدیریت",
+    "ری‌استارت",
+    "استارتاپ",
+    "systemd",
+    "service",
+    "daemon",
+    "restart",
+    "status",
+    "enable"
+  ],
+  "flags": [
+    {
+      "flag": "status",
+      "argHint": "UNIT",
+      "descriptionFa": "نمایش وضعیت فعلی سرویس (فعال، متوقف یا خطادار)، شناسه PID و چند خط آخر لاگ آن",
+      "isCommon": true
+    },
+    {
+      "flag": "start / stop / restart",
+      "argHint": "UNIT",
+      "descriptionFa": "روشن کردن، متوقف کردن یا راه‌اندازی مجدد یک سرویس در همین لحظه",
+      "isCommon": true
+    },
+    {
+      "flag": "reload",
+      "argHint": "UNIT",
+      "descriptionFa": "بارگذاری مجدد فایل تنظیمات سرویس بدون قطع کردن اتصال‌های فعال (در صورت پشتیبانی سرویس)",
+      "isCommon": true
+    },
+    {
+      "flag": "enable / disable",
+      "argHint": "UNIT",
+      "descriptionFa": "فعال یا غیرفعال کردن اجرای خودکار سرویس هنگام بوت شدن سیستم (با --now هم‌زمان اجرا/متوقف هم می‌شود)",
+      "isCommon": true
+    },
+    {
+      "flag": "--failed",
+      "descriptionFa": "نمایش فهرست تمام سرویس‌ها و یونیت‌هایی که با خطا متوقف شده‌اند",
+      "isCommon": true
+    },
+    {
+      "flag": "daemon-reload",
+      "descriptionFa": "بازخوانی فایل‌های پیکربندی systemd پس از ویرایش یا افزودن فایل .service جدید",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "systemctl-status",
+      "titleFa": "بررسی وضعیت سلامت و لاگ‌های اخیر یک سرویس",
+      "scenarioFa": "سایت بالا نمی‌آید و می‌خواهید ببینید سرویس nginx در حال اجراست یا به خطا خورده است.",
+      "code": "systemctl status nginx",
+      "outputSample": "● nginx.service - A high performance web server\n     Loaded: loaded (/lib/systemd/system/nginx.service; enabled)\n     Active: active (running) since Mon 2026-12-14 09:10:02 UTC; 1 day ago\n   Main PID: 812 (nginx)",
+      "tokens": [
+        {
+          "part": "systemctl",
+          "role": "command",
+          "titleFa": "مدیریت systemd",
+          "explanationFa": "ابزار کنترل سرویس‌ها و وضعیت سیستم."
+        },
+        {
+          "part": "status",
+          "role": "subcommand",
+          "titleFa": "زیرفرمان وضعیت",
+          "explanationFa": "وضعیت لحظه‌ای، مسیر فایل سرویس و آخرین پیام‌های لاگ را نشان می‌دهد (نیازی به sudo ندارد)."
+        },
+        {
+          "part": "nginx",
+          "role": "argument",
+          "titleFa": "نام سرویس",
+          "explanationFa": "نام یونیت مورد نظر (پسوند .service به صورت خودکار اضافه می‌شود)."
+        }
+      ]
+    },
+    {
+      "id": "systemctl-enable-now",
+      "titleFa": "فعال‌سازی خودکار در استارتاپ و اجرای هم‌زمان سرویس",
+      "scenarioFa": "سرویس docker را تازه نصب کرده‌اید و می‌خواهید هم الان اجرا شود و هم بعد از هر ری‌استارت سرور خودکار بالا بیاید.",
+      "code": "sudo systemctl enable --now docker",
+      "outputSample": "Created symlink /etc/systemd/system/multi-user.target.wants/docker.service → /lib/systemd/system/docker.service.",
+      "tokens": [
+        {
+          "part": "sudo",
+          "role": "sudo",
+          "titleFa": "دسترسی مدیر",
+          "explanationFa": "تغییر وضعیت سرویس‌های سیستمی نیازمند دسترسی root است."
+        },
+        {
+          "part": "systemctl",
+          "role": "command",
+          "titleFa": "مدیریت systemd",
+          "explanationFa": "تنظیمات و اجرای سرویس را کنترل می‌کند."
+        },
+        {
+          "part": "enable",
+          "role": "subcommand",
+          "titleFa": "فعال در استارتاپ",
+          "explanationFa": "سرویس را به فهرست اجرای خودکار هنگام بوت اضافه می‌کند."
+        },
+        {
+          "part": "--now",
+          "role": "flag",
+          "titleFa": "اجرای فوری",
+          "explanationFa": "باعث می‌شود علاوه بر enable شدن، سرویس در همین لحظه start هم بشود."
+        },
+        {
+          "part": "docker",
+          "role": "argument",
+          "titleFa": "نام سرویس",
+          "explanationFa": "سرویسی که می‌خواهید فعال و اجرا شود."
+        }
+      ]
+    },
+    {
+      "id": "systemctl-list-failed",
+      "titleFa": "پیدا کردن تمام سرویس‌های دچار خطا در سیستم",
+      "scenarioFa": "پس از به‌روزرسانی سرور می‌خواهید سریع مطمئن شوید هیچ سرویسی کرش نکرده یا از کار نیفتاده است.",
+      "code": "systemctl --failed",
+      "outputSample": "  UNIT                LOAD   ACTIVE SUB    DESCRIPTION\n● redis-server.service loaded failed failed Advanced key-value store\n\n1 loaded units listed.",
+      "tokens": [
+        {
+          "part": "systemctl",
+          "role": "command",
+          "titleFa": "مدیریت systemd",
+          "explanationFa": "لیست یونیت‌های سیستم را بررسی می‌کند."
+        },
+        {
+          "part": "--failed",
+          "role": "flag",
+          "titleFa": "فیلتر سرویس‌های خطادار",
+          "explanationFa": "فقط سرویس‌هایی را نمایش می‌دهد که در وضعیت failed قرار دارند."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["journalctl", "ps", "kill", "uptime"]
+}

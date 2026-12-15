@@ -1,0 +1,152 @@
+{
+  "name": "pkill",
+  "categorySlugs": ["system-control"],
+  "tldrFa": "متوقف کردن فرایندها بر اساس نام یا الگوی دستور بدون نیاز به پیدا کردن دستی PID",
+  "descriptionFa": "دستور pkill (مخفف Process Kill) به جای گرفتن شناسه عددی PID، نام برنامه یا الگوی متنی آن را می‌گیرد و به تمام فرایندهای منطبق سیگنال می‌فرستد. این کار در مقایسه با ترکیب دستی ps و kill بسیار سریع‌تر است، اما باید دقت کنید الگوی داده‌شده بیش از حد کلی نباشد تا فرایندهای اشتباهی بسته نشوند.",
+  "syntax": "pkill [OPTIONS] PATTERN",
+  "dangerLevel": "dangerous",
+  "dangerNoteFa": "pkill به صورت پیش‌فرض هر فرایندی را که نامش شامل الگوی شما باشد می‌بندد! پیش از اجرای pkill با الگوهای کوتاه یا همراه با -f، بهتر است با دستور pgrep (با همان فلگ‌ها) بررسی کنید دقیقاً کدام فرایندها هدف قرار می‌گیرند.",
+  "keywords": [
+    "بستن",
+    "توقف",
+    "نام برنامه",
+    "فرایند",
+    "سیگنال",
+    "پروسس",
+    "kill",
+    "process",
+    "pattern",
+    "pgrep",
+    "sigkill"
+  ],
+  "flags": [
+    {
+      "flag": "-f, --full",
+      "descriptionFa": "تطبیق الگو با کل خط فرمان اجراشده (شامل آرگومان‌ها و نام اسکریپت) به جای فقط نام فایل اجرایی",
+      "isCommon": true
+    },
+    {
+      "flag": "-9, -KILL",
+      "descriptionFa": "ارسال سیگنال توقف فوری SIGKILL به تمام فرایندهای منطبق",
+      "isCommon": true
+    },
+    {
+      "flag": "-u, --euid",
+      "argHint": "USER",
+      "descriptionFa": "محدود کردن توقف فقط به فرایندهای متعلق به یک کاربر خاص",
+      "isCommon": true
+    },
+    {
+      "flag": "-x, --exact",
+      "descriptionFa": "تطبیق دقیق نام فرایند؛ جلوگیری از بسته شدن فرایندهایی که فقط بخشی از نامشان مشابه است",
+      "isCommon": true
+    },
+    {
+      "flag": "-i, --ignore-case",
+      "descriptionFa": "نادیده گرفتن تفاوت حروف بزرگ و کوچک هنگام جستجوی نام فرایند",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "pkill-exact-name",
+      "titleFa": "بستن تمام فرایندهای با نام دقیق مشخص",
+      "scenarioFa": "می‌خواهید تمام نمونه‌های در حال اجرای برنامه firefox را بدون پیدا کردن PID ببندید.",
+      "code": "pkill -x firefox",
+      "outputSample": "(سیگنال SIGTERM به تمام فرایندهایی که نام دقیقشان firefox است ارسال می‌شود)",
+      "tokens": [
+        {
+          "part": "pkill",
+          "role": "command",
+          "titleFa": "بستن فرایند با نام",
+          "explanationFa": "فرایندهای منطبق با الگو را پیدا کرده و به آن‌ها سیگنال خروج می‌فرستد."
+        },
+        {
+          "part": "-x",
+          "role": "flag",
+          "titleFa": "تطبیق دقیق نام",
+          "explanationFa": "باعث می‌شود فقط فرایندی که نامش دقیقاً برابر با firefox است بسته شود."
+        },
+        {
+          "part": "firefox",
+          "role": "argument",
+          "titleFa": "نام فرایند هدف",
+          "explanationFa": "نام برنامه‌ای که قصد بستن آن را دارید."
+        }
+      ]
+    },
+    {
+      "id": "pkill-full-script",
+      "titleFa": "متوقف کردن یک اسکریپت خاص پایتون با خط فرمان کامل",
+      "scenarioFa": "چند اسکریپت python3 در حال اجراست ولی فقط می‌خواهید اسکریپت worker.py را متوقف کنید.",
+      "code": "pkill -f \"python3 worker.py\"",
+      "outputSample": "(فقط فرایندی که با دستور python3 worker.py اجرا شده متوقف می‌شود)",
+      "tokens": [
+        {
+          "part": "pkill",
+          "role": "command",
+          "titleFa": "بستن فرایند با الگو",
+          "explanationFa": "فرایندهای منطبق با عبارت را متوقف می‌کند."
+        },
+        {
+          "part": "-f",
+          "role": "flag",
+          "titleFa": "بررسی کل خط فرمان",
+          "explanationFa": "مخفف Full؛ الگو را با کل دستور اجراشده و آرگومان‌هایش مطابقت می‌دهد."
+        },
+        {
+          "part": "\"python3 worker.py\"",
+          "role": "argument",
+          "titleFa": "الگوی خط فرمان",
+          "explanationFa": "عبارتی که برای تشخیص دقیق اسکریپت مورد نظر استفاده می‌شود."
+        }
+      ]
+    },
+    {
+      "id": "pkill-user-force",
+      "titleFa": "بستن اجباری فرایندهای node متعلق به یک کاربر خاص",
+      "scenarioFa": "فرایندهای node مربوط به کاربر testuser هنگ کرده‌اند و می‌خواهید بدون آسیب به کاربران دیگر آن‌ها را ببندید.",
+      "code": "sudo pkill -9 -u testuser node",
+      "outputSample": "(تمام فرایندهای node متعلق به testuser با سیگنال SIGKILL بسته می‌شوند)",
+      "tokens": [
+        {
+          "part": "sudo",
+          "role": "sudo",
+          "titleFa": "اجرا با دسترسی مدیر",
+          "explanationFa": "برای متوقف کردن فرایندهای سایر کاربران دسترسی root لازم است."
+        },
+        {
+          "part": "pkill",
+          "role": "command",
+          "titleFa": "توقف فرایند با نام",
+          "explanationFa": "فرایندهای منطبق را پیدا و متوقف می‌کند."
+        },
+        {
+          "part": "-9",
+          "role": "flag",
+          "titleFa": "بستن اجباری (SIGKILL)",
+          "explanationFa": "فرایند را فوراً و بدون معطلی متوقف می‌کند."
+        },
+        {
+          "part": "-u",
+          "role": "flag",
+          "titleFa": "فیلتر کاربر",
+          "explanationFa": "فقط فرایندهای کاربر تعیین‌شده را هدف قرار می‌دهد."
+        },
+        {
+          "part": "testuser",
+          "role": "argument",
+          "titleFa": "نام کاربر",
+          "explanationFa": "مالک فرایندهایی که باید متوقف شوند."
+        },
+        {
+          "part": "node",
+          "role": "argument",
+          "titleFa": "نام فرایند",
+          "explanationFa": "فرایندهای node متعلق به کاربر فوق."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["kill", "ps", "top", "htop"]
+}

@@ -1,0 +1,151 @@
+{
+  "name": "grep",
+  "categorySlugs": ["search-and-find"],
+  "tldrFa": "جستجوی فوق‌سریع کلمات و الگوهای متنی داخل فایل‌ها یا خروجی دستورات",
+  "descriptionFa": "دستور grep مثل ذره‌بین جادویی شما برای گشتن داخل متن‌ها و فایل‌های لاگ است! کافی است کلمه یا الگوی مورد نظرتان را به آن بدهید تا در کسری از ثانیه فقط خطوطی که آن عبارت را دارند (همراه با شماره خط) برایتان فیلتر کند.",
+  "syntax": "grep [OPTIONS] PATTERN [FILE...]",
+  "dangerLevel": "safe",
+  "keywords": ["جستجو", "متن", "لاگ", "فیلتر", "الگو", "search", "pattern", "regex", "filter"],
+  "flags": [
+    {
+      "flag": "-i, --ignore-case",
+      "descriptionFa": "نادیده گرفتن تفاوت حروف بزرگ و کوچک در جستجو",
+      "isCommon": true
+    },
+    {
+      "flag": "-n, --line-number",
+      "descriptionFa": "چاپ شماره دقیق خط در کنار هر نتیجه پیداشده",
+      "isCommon": true
+    },
+    {
+      "flag": "-r, --recursive",
+      "descriptionFa": "جستجوی بازگشتی در تمام فایل‌ها و زیرپوشه‌های یک دایرکتوری",
+      "isCommon": true
+    },
+    {
+      "flag": "-v, --invert-match",
+      "descriptionFa": "برعکس کردن نتیجه: نمایش خطوطی که شامل الگو نیستند",
+      "isCommon": true
+    },
+    {
+      "flag": "-c, --count",
+      "descriptionFa": "نمایش فقط تعداد خطوط منطبق به جای چاپ خود متن خطوط",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "grep-rn",
+      "titleFa": "جستجوی یک عبارت در کل پوشه پروژه با شماره خط",
+      "scenarioFa": "می‌خواهید ببینید در کدام فایل‌های پوشه logs کلمه ERROR ثبت شده و دقیقاً در کدام خط است.",
+      "code": "grep -rn \"ERROR\" ./logs",
+      "outputSample": "./logs/app.log:14:2026-12-15 ERROR Database connection timeout\n./logs/auth.log:3:2026-12-15 ERROR Invalid token",
+      "tokens": [
+        {
+          "part": "grep",
+          "role": "command",
+          "titleFa": "جستجوگر متن",
+          "explanationFa": "الگوی متنی را در فایل‌های ورودی جستجو می‌کند."
+        },
+        {
+          "part": "-rn",
+          "role": "flag",
+          "titleFa": "بازگشتی + نمایش شماره خط",
+          "explanationFa": "ترکیب -r (جستجو در تمام فایل‌های پوشه و زیرپوشه‌ها) و -n (نمایش شماره خط دقیق هر تطابق)."
+        },
+        {
+          "part": "\"ERROR\"",
+          "role": "argument",
+          "titleFa": "الگوی جستجو",
+          "explanationFa": "عبارتی که می‌خواهید در خطوط فایل‌ها پیدا شود."
+        },
+        {
+          "part": "./logs",
+          "role": "argument",
+          "titleFa": "مسیر پوشه هدف",
+          "explanationFa": "پوشه‌ای که جستجو داخل آن انجام می‌شود."
+        }
+      ],
+      "tryInPlaygroundCmd": "grep -rn \"ERROR\" ."
+    },
+    {
+      "id": "grep-ignore-case",
+      "titleFa": "جستجوی بدون حساسیت به حروف بزرگ و کوچک",
+      "scenarioFa": "مطمئن نیستید در فایل لاگ کلمه Warning با حروف بزرگ نوشته شده یا کوچک.",
+      "code": "grep -i \"warning\" system.log",
+      "outputSample": "WARNING: Disk usage above 85%\nwarning: slow query detected",
+      "tokens": [
+        {
+          "part": "grep",
+          "role": "command",
+          "titleFa": "جستجوی متن",
+          "explanationFa": "فیلتر خطوط فایل."
+        },
+        {
+          "part": "-i",
+          "role": "flag",
+          "titleFa": "حساس نبودن به حروف بزرگ/کوچک",
+          "explanationFa": "مخفف Ignore Case؛ هر ترکیبی از حروف بزرگ و کوچک را تطبیق می‌دهد."
+        },
+        {
+          "part": "\"warning\"",
+          "role": "argument",
+          "titleFa": "عبارت هدف",
+          "explanationFa": "کلمه‌ای که دنبال آن هستید."
+        },
+        {
+          "part": "system.log",
+          "role": "argument",
+          "titleFa": "فایل لاگ",
+          "explanationFa": "فایلی که جستجو درون آن انجام می‌شود."
+        }
+      ]
+    },
+    {
+      "id": "grep-pipe-invert",
+      "titleFa": "حذف خطوط غیرمهم از خروجی یک دستور با پایپ",
+      "scenarioFa": "می‌خواهید محتوای فایل تنظیمات را ببینید ولی خطوط کامنت‌شده (#) شلوغش کرده‌اند.",
+      "code": "cat nginx.conf | grep -v \"#\"",
+      "outputSample": "server {\n  listen 80;\n  server_name linucmd.ir;\n}",
+      "tokens": [
+        {
+          "part": "cat",
+          "role": "command",
+          "titleFa": "خواندن فایل",
+          "explanationFa": "متن فایل تنظیمات را می‌خواند."
+        },
+        {
+          "part": "nginx.conf",
+          "role": "argument",
+          "titleFa": "فایل تنظیمات",
+          "explanationFa": "فایل پیکربندی وب‌سرور."
+        },
+        {
+          "part": "|",
+          "role": "operator",
+          "titleFa": "پایپ (Pipe)",
+          "explanationFa": "خروجی cat را مستقیم به ورودی grep می‌فرستد."
+        },
+        {
+          "part": "grep",
+          "role": "command",
+          "titleFa": "فیلتر خطوط",
+          "explanationFa": "خطوط ورودی را پالایش می‌کند."
+        },
+        {
+          "part": "-v",
+          "role": "flag",
+          "titleFa": "معکوس کردن فیلتر",
+          "explanationFa": "فقط خطوطی را نگه می‌دارد که فاقد علامت # هستند."
+        },
+        {
+          "part": "\"#\"",
+          "role": "argument",
+          "titleFa": "نشانه کامنت",
+          "explanationFa": "خطوطی که این کاراکتر را دارند حذف می‌شوند."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["find", "cat", "ls"]
+}

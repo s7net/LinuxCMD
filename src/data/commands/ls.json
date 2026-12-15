@@ -1,0 +1,110 @@
+{
+  "name": "ls",
+  "categorySlugs": ["files-and-folders"],
+  "tldrFa": "نمایش فهرست فایل‌ها و پوشه‌های داخل یک دایرکتوری",
+  "descriptionFa": "دستور ls (مخفف List) چشم شما در ترمینال لینوکس است! هر زمان می‌خواهید ببینید داخل پوشه فعلی یا هر مسیر دیگری چه فایل‌ها و پوشه‌هایی وجود دارد، از ls استفاده می‌کنید. با اضافه کردن فلگ‌های ساده می‌توانید فایل‌های مخفی، مجوزهای دسترسی، حجم خوانا و تاریخ ویرایش آن‌ها را هم ببینید.",
+  "syntax": "ls [OPTIONS] [PATH...]",
+  "dangerLevel": "safe",
+  "keywords": ["لیست", "فایل", "پوشه", "نمایش", "مخفی", "list", "files", "directory"],
+  "flags": [
+    {
+      "flag": "-l",
+      "descriptionFa": "نمایش جزئیات کامل (Long Format): مجوزها، مالک، حجم و تاریخ آخرین تغییر",
+      "isCommon": true
+    },
+    {
+      "flag": "-a, --all",
+      "descriptionFa": "نمایش تمام فایل‌ها شامل فایل‌های مخفی (که نامشان با نقطه . شروع می‌شود)",
+      "isCommon": true
+    },
+    {
+      "flag": "-h, --human-readable",
+      "descriptionFa": "نمایش حجم فایل‌ها به صورت خوانا (KB، MB، GB) کنار فلگ -l",
+      "isCommon": true
+    },
+    {
+      "flag": "-t",
+      "descriptionFa": "مرتب‌سازی فایل‌ها بر اساس جدیدترین تاریخ ویرایش",
+      "isCommon": false
+    },
+    {
+      "flag": "-r, --reverse",
+      "descriptionFa": "برعکس کردن ترتیب مرتب‌سازی خروجی",
+      "isCommon": false
+    },
+    {
+      "flag": "-1",
+      "descriptionFa": "چاپ هر فایل در یک خط جداگانه (مناسب برای پایپ کردن به دستورات دیگر)",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "ls-basic",
+      "titleFa": "مشاهده فایل‌های پوشه فعلی",
+      "scenarioFa": "تازه وارد یک پوشه شده‌اید و می‌خواهید سریع ببینید چه فایل‌هایی داخل آن است.",
+      "code": "ls",
+      "outputSample": "README.md  notes.txt  projects  scripts",
+      "tokens": [
+        {
+          "part": "ls",
+          "role": "command",
+          "titleFa": "لیست کردن محتویات",
+          "explanationFa": "نام فایل‌ها و پوشه‌های غیرمخفی در پوشه فعلی را چاپ می‌کند."
+        }
+      ],
+      "tryInPlaygroundCmd": "ls"
+    },
+    {
+      "id": "ls-lah",
+      "titleFa": "مشاهده همه فایل‌ها با جزئیات و حجم خوانا",
+      "scenarioFa": "می‌خواهید فایل‌های مخفی مثل .env یا .gitignore را همراه با مجوز و حجم واقعی آن‌ها ببینید.",
+      "code": "ls -lah",
+      "outputSample": "drwxr-xr-x  4 student student 4.0K Dec 15 10:12 .\n-rw-r--r--  1 student student  128 Dec 15 10:10 .env\n-rwxr-xr-x  1 student student 2.1K Dec 15 09:45 deploy.sh",
+      "tokens": [
+        {
+          "part": "ls",
+          "role": "command",
+          "titleFa": "لیست فایل‌ها",
+          "explanationFa": "محتویات پوشه را نمایش می‌دهد."
+        },
+        {
+          "part": "-lah",
+          "role": "flag",
+          "titleFa": "جزئیات کامل + فایل‌های مخفی + حجم خوانا",
+          "explanationFa": "ترکیب سه فلگ پرکاربرد: -l (جدول جزئیات)، -a (نمایش فایل‌های مخفی نقطه‌دار) و -h (نمایش حجم به شکل KB/MB)."
+        }
+      ],
+      "tryInPlaygroundCmd": "ls -la"
+    },
+    {
+      "id": "ls-path",
+      "titleFa": "بررسی محتوای یک پوشه دیگر بدون وارد شدن به آن",
+      "scenarioFa": "می‌خواهید ببینید داخل پوشه لاگ‌ها چه فایل‌هایی هست بدون اینکه مسیر فعلی‌تان عوض شود.",
+      "code": "ls -l /var/log",
+      "outputSample": "-rw-r--r-- 1 root root 18420 Dec 15 11:00 syslog\n-rw-r--r-- 1 root root  4096 Dec 15 10:55 auth.log",
+      "tokens": [
+        {
+          "part": "ls",
+          "role": "command",
+          "titleFa": "لیست فایل‌ها",
+          "explanationFa": "محتویات مسیر مشخص‌شده را نمایش می‌دهد."
+        },
+        {
+          "part": "-l",
+          "role": "flag",
+          "titleFa": "قالب طولانی",
+          "explanationFa": "هر فایل را در یک سطر با مجوز، مالک، حجم و تاریخ نمایش می‌دهد."
+        },
+        {
+          "part": "/var/log",
+          "role": "argument",
+          "titleFa": "مسیر پوشه هدف",
+          "explanationFa": "به جای پوشه فعلی، محتویات مسیر /var/log بررسی می‌شود."
+        }
+      ],
+      "tryInPlaygroundCmd": "ls -l"
+    }
+  ],
+  "relatedCommands": ["cd", "pwd", "find", "chmod"]
+}

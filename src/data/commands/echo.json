@@ -1,0 +1,109 @@
+{
+  "name": "echo",
+  "categorySlugs": ["shell-scripting", "text-processing"],
+  "tldrFa": "چاپ یک متن یا مقدار متغیر در خروجی ترمینال",
+  "descriptionFa": "دستور echo ساده‌ترین راه برای نمایش یک پیام، مقدار یک متغیر محیطی یا ساختن یک خط متن است. در اسکریپت‌نویسی Bash تقریباً همه‌جا از آن برای چاپ پیام‌ها استفاده می‌شود و با ترکیب آن با عملگرهای تغییر مسیر (> و >>) می‌توانید سریع متنی را داخل یک فایل بنویسید.",
+  "syntax": "echo [OPTIONS] [STRING...]",
+  "dangerLevel": "safe",
+  "keywords": ["چاپ", "نمایش متن", "متغیر", "پیام", "اسکریپت", "print", "output", "variable", "string"],
+  "flags": [
+    {
+      "flag": "-n",
+      "descriptionFa": "چاپ متن بدون رفتن به خط بعد در انتها (حذف newline پایانی)",
+      "isCommon": true
+    },
+    {
+      "flag": "-e",
+      "descriptionFa": "فعال کردن تفسیر کاراکترهای ویژه مثل \\n (خط جدید) و \\t (تب)",
+      "isCommon": true
+    },
+    {
+      "flag": "-E",
+      "descriptionFa": "غیرفعال کردن تفسیر کاراکترهای ویژه (رفتار پیش‌فرض در Bash)",
+      "isCommon": false
+    },
+    {
+      "flag": "--help",
+      "descriptionFa": "نمایش راهنمای دستور (در نسخه GNU و فقط وقتی به‌صورت /bin/echo اجرا شود)",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "echo-hello",
+      "titleFa": "چاپ یک پیام ساده",
+      "scenarioFa": "می‌خواهید در ترمینال یا داخل یک اسکریپت یک پیام خوشامدگویی نمایش دهید.",
+      "code": "echo \"Hello LinuCMD\"",
+      "outputSample": "Hello LinuCMD",
+      "tokens": [
+        {
+          "part": "echo",
+          "role": "command",
+          "titleFa": "چاپ متن",
+          "explanationFa": "هر چیزی را که به آن بدهید در خروجی استاندارد چاپ می‌کند."
+        },
+        {
+          "part": "\"Hello LinuCMD\"",
+          "role": "argument",
+          "titleFa": "متن پیام",
+          "explanationFa": "متنی که باید چاپ شود؛ گذاشتن آن داخل کوتیشن باعث می‌شود فاصله‌ها دقیقاً حفظ شوند."
+        }
+      ],
+      "tryInPlaygroundCmd": "echo \"Hello LinuCMD\""
+    },
+    {
+      "id": "echo-variable",
+      "titleFa": "نمایش مقدار یک متغیر محیطی",
+      "scenarioFa": "می‌خواهید بدانید مسیر پوشه خانگی شما (HOME) چیست.",
+      "code": "echo $HOME",
+      "outputSample": "/home/amir",
+      "tokens": [
+        {
+          "part": "echo",
+          "role": "command",
+          "titleFa": "چاپ متن",
+          "explanationFa": "مقدار نهایی آرگومان را بعد از جایگذاری متغیر توسط شل چاپ می‌کند."
+        },
+        {
+          "part": "$HOME",
+          "role": "argument",
+          "titleFa": "متغیر محیطی",
+          "explanationFa": "علامت $ به شل می‌گوید به‌جای کلمه HOME، مقدار ذخیره‌شده در این متغیر را قرار دهد."
+        }
+      ]
+    },
+    {
+      "id": "echo-redirect-file",
+      "titleFa": "نوشتن یک خط متن داخل فایل",
+      "scenarioFa": "می‌خواهید بدون باز کردن ویرایشگر، یک خط به انتهای فایل یادداشت‌ها اضافه کنید.",
+      "code": "echo \"buy milk\" >> notes.txt",
+      "tokens": [
+        {
+          "part": "echo",
+          "role": "command",
+          "titleFa": "چاپ متن",
+          "explanationFa": "متن را تولید می‌کند؛ اما این بار خروجی به‌جای صفحه به فایل می‌رود."
+        },
+        {
+          "part": "\"buy milk\"",
+          "role": "argument",
+          "titleFa": "متن مورد نظر",
+          "explanationFa": "خطی که می‌خواهید به فایل اضافه شود."
+        },
+        {
+          "part": ">>",
+          "role": "operator",
+          "titleFa": "افزودن به انتهای فایل (Append)",
+          "explanationFa": "خروجی را به انتهای فایل اضافه می‌کند. حواستان باشد که > تکی کل محتوای قبلی فایل را پاک و بازنویسی می‌کند."
+        },
+        {
+          "part": "notes.txt",
+          "role": "argument",
+          "titleFa": "فایل مقصد",
+          "explanationFa": "اگر فایل وجود نداشته باشد، ساخته می‌شود."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["printf", "cat", "read", "tee"]
+}

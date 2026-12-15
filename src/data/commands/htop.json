@@ -1,0 +1,109 @@
+{
+  "name": "htop",
+  "categorySlugs": ["system-control", "system-information"],
+  "tldrFa": "نسخه پیشرفته، رنگی و بسیار کاربرپسندتر از top برای مانیتورینگ زنده منابع و فرایندها",
+  "descriptionFa": "دستور htop جایگزین مدرن و تعاملی برای top است که مصرف هر هسته CPU، حافظه RAM و Swap را با نوارهای رنگی گرافیکی در بالای صفحه نشان می‌دهد. در htop می‌توانید با ماوس یا کلیدهای جهت‌نما حرکت کنید، فرایندها را جستجو یا فیلتر کنید، نمای درختی ببینید و بدون تایپ کردن PID، با کلید F9 هر فرایندی را متوقف کنید.",
+  "syntax": "htop [OPTIONS]",
+  "dangerLevel": "safe",
+  "keywords": [
+    "مانیتورینگ",
+    "گرافیکی",
+    "رنگی",
+    "فرایند",
+    "پردازنده",
+    "رم",
+    "monitor",
+    "interactive",
+    "cpu",
+    "ram",
+    "process"
+  ],
+  "flags": [
+    {
+      "flag": "-u, --user",
+      "argHint": "USER",
+      "descriptionFa": "نمایش فقط فرایندهای متعلق به کاربر مشخص‌شده",
+      "isCommon": true
+    },
+    {
+      "flag": "-t, --tree",
+      "descriptionFa": "باز کردن htop به صورت مستقیم در نمای درختی (والد و فرزند)",
+      "isCommon": true
+    },
+    {
+      "flag": "-s, --sort-key",
+      "argHint": "COLUMN",
+      "descriptionFa": "مرتب‌سازی اولیه لیست بر اساس ستون مشخص مانند PERCENT_CPU یا PERCENT_MEM",
+      "isCommon": true
+    },
+    {
+      "flag": "-d, --delay",
+      "argHint": "TENTHS",
+      "descriptionFa": "تنظیم فاصله زمانی به‌روزرسانی بر حسب دهم ثانیه (مثلاً 10 یعنی یک ثانیه)",
+      "isCommon": false
+    },
+    {
+      "flag": "-p, --pid",
+      "argHint": "PID,PID",
+      "descriptionFa": "پایش هم‌زمان فقط چند شناسه فرایند مشخص‌شده با کاما",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "htop-tree-user",
+      "titleFa": "باز کردن نمای درختی فرایندهای یک کاربر",
+      "scenarioFa": "می‌خواهید ساختار درختی سرویس‌ها و فرایندهای کاربر root را به شکل رنگی و تعاملی بررسی کنید.",
+      "code": "htop -t -u root",
+      "outputSample": "  1  [|||||                  18.4%]   Tasks: 92, 184 thr; 1 running\n  2  [|||                    11.2%]   Load average: 0.34 0.29 0.25\n  Mem[||||||||||||||   2.41G/7.75G]   Uptime: 12 days, 04:20:11\n  PID USER      PRI  NI  VIRT   RES   SHR S CPU% MEM%   TIME+  Command\n    1 root       20   0  168M 12.4M  8.1M S  0.0  0.2  0:14.22 /sbin/init",
+      "tokens": [
+        {
+          "part": "htop",
+          "role": "command",
+          "titleFa": "مانیتورینگ پیشرفته",
+          "explanationFa": "محیط تعاملی و رنگی مدیریت فرایندها را اجرا می‌کند."
+        },
+        {
+          "part": "-t",
+          "role": "flag",
+          "titleFa": "نمای درختی",
+          "explanationFa": "فرایندها را به شکل سلسله‌مراتبی (والد و فرزند) نشان می‌دهد."
+        },
+        {
+          "part": "-u",
+          "role": "flag",
+          "titleFa": "فیلتر کاربر",
+          "explanationFa": "فقط فرایندهای کاربر مشخص‌شده را نمایش می‌دهد."
+        },
+        {
+          "part": "root",
+          "role": "argument",
+          "titleFa": "نام کاربر",
+          "explanationFa": "کاربر هدف که فرایندهایش پایش می‌شوند."
+        }
+      ]
+    },
+    {
+      "id": "htop-sort-mem",
+      "titleFa": "اجرای htop مرتب‌شده بر اساس مصرف رم",
+      "scenarioFa": "سیستم کند شده و مشکوک به نشت حافظه (Memory Leak) هستید؛ می‌خواهید از همان ابتدا پرمصرف‌ترین‌ها در بالا باشند.",
+      "code": "htop --sort-key=PERCENT_MEM",
+      "outputSample": "  PID USER      PRI  NI  VIRT   RES   SHR S CPU% MEM%   TIME+  Command\n 1420 postgres   20   0  942M  756M  120M S  1.8  9.7  4:12.88 postgres: main\n 2315 deploy     20   0  812M  458M   42M S  4.2  5.9  2:45.10 node server.js",
+      "tokens": [
+        {
+          "part": "htop",
+          "role": "command",
+          "titleFa": "مانیتورینگ پیشرفته",
+          "explanationFa": "ابزار پایش لحظه‌ای منابع را باز می‌کند."
+        },
+        {
+          "part": "--sort-key=PERCENT_MEM",
+          "role": "flag",
+          "titleFa": "مرتب‌سازی بر اساس درصد رم",
+          "explanationFa": "لیست فرایندها را به صورت پیش‌فرض بر اساس ستون درصد حافظه مرتب می‌کند."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["top", "ps", "free", "kill", "uptime"]
+}

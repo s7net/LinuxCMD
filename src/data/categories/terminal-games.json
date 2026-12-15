@@ -1,0 +1,361 @@
+{
+  "slug": "terminal-games",
+  "titleFa": "بازی‌های ترمینالی",
+  "titleEn": "Terminal games",
+  "icon": "Gamepad2",
+  "order": 21,
+  "summaryFa": "کلکسیون کامل بازی‌های کلاسیک و مدرن قابل اجرا در ترمینال لینوکس؛ از تتریس، مار، پک‌من و شطرنج تا روگ‌لایک‌های افسانه‌ای مثل NetHack و ماجراجویی‌های متنی.",
+  "difficulty": "beginner",
+  "sections": [
+    {
+      "headingFa": "بازی‌های پازل، فکری و کلمه‌ای",
+      "tipFa": "بسیاری از این بازی‌ها با بسته‌های bsdgames یا nbsdgames در مخازن توزیع‌های لینوکس قابل نصب هستند.",
+      "items": [
+        {
+          "titleFa": "پازل عددی 2048",
+          "command": "2048",
+          "explanationFa": "کاشی‌های عددی را بلغزانید و با هم ادغام کنید تا یکی از آن‌ها به عدد ۲۰۴۸ برسد."
+        },
+        {
+          "titleFa": "کلمه‌یابی در جدول ۴×۴ (Boggle)",
+          "command": "boggle",
+          "explanationFa": "پیش از تمام شدن زمان، بیشترین تعداد کلمه ممکن را در جدول ۴×۴ حروف پیدا کنید."
+        },
+        {
+          "titleFa": "پازل ۱۵تایی کلاسیک (Fifteen)",
+          "command": "nbfifteen",
+          "explanationFa": "کاشی‌های شماره‌دار ۱ تا ۱۵ را با استفاده از یک خانه خالی به ترتیب مرتب کنید."
+        },
+        {
+          "titleFa": "بازی عددی Greed",
+          "command": "greed",
+          "explanationFa": "صفحه را پاکسازی کنید: هر عددی که رویش پا می‌گذارید تعیین می‌کند حرکت بعدی شما دقیقاً چند خانه جلو برود."
+        },
+        {
+          "titleFa": "حدس کلمه (Hangman)",
+          "command": "hangman",
+          "explanationFa": "کلمه پنهان را حرف‌به‌حرف حدس بزنید پیش از آنکه شکل چوبه دار کامل شود."
+        },
+        {
+          "titleFa": "بازی حافظه و جفت‌یابی (Memory)",
+          "command": "nbmemoblocks",
+          "explanationFa": "کارت‌ها را برگردانید و جفت‌های همسان را پیدا کنید."
+        },
+        {
+          "titleFa": "مین‌روب ترمینالی (nbmines)",
+          "command": "nbmines",
+          "explanationFa": "نسخه nbsdgames از بازی مین‌روب: تمام خانه‌های بدون مین را باز کنید."
+        },
+        {
+          "titleFa": "مین‌روب کلاسیک (Freesweep)",
+          "command": "freesweep",
+          "explanationFa": "نسخه محبوب و سریع بازی Minesweeper در محیط ترمینال."
+        },
+        {
+          "titleFa": "اتصال لوله‌ها (Pipes)",
+          "command": "nbpipes",
+          "explanationFa": "قطعات لوله را بچرخانید و مسیر را کامل کنید پیش از آنکه جریان آب برسد."
+        },
+        {
+          "titleFa": "بازی قلم‌کاغذی S-O-S",
+          "command": "nbsos",
+          "explanationFa": "حروف S و O را طوری بچینید که دنباله S-O-S بسازید و امتیاز بگیرید."
+        },
+        {
+          "titleFa": "سودوکو ترمینالی (Nudoku)",
+          "command": "nudoku",
+          "explanationFa": "جدول سودوکو را طوری پر کنید که هر سطر، ستون و مربع شامل اعداد ۱ تا ۹ باشد."
+        },
+        {
+          "titleFa": "سودوکو از مجموعه nbsdgames",
+          "command": "nbsudoku",
+          "explanationFa": "نسخه سبک دیگر بازی سودوکو در ترمینال برای تمرین منطق."
+        },
+        {
+          "titleFa": "تتریس کلاسیک BSD",
+          "command": "tetris-bsd",
+          "explanationFa": "نسخه کلاسیک و سریع بازی بلوک‌های در حال سقوط (Tetris) در مجموعه BSD."
+        },
+        {
+          "titleFa": "تتریس بی‌رحم (Bastet)",
+          "command": "bastet",
+          "explanationFa": "نسخه چالش‌برانگیز تتریس که هوشمندانه همیشه بدترین قطعه ممکن را به شما می‌دهد!"
+        },
+        {
+          "titleFa": "تتریس قابل‌تنظیم (vitetris)",
+          "command": "vitetris",
+          "explanationFa": "تتریس ترمینالی با قابلیت شخصی‌سازی کلیدها، حالت دونفره و چرخش نرم."
+        },
+        {
+          "titleFa": "تتریس سبک (TINT)",
+          "command": "tint",
+          "explanationFa": "نسخه ساده و وفادار به تتریس کلاسیک اصلی (TINT Is Not Tetris)."
+        },
+        {
+          "titleFa": "مجموعه بازی‌های nbsdgames",
+          "command": "nbsdgames",
+          "explanationFa": "کلکسیونی کامل از مینی‌گیم‌های curses در یک بسته: سودوکو، مین‌روب، ریورسی، جواهر و بیشتر."
+        },
+        {
+          "titleFa": "مسابقه سرعت تایپ (Typespeed)",
+          "command": "typespeed",
+          "explanationFa": "کلماتی را که از یک سمت صفحه به سمت دیگر می‌روند پیش از رسیدن به لبه تایپ کنید."
+        }
+      ]
+    },
+    {
+      "headingFa": "بازی‌های تخته‌ای، کارتی و استراتژی",
+      "tipFa": "در برابر هوش مصنوعی ترمینال شطرنج، گو، تخته نرد و بازی‌های استراتژیک کلاسیک بازی کنید.",
+      "items": [
+        {
+          "titleFa": "تخته نرد (Backgammon)",
+          "command": "backgammon",
+          "explanationFa": "بازی کلاسیک تاس و مهره تخته نرد در برابر کامپیوتر."
+        },
+        {
+          "titleFa": "نبرد ناوگان دریایی (Battleship)",
+          "command": "nbbattleship",
+          "explanationFa": "مختصات را حدس بزنید تا ناوگان پنهان کامپیوتر را غرق کنید."
+        },
+        {
+          "titleFa": "بازی چکرز / داما (Checkers)",
+          "command": "nbcheckers",
+          "explanationFa": "بازی کلاسیک داما در برابر هوش مصنوعی در محیط متنی."
+        },
+        {
+          "titleFa": "شطرنج با موتور GNU Chess",
+          "command": "gnuchess",
+          "explanationFa": "بازی شطرنج در برابر موتور قدرتمند و باسابقه GNU Chess."
+        },
+        {
+          "titleFa": "بازی کارتی کریبیج (Cribbage)",
+          "command": "cribbage",
+          "explanationFa": "بازی کارتی کلاسیک با امتیازگیری و crib در برابر کامپیوتر."
+        },
+        {
+          "titleFa": "استراتژی هم‌زمان Curse of War",
+          "command": "curseofwar",
+          "explanationFa": "بازی استراتژی پرسرعت RTS در ترمینال: قلمرو خود را گسترش دهید و دشمن را شکست دهید."
+        },
+        {
+          "titleFa": "بازی تجارت و استراتژی Dopewars",
+          "command": "dopewars",
+          "explanationFa": "ارزان بخرید، گران بفروشید و بدهی خود را در محله‌های نیویورک تسویه کنید."
+        },
+        {
+          "titleFa": "بازی جنگی نوبتی Empire",
+          "command": "empire",
+          "explanationFa": "بازی استراتژیک نوبتی مبتنی بر اکتشاف نقشه، تولید نیرو و فتح سرزمین‌ها."
+        },
+        {
+          "titleFa": "بازی تخته‌ای Go با موتور GNU Go",
+          "command": "gnugo",
+          "explanationFa": "بازی باستانی و عمیق Go در برابر موتور GNU Go."
+        },
+        {
+          "titleFa": "بازی کارتی Go-Fish",
+          "command": "go-fish",
+          "explanationFa": "پیش از کامپیوتر، دسته‌های چهارتایی کارت‌های همسان را جمع‌آوری کنید."
+        },
+        {
+          "titleFa": "پنج‌در‌یک‌ردیف (Gomoku)",
+          "command": "gomoku",
+          "explanationFa": "پیش از کامپیوتر، ۵ مهره خود را در یک ردیف افقی، عمودی یا قطری قرار دهید."
+        },
+        {
+          "titleFa": "مسابقه کارتی فرانسوی Mille Bornes",
+          "command": "mille",
+          "explanationFa": "مسافت ۱۰۰۰ مایل را طی کنید و با کارت‌های پنچری سرعت رقبا را بگیرید."
+        },
+        {
+          "titleFa": "بازی اتللو / ریورسی (Reversi)",
+          "command": "nbreversi",
+          "explanationFa": "مهره‌های حریف را محاصره کنید تا به رنگ خودتان برگردند."
+        },
+        {
+          "titleFa": "نبرد دریایی عصر بادبان‌ها (Sail)",
+          "command": "sail",
+          "explanationFa": "جنگ دریایی با کشتی‌های بادبانی از مجموعه کلاسیک BSD Games."
+        },
+        {
+          "titleFa": "پاسور تک‌نفره کلوندایک (tty-solitaire)",
+          "command": "tty-solitaire",
+          "explanationFa": "نسخه ترمینالی و روان بازی محبوب تک‌نفره Klondike Solitaire."
+        },
+        {
+          "titleFa": "بازی کارتی تک‌نفره Canfield",
+          "command": "canfield",
+          "explanationFa": "نسخه کلاسیک بازی کارتی تک‌نفره Canfield Solitaire."
+        },
+        {
+          "titleFa": "فرماندهی پیشتازان فضا (Star Trek)",
+          "command": "trek",
+          "explanationFa": "هدایت سفینه Enterprise و شکار کلینگون‌ها در کهکشان؛ شاهکار دهه ۱۹۷۰."
+        }
+      ]
+    },
+    {
+      "headingFa": "بازی‌های اکشن، آرکید و شبیه‌سازی",
+      "tipFa": "بازی‌های سریع و واکنشی که فقط با کاراکترهای ASCII اجرا می‌شوند.",
+      "items": [
+        {
+          "titleFa": "کنترل ترافیک هوایی (ATC)",
+          "command": "atc",
+          "explanationFa": "شبیه‌ساز هم‌زمان برج مراقبت: هواپیماها را بدون برخورد به باند فرود و خروجی‌ها هدایت کنید."
+        },
+        {
+          "titleFa": "بتل رویال در جزیره ASCII",
+          "command": "ascii-royale",
+          "explanationFa": "بازی بتل رویال همتا‌به‌همتا در جزیره‌ای که طوفان مدام کوچک‌ترش می‌کند؛ آخرین نفر برنده است."
+        },
+        {
+          "titleFa": "بمباران آسمان‌خراش‌ها (Bombardier)",
+          "command": "bombardier",
+          "explanationFa": "برج‌ها را صاف کنید تا هواپیمای شما که مدام ارتفاع کم می‌کند بتواند سالم فرود بیاید."
+        },
+        {
+          "titleFa": "غارنوردی و جمع‌آوری الماس (Boulder Dash)",
+          "command": "cavezofphear",
+          "explanationFa": "در غارها حفاری کنید، الماس‌ها را جمع کنید و زیر سنگ‌های در حال سقوط نمانید."
+        },
+        {
+          "titleFa": "شوتر هزارتوی چندنفره (Hunt)",
+          "command": "hunt",
+          "explanationFa": "بازی کلاسیک BSD برای تعقیب و شکار دیگر بازیکنان در هزارتو روی شبکه."
+        },
+        {
+          "titleFa": "ماه‌نوردی و پرش از گودال‌ها (Moon Buggy)",
+          "command": "moon-buggy",
+          "explanationFa": "روی سطح ماه رانندگی کنید و به موقع از روی دهانه‌ها و موانع بپرید."
+        },
+        {
+          "titleFa": "مهاجمان فضایی (nInvaders)",
+          "command": "ninvaders",
+          "explanationFa": "بازسازی کامل بازی کلاسیک Space Invaders با کتابخانه ncurses."
+        },
+        {
+          "titleFa": "پک‌من در ترمینال (Pacman)",
+          "command": "pacman4console",
+          "explanationFa": "نقطه‌ها را بخورید و از دست ارواح هزارتو فرار کنید."
+        },
+        {
+          "titleFa": "شبیه‌ساز آرامش‌بخش Robot Finds Kitten",
+          "command": "robotfindskitten",
+          "explanationFa": "یک تجربه ذن: شما ربات هستید و یکی از نمادهای صفحه بچه گربه است؛ اشیا را لمس کنید تا پیدایش کنید."
+        },
+        {
+          "titleFa": "فرار از ربات‌های تعقیب‌کننده (Robots)",
+          "command": "robots",
+          "explanationFa": "ربات‌هایی را که دنبالتان می‌کنند طوری هدایت کنید که به هم برخورد کرده و نابود شوند."
+        },
+        {
+          "titleFa": "پرش با اسکی (ASCII Jump)",
+          "command": "asciijump",
+          "explanationFa": "زمان پرش و فرود را دقیق تنظیم کنید تا جام پرش با اسکی را ببرید."
+        },
+        {
+          "titleFa": "بازی مار مدرن (nSnake)",
+          "command": "nsnake",
+          "explanationFa": "نسخه محبوب ترمینالی بازی مار: غذا بخورید، بزرگ شوید و به دم خودتان نخورید."
+        },
+        {
+          "titleFa": "بازی مار چهارجهته (snake4)",
+          "command": "snake4",
+          "explanationFa": "نسخه سریع و کلاسیک دیگر از بازی مار در ترمینال."
+        },
+        {
+          "titleFa": "بازی کرم کلاسیک BSD (worm)",
+          "command": "worm",
+          "explanationFa": "نسخه سنتی و ساده بازی مار از مجموعه BSD Games."
+        },
+        {
+          "titleFa": "دنیای بلوکی Termcraft",
+          "command": "termcraft",
+          "explanationFa": "دنیای بلوکی با نمای جانبی که می‌توانید تک‌نفره یا چندنفره روی شبکه بازی کنید."
+        }
+      ]
+    },
+    {
+      "headingFa": "بازی‌های روگ‌لایک و نقش‌آفرینی (Roguelikes & RPG)",
+      "tipFa": "در بازی‌های روگ‌لایک معمولاً کاراکتر @ نماد شماست، حروف مختلف هیولاها هستند و هر بار نقشه سیاه‌چال به‌صورت تصادفی ساخته می‌شود.",
+      "items": [
+        {
+          "titleFa": "سیاه‌چال عمیق تالکینی (Angband)",
+          "command": "angband",
+          "explanationFa": "روگ‌لایک عمیق با الهام از دنیای تالکین: از ۱۰۰ طبقه پایین بروید تا مورگوت را شکست دهید."
+        },
+        {
+          "titleFa": "Dungeon Crawl Stone Soup (Crawl)",
+          "command": "crawl",
+          "explanationFa": "یکی از مدرن‌ترین و کامل‌ترین روگ‌لایک‌ها با تنوع فوق‌العاده نژادها، کلاس‌ها و خدایان."
+        },
+        {
+          "titleFa": "سیاه‌چال موریا (Moria)",
+          "command": "moria",
+          "explanationFa": "روگ‌لایک کلاسیکی که الهام‌بخش Angband بود: به اعماق بروید و بالروگ را شکست دهید."
+        },
+        {
+          "titleFa": "افسانه روگ‌لایک‌ها (NetHack)",
+          "command": "nethack-console",
+          "explanationFa": "بازی افسانه‌ای و بی‌نهایت عمیق که تقریباً هر چیزی در آن می‌تواند خورده، پوشیده، پرتاب یا نفرین شود."
+        },
+        {
+          "titleFa": "نقش‌آفرینی جهان‌باز Omega",
+          "command": "omega-rpg",
+          "explanationFa": "روگ‌لایکی متفاوت که فراتر از سیاه‌چال‌ها دارای شهر، حومه و انجمن‌های مختلف است."
+        },
+        {
+          "titleFa": "نقش‌آفرینی فانتزی چندنفره (Phantasia)",
+          "command": "phantasia",
+          "explanationFa": "شخصیت خود را از یک سرگردان ساده تا شورای خدایان ارتقا دهید."
+        },
+        {
+          "titleFa": "اصلی‌ترین بازی سبک روگ‌لایک (Rogue)",
+          "command": "rogue",
+          "explanationFa": "بازی اصلی سال ۱۹۸۰ که کل ژانر Roguelike نام خود را از آن گرفته است."
+        },
+        {
+          "titleFa": "نسخه توسعه‌یافته NetHack (Slash'EM)",
+          "command": "slashem",
+          "explanationFa": "شاخه‌ای از NetHack با کلاس‌ها، هیولاها و مراحل بسیار بیشتر."
+        },
+        {
+          "titleFa": "نسخه چندجهانی Angband (Zangband)",
+          "command": "zangband",
+          "explanationFa": "نوعی از Angband که در دنیای چندگانه Amber اثر راجر زلازنی جریان دارد."
+        }
+      ]
+    },
+    {
+      "headingFa": "ماجراجویی‌های متنی و جهان‌های چندنفره",
+      "tipFa": "در بازی‌های ماجراجویی متنی با تایپ دستورات ساده انگلیسی مانند look، go west یا take lamp جهان بازی را کشف می‌کنید.",
+      "items": [
+        {
+          "titleFa": "ماجراجویی متنی اصلی غار عظیم (Adventure)",
+          "command": "adventure",
+          "explanationFa": "اولین بازی ماجراجویی متنی تاریخ (۱۹۷۷): با تایپ دستورات در یک غار مرموز کاوش کنید."
+        },
+        {
+          "titleFa": "ماجراجویی متنی فضایی (Battlestar)",
+          "command": "battlestar",
+          "explanationFa": "ماجراجویی متنی کلاسیک BSD در یک سفینه فضایی در حال نابودی."
+        },
+        {
+          "titleFa": "اجراکننده داستان‌های تعاملی مانند Zork (Frotz)",
+          "command": "frotz",
+          "explanationFa": "مفسر فایل‌های Z-machine برای اجرای شاهکارهای داستان تعاملی استودیو Infocom مثل Zork."
+        },
+        {
+          "titleFa": "جهان چندنفره سایبرپانک (Vibeworld)",
+          "command": "vibeworld",
+          "explanationFa": "دنیای چندنفره و پایدار سایبرپانک در ترمینال ویژه برنامه‌نویسان و پژوهشگران."
+        },
+        {
+          "titleFa": "شکار هیولای ومپوس (Hunt the Wumpus)",
+          "command": "wump",
+          "explanationFa": "با تیرهای خمیده در اتاق‌های به‌هم‌پیوسته غار حرکت کنید و Wumpus را شکار کنید."
+        }
+      ]
+    }
+  ]
+}

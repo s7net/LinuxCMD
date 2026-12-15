@@ -1,0 +1,142 @@
+{
+  "name": "su",
+  "categorySlugs": ["users-and-groups", "system-control"],
+  "tldrFa": "تغییر کاربر فعال در ترمینال و ورود به نشست کاربری دیگر (معمولاً root)",
+  "descriptionFa": "دستور su (مخفف Substitute User یا Switch User) به شما اجازه می‌دهد در همان پنجره ترمینال، هویت خود را به کاربر دیگری تغییر دهید. اگر نام کاربری ندهید، به‌صورت پیش‌فرض به کاربر root سوئیچ می‌کند و رمز عبور کاربر مقصد را می‌پرسد. برای بازگشت به کاربر قبلی کافی است دستور exit را بزنید.",
+  "syntax": "su [OPTIONS] [-] [USER [ARG...]]",
+  "dangerLevel": "dangerous",
+  "dangerNoteFa": "ماندن طولانی‌مدت در شل کاربر root ریسک اشتباهات جبران‌ناپذیر را بالا می‌برد؛ پس از انجام کار مدیریتی بلافاصله با exit از نشست root خارج شوید.",
+  "keywords": ["تغییر کاربر", "سوئیچ کاربر", "ورود به روت", "شل روت", "switch user", "substitute user", "root"],
+  "flags": [
+    {
+      "flag": "-, -l, --login",
+      "descriptionFa": "شروع یک شل ورود کامل (Login Shell) همراه با بارگذاری متغیرهای محیطی و پوشه خانگی کاربر مقصد",
+      "isCommon": true
+    },
+    {
+      "flag": "-c, --command",
+      "argHint": "COMMAND",
+      "descriptionFa": "اجرای یک دستور واحد با هویت کاربر مقصد و بازگشت فوری بدون باز ماندن شل جدید",
+      "isCommon": true
+    },
+    {
+      "flag": "-s, --shell",
+      "argHint": "SHELL",
+      "descriptionFa": "مشخص کردن نوع شل اجرایی (مثلاً /bin/bash) به جای شل پیش‌فرض کاربر مقصد",
+      "isCommon": false
+    },
+    {
+      "flag": "-p, --preserve-environment",
+      "descriptionFa": "حفظ متغیرهای محیطی کاربر فعلی (مثل HOME و PATH) هنگام تغییر کاربر",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "su-login-user",
+      "titleFa": "سوئیچ کامل به حساب یک کاربر دیگر",
+      "scenarioFa": "می‌خواهید تمام محیط، پوشه خانگی و تنظیمات کاربر deploy را بارگذاری کنید و دستورات را به‌عنوان او بزنید.",
+      "code": "su - deploy",
+      "outputSample": "Password:\ndeploy@server:~$",
+      "tokens": [
+        {
+          "part": "su",
+          "role": "command",
+          "titleFa": "تغییر کاربر",
+          "explanationFa": "نشست جدیدی با هویت کاربر مقصد باز می‌کند."
+        },
+        {
+          "part": "-",
+          "role": "flag",
+          "titleFa": "شل ورود کامل (Login Shell)",
+          "explanationFa": "متغیرهای محیطی مثل HOME و PATH را مطابق کاربر مقصد تنظیم می‌کند و به پوشه خانگی او می‌رود."
+        },
+        {
+          "part": "deploy",
+          "role": "argument",
+          "titleFa": "نام کاربر مقصد",
+          "explanationFa": "کاربری که می‌خواهید به حساب او وارد شوید."
+        }
+      ]
+    },
+    {
+      "id": "su-root-via-sudo",
+      "titleFa": "ورود به شل کاربر root در سیستم‌هایی که رمز root غیرفعال است",
+      "scenarioFa": "در توزیع‌هایی مثل اوبونتو رمز مستقیم root تنظیم نشده و باید از طریق sudo وارد نشست root شوید.",
+      "code": "sudo su -",
+      "outputSample": "[sudo] password for ali:\nroot@server:~#",
+      "tokens": [
+        {
+          "part": "sudo",
+          "role": "sudo",
+          "titleFa": "اجرا با دسترسی مدیر",
+          "explanationFa": "به جای رمز root، رمز عبور کاربر فعلی را می‌پرسد."
+        },
+        {
+          "part": "su",
+          "role": "command",
+          "titleFa": "تغییر کاربر به root",
+          "explanationFa": "وقتی نام کاربری ذکر نشود، به‌صورت پیش‌فرض کاربر مقصد root است."
+        },
+        {
+          "part": "-",
+          "role": "flag",
+          "titleFa": "بارگذاری محیط root",
+          "explanationFa": "محیط کامل کاربر root را بارگذاری کرده و وارد مسیر /root می‌شود."
+        }
+      ]
+    },
+    {
+      "id": "su-single-command",
+      "titleFa": "اجرای یک دستور تکی با کاربر دیگر",
+      "scenarioFa": "می‌خواهید فقط یک دستور ساده را به‌عنوان کاربر www-data اجرا کنید و بلافاصله به شل خودتان برگردید.",
+      "code": "sudo su -s /bin/bash -c \"whoami\" www-data",
+      "outputSample": "www-data",
+      "tokens": [
+        {
+          "part": "sudo",
+          "role": "sudo",
+          "titleFa": "اجرا با دسترسی مدیر",
+          "explanationFa": "بدون نیاز به دانستن رمز عبور کاربر سرویس، اجازه سوئیچ می‌دهد."
+        },
+        {
+          "part": "su",
+          "role": "command",
+          "titleFa": "تغییر کاربر",
+          "explanationFa": "دستور را با هویت کاربر مشخص‌شده اجرا می‌کند."
+        },
+        {
+          "part": "-s",
+          "role": "flag",
+          "titleFa": "انتخاب شل",
+          "explanationFa": "کاربران سیستمی مثل www-data معمولاً شل ورود ندارند، بنابراین دستی /bin/bash می‌دهیم."
+        },
+        {
+          "part": "/bin/bash",
+          "role": "argument",
+          "titleFa": "مسیر شل",
+          "explanationFa": "مفسر دستوراتی که برای اجرای دستور استفاده می‌شود."
+        },
+        {
+          "part": "-c",
+          "role": "flag",
+          "titleFa": "اجرای یک دستور",
+          "explanationFa": "فقط رشته دستور بعدی را اجرا می‌کند و سپس خارج می‌شود."
+        },
+        {
+          "part": "\"whoami\"",
+          "role": "argument",
+          "titleFa": "دستور مورد نظر",
+          "explanationFa": "دستوری که تحت هویت کاربر مقصد اجرا می‌شود."
+        },
+        {
+          "part": "www-data",
+          "role": "argument",
+          "titleFa": "کاربر مقصد",
+          "explanationFa": "نام کاربری که دستور با دسترسی او اجرا می‌شود."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["sudo", "whoami", "id", "passwd", "useradd"]
+}

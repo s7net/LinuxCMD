@@ -1,0 +1,134 @@
+{
+  "name": "wc",
+  "categorySlugs": ["text-processing"],
+  "tldrFa": "شمارش تعداد خطوط، کلمات و بایت‌های یک فایل یا ورودی",
+  "descriptionFa": "دستور wc (مخفف Word Count) آمار سریعی از یک متن به شما می‌دهد: تعداد خطوط، کلمات و بایت‌ها. بیشترین کاربردش در کنار پایپ است؛ مثلاً اینکه بفهمید یک جستجو چند نتیجه داشته یا یک پوشه چند فایل دارد.",
+  "syntax": "wc [OPTIONS] [FILE...]",
+  "dangerLevel": "safe",
+  "keywords": ["شمارش", "تعداد خطوط", "تعداد کلمات", "آمار", "word count", "count", "lines", "bytes"],
+  "flags": [
+    {
+      "flag": "-l, --lines",
+      "descriptionFa": "فقط تعداد خطوط را نمایش می‌دهد",
+      "isCommon": true
+    },
+    {
+      "flag": "-w, --words",
+      "descriptionFa": "فقط تعداد کلمات را نمایش می‌دهد",
+      "isCommon": true
+    },
+    {
+      "flag": "-c, --bytes",
+      "descriptionFa": "فقط تعداد بایت‌ها (حجم) را نمایش می‌دهد",
+      "isCommon": false
+    },
+    {
+      "flag": "-m, --chars",
+      "descriptionFa": "تعداد کاراکترها؛ برای متن فارسی (UTF-8) با تعداد بایت فرق دارد",
+      "isCommon": false
+    },
+    {
+      "flag": "-L, --max-line-length",
+      "descriptionFa": "طول طولانی‌ترین خط را نمایش می‌دهد",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "wc-default",
+      "titleFa": "آمار کامل یک فایل",
+      "scenarioFa": "می‌خواهید بدانید یک فایل متنی چند خط، چند کلمه و چند بایت دارد.",
+      "code": "wc notes.txt",
+      "outputSample": "  12  58 342 notes.txt",
+      "tokens": [
+        {
+          "part": "wc",
+          "role": "command",
+          "titleFa": "شمارنده متن",
+          "explanationFa": "به ترتیب تعداد خطوط، کلمات و بایت‌ها را چاپ می‌کند."
+        },
+        {
+          "part": "notes.txt",
+          "role": "argument",
+          "titleFa": "فایل ورودی",
+          "explanationFa": "فایلی که آمارش گرفته می‌شود."
+        }
+      ],
+      "tryInPlaygroundCmd": "wc notes.txt"
+    },
+    {
+      "id": "wc-lines",
+      "titleFa": "شمردن تعداد خطوط یک فایل",
+      "scenarioFa": "می‌خواهید بدانید فایل لیست کاربران چند ردیف دارد.",
+      "code": "wc -l users.csv",
+      "outputSample": "1250 users.csv",
+      "tokens": [
+        {
+          "part": "wc",
+          "role": "command",
+          "titleFa": "شمارنده متن",
+          "explanationFa": "آمار متن را محاسبه می‌کند."
+        },
+        {
+          "part": "-l",
+          "role": "flag",
+          "titleFa": "فقط خطوط",
+          "explanationFa": "فقط تعداد خطوط را گزارش می‌دهد."
+        },
+        {
+          "part": "users.csv",
+          "role": "argument",
+          "titleFa": "فایل ورودی",
+          "explanationFa": "فایلی که خطوطش شمرده می‌شود."
+        }
+      ]
+    },
+    {
+      "id": "wc-pipe-grep",
+      "titleFa": "شمردن تعداد نتایج یک جستجو",
+      "scenarioFa": "می‌خواهید بدانید امروز چند خطای ERROR در لاگ ثبت شده است.",
+      "code": "grep \"ERROR\" app.log | wc -l",
+      "outputSample": "37",
+      "tokens": [
+        {
+          "part": "grep",
+          "role": "command",
+          "titleFa": "فیلتر خطوط",
+          "explanationFa": "فقط خطوطی را که کلمه ERROR دارند نگه می‌دارد."
+        },
+        {
+          "part": "\"ERROR\"",
+          "role": "argument",
+          "titleFa": "الگوی جستجو",
+          "explanationFa": "عبارتی که دنبالش هستیم."
+        },
+        {
+          "part": "app.log",
+          "role": "argument",
+          "titleFa": "فایل لاگ",
+          "explanationFa": "فایلی که جستجو در آن انجام می‌شود."
+        },
+        {
+          "part": "|",
+          "role": "operator",
+          "titleFa": "پایپ (Pipe)",
+          "explanationFa": "خطوط پیداشده را به wc تحویل می‌دهد."
+        },
+        {
+          "part": "wc",
+          "role": "command",
+          "titleFa": "شمارنده",
+          "explanationFa": "ورودی دریافتی از پایپ را می‌شمارد."
+        },
+        {
+          "part": "-l",
+          "role": "flag",
+          "titleFa": "فقط خطوط",
+          "explanationFa": "تعداد خطوط = تعداد نتایج جستجو."
+        }
+      ],
+      "tryInPlaygroundCmd": "grep \"ERROR\" app.log | wc -l"
+    }
+  ],
+  "relatedCommands": ["grep", "cat", "head", "tail", "sort"]
+}

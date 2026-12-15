@@ -1,0 +1,37 @@
+{
+  "name": "groups",
+  "categorySlugs": ["users-and-groups"],
+  "tldrFa": "نمایش فهرست گروه‌هایی که یک کاربر در آن‌ها عضویت دارد",
+  "descriptionFa": "دستور groups به شکل ساده و خلاصه نام تمام گروه‌هایی را که کاربر فعلی یا یک کاربر مشخص در آن‌ها عضو است چاپ می‌کند. در لینوکس بسیاری از دسترسی‌ها (مثل اجرای Docker یا استفاده از sudo) از طریق عضویت در گروه‌ها کنترل می‌شوند.",
+  "syntax": "groups [USERNAME...]",
+  "dangerLevel": "safe",
+  "keywords": ["گروه", "عضویت", "دسترسی", "کاربر", "groups", "user", "permissions"],
+  "flags": [
+    { "flag": "--help", "descriptionFa": "نمایش راهنمای دستور", "isCommon": false },
+    { "flag": "--version", "descriptionFa": "نمایش نسخه دستور", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "groups-current",
+      "titleFa": "نمایش گروه‌های کاربر فعلی",
+      "scenarioFa": "می‌خواهید سریع ببینید عضو چه گروه‌هایی هستید.",
+      "code": "groups",
+      "outputSample": "student adm cdrom sudo dip plugdev docker",
+      "tokens": [
+        { "part": "groups", "role": "command", "titleFa": "نمایش گروه‌ها", "explanationFa": "نام تمام گروه‌های کاربر فعلی را در یک خط چاپ می‌کند." }
+      ]
+    },
+    {
+      "id": "groups-user",
+      "titleFa": "بررسی گروه‌های یک کاربر خاص",
+      "scenarioFa": "می‌خواهید ببینید کاربر deploy به کدام گروه‌ها دسترسی دارد.",
+      "code": "groups deploy",
+      "outputSample": "deploy : deploy www-data docker",
+      "tokens": [
+        { "part": "groups", "role": "command", "titleFa": "نمایش گروه‌ها", "explanationFa": "گروه‌های عضویت کاربر مشخص‌شده را برمی‌گرداند." },
+        { "part": "deploy", "role": "argument", "titleFa": "نام کاربر", "explanationFa": "کاربری که می‌خواهید گروه‌هایش را ببینید." }
+      ]
+    }
+  ],
+  "relatedCommands": ["id", "whoami", "usermod", "chown"]
+}

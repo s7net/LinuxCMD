@@ -1,0 +1,120 @@
+{
+  "name": "cut",
+  "categorySlugs": ["text-processing"],
+  "tldrFa": "برش و استخراج ستون‌ها یا کاراکترهای مشخص از هر خط فایل",
+  "descriptionFa": "دستور cut مثل یک قیچی سریع برای استخراج بخش خاصی از هر خط متن عمل می‌کند. کافی است جداکننده (مثل کاما یا دونقطه) و شماره ستون‌های دلخواهتان را بدهید تا فقط همان داده‌ها را از فایل‌های CSV، فایل‌های سیستمی مثل /etc/passwd یا خروجی سایر دستورات بیرون بکشد.",
+  "syntax": "cut [OPTIONS] [FILE...]",
+  "dangerLevel": "safe",
+  "keywords": ["برش", "ستون", "فیلد", "جداکننده", "استخراج", "cut", "column", "field", "delimiter", "csv"],
+  "flags": [
+    {
+      "flag": "-d, --delimiter",
+      "argHint": "DELIM",
+      "descriptionFa": "تعیین کاراکتر جداکننده ستون‌ها (پیش‌فرض کاراکتر Tab است)",
+      "isCommon": true
+    },
+    {
+      "flag": "-f, --fields",
+      "argHint": "LIST",
+      "descriptionFa": "انتخاب شماره ستون یا بازه ستون‌ها برای نمایش (مثلاً 1,3 یا 2-4)",
+      "isCommon": true
+    },
+    {
+      "flag": "-c, --characters",
+      "argHint": "LIST",
+      "descriptionFa": "برش بر اساس موقعیت دقیق کاراکترها در هر خط (مثلاً 1-10)",
+      "isCommon": true
+    },
+    {
+      "flag": "--complement",
+      "descriptionFa": "معکوس کردن انتخاب: نمایش همه ستون‌ها یا کاراکترها به‌جز موارد انتخاب‌شده",
+      "isCommon": false
+    },
+    {
+      "flag": "-s, --only-delimited",
+      "descriptionFa": "نادیده گرفتن خطوطی که کاراکتر جداکننده را ندارند",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "cut-passwd-users",
+      "titleFa": "استخراج نام کاربری و شل پیش‌فرض از /etc/passwd",
+      "scenarioFa": "می‌خواهید از فایل کاربران لینوکس که ستون‌هایش با دونقطه (:) جدا شده، فقط ستون اول (نام کاربری) و هفتم (شل) را ببینید.",
+      "code": "cut -d ':' -f 1,7 /etc/passwd",
+      "outputSample": "root:/bin/bash\nubuntu:/bin/bash\nwww-data:/usr/sbin/nologin",
+      "tokens": [
+        {
+          "part": "cut",
+          "role": "command",
+          "titleFa": "برش‌دهنده متن",
+          "explanationFa": "ستون‌های مشخص‌شده از هر خط را استخراج می‌کند."
+        },
+        {
+          "part": "-d",
+          "role": "flag",
+          "titleFa": "جداکننده فیلدها",
+          "explanationFa": "کاراکتری که ستون‌ها را از هم جدا می‌کند تعیین می‌نماید."
+        },
+        {
+          "part": "':'",
+          "role": "argument",
+          "titleFa": "کاراکتر دونقطه",
+          "explanationFa": "جداکننده استاندارد ستون‌ها در فایل /etc/passwd."
+        },
+        {
+          "part": "-f",
+          "role": "flag",
+          "titleFa": "انتخاب فیلدها",
+          "explanationFa": "شماره ستون‌هایی که باید چاپ شوند را مشخص می‌کند."
+        },
+        {
+          "part": "1,7",
+          "role": "argument",
+          "titleFa": "ستون اول و هفتم",
+          "explanationFa": "فقط ستون شماره 1 و شماره 7 را در خروجی نگه می‌دارد."
+        },
+        {
+          "part": "/etc/passwd",
+          "role": "argument",
+          "titleFa": "فایل کاربران سیستم",
+          "explanationFa": "مسیر فایلی که داده‌ها از آن خوانده می‌شوند."
+        }
+      ]
+    },
+    {
+      "id": "cut-characters-date",
+      "titleFa": "برش تاریخ از ابتدای خطوط لاگ بر اساس شماره کاراکتر",
+      "scenarioFa": "هر خط لاگ با تاریخ 10 کاراکتری (مثل 2026-12-15) شروع می‌شود و می‌خواهید فقط تاریخ‌ها را جدا کنید.",
+      "code": "cut -c 1-10 app.log",
+      "outputSample": "2026-12-15\n2026-12-15\n2026-12-16",
+      "tokens": [
+        {
+          "part": "cut",
+          "role": "command",
+          "titleFa": "برش کاراکتری",
+          "explanationFa": "بخش مشخصی از کاراکترهای هر خط را جدا می‌کند."
+        },
+        {
+          "part": "-c",
+          "role": "flag",
+          "titleFa": "حالت کاراکتر",
+          "explanationFa": "به جای ستون، بر اساس اندیس کاراکترها برش می‌زند."
+        },
+        {
+          "part": "1-10",
+          "role": "argument",
+          "titleFa": "بازه کاراکتر اول تا دهم",
+          "explanationFa": "کاراکترهای شماره 1 تا 10 هر خط (بخش تاریخ) را انتخاب می‌کند."
+        },
+        {
+          "part": "app.log",
+          "role": "argument",
+          "titleFa": "فایل لاگ",
+          "explanationFa": "فایل متنی ورودی."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["awk", "sed", "tr", "sort"]
+}

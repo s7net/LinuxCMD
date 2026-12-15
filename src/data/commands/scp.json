@@ -1,0 +1,45 @@
+{
+  "name": "scp",
+  "categorySlugs": ["ssh", "network"],
+  "tldrFa": "کپی امن فایل‌ها و پوشه‌ها بین سیستم محلی و سرور از طریق SSH",
+  "descriptionFa": "دستور scp (مخفف Secure Copy) فایل‌ها و پوشه‌ها را با همان رمزنگاری و احراز هویت SSH بین سیستم شما و سرورهای راه دور منتقل می‌کند. برای انتقال سریع یک فایل یا پوشه کوچک بسیار ساده و دم‌دستی است.",
+  "syntax": "scp [OPTIONS] SOURCE TARGET",
+  "dangerLevel": "safe",
+  "keywords": ["انتقال فایل", "آپلود", "دانلود از سرور", "scp", "ssh", "copy", "transfer"],
+  "flags": [
+    { "flag": "-r", "descriptionFa": "کپی بازگشتی کل یک پوشه به همراه تمام زیرپوشه‌ها و فایل‌هایش", "isCommon": true },
+    { "flag": "-P", "descriptionFa": "تعیین شماره پورت SSH سرور (دقت کنید P بزرگ است!)", "isCommon": true },
+    { "flag": "-i", "descriptionFa": "مشخص کردن فایل کلید خصوصی SSH", "isCommon": true },
+    { "flag": "-C", "descriptionFa": "فشرده‌سازی داده حین انتقال برای افزایش سرعت روی اینترنت کند", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "scp-upload",
+      "titleFa": "آپلود یک فایل از سیستم خودتان روی سرور",
+      "scenarioFa": "فایل backup.tar.gz را می‌خواهید داخل پوشه /tmp سرور بفرستید.",
+      "code": "scp backup.tar.gz deploy@192.168.1.50:/tmp/",
+      "outputSample": "backup.tar.gz                                100%   12MB  14.2MB/s   00:00",
+      "tokens": [
+        { "part": "scp", "role": "command", "titleFa": "کپی امن از طریق SSH", "explanationFa": "فایل را به‌صورت رمزنگاری‌شده منتقل می‌کند." },
+        { "part": "backup.tar.gz", "role": "argument", "titleFa": "فایل مبدأ", "explanationFa": "فایلی روی سیستم محلی که قرار است آپلود شود." },
+        { "part": "deploy@192.168.1.50:/tmp/", "role": "argument", "titleFa": "مسیر مقصد روی سرور", "explanationFa": "کاربر، آدرس سرور و پوشه مقصد پس از دونقطه." }
+      ]
+    },
+    {
+      "id": "scp-download-dir",
+      "titleFa": "دانلود یک پوشه کامل از سرور با پورت سفارشی",
+      "scenarioFa": "می‌خواهید کل پوشه logs سرور را روی سیستم خودتان کپی کنید.",
+      "code": "scp -r -P 2222 deploy@192.168.1.50:/var/log/app ./server-logs",
+      "outputSample": "app.log                                      100%  420KB   5.1MB/s   00:00",
+      "tokens": [
+        { "part": "scp", "role": "command", "titleFa": "کپی امن SSH", "explanationFa": "انتقال فایل یا پوشه بین دو ماشین." },
+        { "part": "-r", "role": "flag", "titleFa": "کپی پوشه به‌صورت بازگشتی", "explanationFa": "تمام محتویات داخل پوشه را منتقل می‌کند." },
+        { "part": "-P", "role": "flag", "titleFa": "پورت SSH", "explanationFa": "در scp برخلاف ssh، فلگ پورت با حرف P بزرگ نوشته می‌شود." },
+        { "part": "2222", "role": "argument", "titleFa": "شماره پورت", "explanationFa": "پورت اتصال SSH روی سرور." },
+        { "part": "deploy@192.168.1.50:/var/log/app", "role": "argument", "titleFa": "پوشه مبدأ روی سرور", "explanationFa": "مسیری روی سرور که دانلود می‌شود." },
+        { "part": "./server-logs", "role": "argument", "titleFa": "مسیر مقصد محلی", "explanationFa": "محل ذخیره فایل‌ها روی سیستم شما." }
+      ]
+    }
+  ],
+  "relatedCommands": ["rsync", "ssh", "cp"]
+}

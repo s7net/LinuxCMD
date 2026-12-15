@@ -1,0 +1,147 @@
+{
+  "name": "head",
+  "categorySlugs": ["text-processing", "files-and-folders"],
+  "tldrFa": "نمایش چند خط (یا بایت) ابتدایی یک فایل یا خروجی دستور",
+  "descriptionFa": "دستور head به‌صورت پیش‌فرض ۱۰ خط اول یک فایل را نشان می‌دهد. وقتی با فایل‌های بزرگ مثل لاگ‌ها یا CSVهای حجیم سروکار دارید، به‌جای باز کردن کل فایل، با head نگاهی سریع به ابتدای آن می‌اندازید. در کنار پایپ هم برای محدود کردن خروجی دستورات دیگر بسیار پرکاربرد است.",
+  "syntax": "head [OPTIONS] [FILE...]",
+  "dangerLevel": "safe",
+  "keywords": ["ابتدای فایل", "خطوط اول", "پیش‌نمایش", "لاگ", "head", "first lines", "preview", "top"],
+  "flags": [
+    {
+      "flag": "-n, --lines",
+      "argHint": "NUM",
+      "descriptionFa": "تعیین تعداد خطوطی که از ابتدای فایل نمایش داده شود (پیش‌فرض ۱۰)",
+      "isCommon": true
+    },
+    {
+      "flag": "-c, --bytes",
+      "argHint": "NUM",
+      "descriptionFa": "نمایش تعداد مشخصی بایت از ابتدای فایل به‌جای خط",
+      "isCommon": false
+    },
+    {
+      "flag": "-q, --quiet",
+      "descriptionFa": "چاپ نکردن سرتیتر نام فایل وقتی چند فایل به آن داده می‌شود",
+      "isCommon": false
+    },
+    {
+      "flag": "-v, --verbose",
+      "descriptionFa": "همیشه نام فایل را به‌عنوان سرتیتر بالای خروجی چاپ می‌کند",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "head-n5",
+      "titleFa": "دیدن ۵ خط اول یک فایل",
+      "scenarioFa": "یک فایل CSV بزرگ دارید و فقط می‌خواهید ستون‌ها و چند ردیف اول آن را ببینید.",
+      "code": "head -n 5 users.csv",
+      "outputSample": "id,name,email\n1,Ali,ali@example.com\n2,Sara,sara@example.com\n3,Reza,reza@example.com\n4,Mina,mina@example.com",
+      "tokens": [
+        {
+          "part": "head",
+          "role": "command",
+          "titleFa": "نمایش ابتدای فایل",
+          "explanationFa": "خطوط ابتدایی ورودی را چاپ می‌کند."
+        },
+        {
+          "part": "-n",
+          "role": "flag",
+          "titleFa": "تعداد خطوط",
+          "explanationFa": "مشخص می‌کند چند خط نمایش داده شود."
+        },
+        {
+          "part": "5",
+          "role": "argument",
+          "titleFa": "عدد خطوط",
+          "explanationFa": "فقط ۵ خط اول چاپ می‌شود."
+        },
+        {
+          "part": "users.csv",
+          "role": "argument",
+          "titleFa": "فایل ورودی",
+          "explanationFa": "فایلی که ابتدای آن خوانده می‌شود."
+        }
+      ]
+    },
+    {
+      "id": "head-pipe-ls",
+      "titleFa": "محدود کردن خروجی یک دستور دیگر",
+      "scenarioFa": "پوشه‌ای شلوغ دارید و فقط می‌خواهید چند مورد اول از لیست فایل‌ها را ببینید.",
+      "code": "ls -la | head -n 3",
+      "outputSample": "total 24\ndrwxr-xr-x  5 amir amir 4096 Dec 15 10:00 .\ndrwxr-xr-x 20 amir amir 4096 Dec 14 09:12 ..",
+      "tokens": [
+        {
+          "part": "ls",
+          "role": "command",
+          "titleFa": "لیست فایل‌ها",
+          "explanationFa": "محتویات پوشه فعلی را لیست می‌کند."
+        },
+        {
+          "part": "-la",
+          "role": "flag",
+          "titleFa": "لیست کامل با فایل‌های مخفی",
+          "explanationFa": "جزئیات کامل همراه با فایل‌های مخفی را نشان می‌دهد."
+        },
+        {
+          "part": "|",
+          "role": "operator",
+          "titleFa": "پایپ (Pipe)",
+          "explanationFa": "خروجی ls را به ورودی head می‌فرستد."
+        },
+        {
+          "part": "head",
+          "role": "command",
+          "titleFa": "برش ابتدای خروجی",
+          "explanationFa": "فقط چند خط اول ورودی را نگه می‌دارد."
+        },
+        {
+          "part": "-n",
+          "role": "flag",
+          "titleFa": "تعداد خطوط",
+          "explanationFa": "تعداد خطوط خروجی را تعیین می‌کند."
+        },
+        {
+          "part": "3",
+          "role": "argument",
+          "titleFa": "عدد خطوط",
+          "explanationFa": "فقط ۳ خط اول نمایش داده می‌شود."
+        }
+      ],
+      "tryInPlaygroundCmd": "ls -la | head -n 3"
+    },
+    {
+      "id": "head-bytes",
+      "titleFa": "خواندن چند بایت اول یک فایل",
+      "scenarioFa": "می‌خواهید امضای ابتدایی (Magic Bytes) یک فایل را بدون باز کردن کل آن ببینید.",
+      "code": "head -c 16 image.png",
+      "tokens": [
+        {
+          "part": "head",
+          "role": "command",
+          "titleFa": "نمایش ابتدای فایل",
+          "explanationFa": "ابتدای فایل را می‌خواند."
+        },
+        {
+          "part": "-c",
+          "role": "flag",
+          "titleFa": "شمارش بر اساس بایت",
+          "explanationFa": "به‌جای خط، تعداد بایت مشخصی را برمی‌گرداند."
+        },
+        {
+          "part": "16",
+          "role": "argument",
+          "titleFa": "تعداد بایت",
+          "explanationFa": "۱۶ بایت اول فایل خوانده می‌شود."
+        },
+        {
+          "part": "image.png",
+          "role": "argument",
+          "titleFa": "فایل ورودی",
+          "explanationFa": "فایلی که بایت‌های اولش را می‌خواهید."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["tail", "cat", "less", "wc"]
+}

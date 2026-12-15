@@ -1,0 +1,49 @@
+{
+  "name": "rsync",
+  "categorySlugs": ["backup-and-imaging", "network", "ssh"],
+  "tldrFa": "همگام‌سازی و بکاپ‌گیری هوشمند و فوق‌سریع فایل‌ها به‌صورت محلی یا روی سرور",
+  "descriptionFa": "دستور rsync بسیار هوشمندتر از cp و scp است؛ چون فقط تغییرات (تفاوت فایل‌ها) را منتقل می‌کند. برای بکاپ‌گیری، دیپلوی پروژه روی سرور و ادامه انتقال‌های قطع‌شده بهترین انتخاب در لینوکس است.",
+  "syntax": "rsync [OPTIONS] SOURCE DESTINATION",
+  "dangerLevel": "caution",
+  "dangerNoteFa": "استفاده از فلگ --delete فایل‌هایی را که در مبدأ نیستند از مقصد پاک می‌کند؛ همیشه اول با --dry-run (یا -n) تست بگیرید!",
+  "keywords": ["بکاپ", "همگام‌سازی", "انتقال فایل", "دیپلوی", "rsync", "sync", "backup", "deploy"],
+  "flags": [
+    { "flag": "-a, --archive", "descriptionFa": "حالت آرشیو: کپی بازگشتی با حفظ مجوزها، تاریخ‌ها و لینک‌ها", "isCommon": true },
+    { "flag": "-v, --verbose", "descriptionFa": "نمایش نام فایل‌های در حال انتقال در خروجی", "isCommon": true },
+    { "flag": "-z, --compress", "descriptionFa": "فشرده‌سازی داده هنگام انتقال روی شبکه", "isCommon": true },
+    { "flag": "--progress", "descriptionFa": "نمایش درصد پیشرفت و سرعت انتقال برای هر فایل", "isCommon": true },
+    { "flag": "--delete", "descriptionFa": "حذف فایل‌های اضافه در مقصد که دیگر در مبدأ وجود ندارند", "isCommon": false },
+    { "flag": "-n, --dry-run", "descriptionFa": "شبیه‌سازی اجرا بدون تغییر واقعی فایل‌ها (برای اطمینان قبل از اجرا)", "isCommon": true }
+  ],
+  "examples": [
+    {
+      "id": "rsync-deploy",
+      "titleFa": "همگام‌سازی پوشه پروژه با سرور همراه با نوار پیشرفت",
+      "scenarioFa": "می‌خواهید خروجی بیلد پروژه را سریع و فشرده روی سرور آپلود کنید.",
+      "code": "rsync -avz --progress ./dist/ deploy@example.com:/var/www/app/",
+      "outputSample": "sending incremental file list\nindex.html\n          4,210 100%    2.10MB/s    0:00:00",
+      "tokens": [
+        { "part": "rsync", "role": "command", "titleFa": "همگام‌سازی هوشمند", "explanationFa": "فقط فایل‌های جدید یا تغییریافته را منتقل می‌کند." },
+        { "part": "-avz", "role": "flag", "titleFa": "آرشیو + جزئیات + فشرده‌سازی", "explanationFa": "ترکیب -a (حفظ ساختار و مجوزها)، -v (نمایش جزئیات) و -z (فشرده‌سازی در شبکه)." },
+        { "part": "--progress", "role": "flag", "titleFa": "نمایش پیشرفت", "explanationFa": "درصد و سرعت انتقال هر فایل را زنده نشان می‌دهد." },
+        { "part": "./dist/", "role": "argument", "titleFa": "پوشه مبدأ", "explanationFa": "اسلش انتهایی یعنی محتویات داخل dist کپی شوند نه خود پوشه dist." },
+        { "part": "deploy@example.com:/var/www/app/", "role": "argument", "titleFa": "مسیر مقصد روی سرور", "explanationFa": "آدرس مقصد روی سرور راه دور." }
+      ]
+    },
+    {
+      "id": "rsync-dry-run",
+      "titleFa": "تست بکاپ با --delete بدون پاک کردن واقعی",
+      "scenarioFa": "قبل از همگام‌سازی بکاپ با حذف فایل‌های اضافه، می‌خواهید ببینید دقیقاً چه چیزهایی حذف می‌شوند.",
+      "code": "rsync -avn --delete ~/projects/ /mnt/backup/projects/",
+      "outputSample": "deleting old-temp.log\nREADME.md\nsent 1,240 bytes  received 18 bytes (DRY RUN)",
+      "tokens": [
+        { "part": "rsync", "role": "command", "titleFa": "ابزار بکاپ و سینک", "explanationFa": "مبدأ و مقصد را با هم مقایسه می‌کند." },
+        { "part": "-avn", "role": "flag", "titleFa": "حالت آزمایشی (Dry Run)", "explanationFa": "وجود -n باعث می‌شود هیچ فایلی واقعاً کپی یا حذف نشود." },
+        { "part": "--delete", "role": "flag", "titleFa": "حذف فایل‌های اضافی مقصد", "explanationFa": "فایل‌هایی که در مبدأ حذف شده‌اند را در مقصد نیز پاک می‌کند." },
+        { "part": "~/projects/", "role": "argument", "titleFa": "پوشه مبدأ", "explanationFa": "پوشه‌ای که بکاپ گرفته می‌شود." },
+        { "part": "/mnt/backup/projects/", "role": "argument", "titleFa": "پوشه مقصد", "explanationFa": "مسیر ذخیره بکاپ." }
+      ]
+    }
+  ],
+  "relatedCommands": ["scp", "cp", "tar", "ssh"]
+}

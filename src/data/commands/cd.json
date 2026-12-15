@@ -1,0 +1,92 @@
+{
+  "name": "cd",
+  "categorySlugs": ["files-and-folders"],
+  "tldrFa": "جابه‌جایی و تغییر پوشه کاری فعلی در ترمینال",
+  "descriptionFa": "دستور cd (مخفف Change Directory) پای حرکت شما در سیستم فایل لینوکس است. با آن می‌توانید وارد زیرپوشه‌ها شوید، یک پله به عقب برگردید (cd ..)، مستقیم به خانه خودتان بروید (cd ~) یا بین دو پوشه آخر سوییچ کنید (cd -).",
+  "syntax": "cd [DIRECTORY]",
+  "dangerLevel": "safe",
+  "keywords": ["تغییر مسیر", "ورود به پوشه", "دایرکتوری", "عقب", "change directory", "navigate"],
+  "flags": [
+    {
+      "flag": "..",
+      "descriptionFa": "رفتن یک سطح به عقب (پوشه والد)",
+      "isCommon": true
+    },
+    {
+      "flag": "~",
+      "descriptionFa": "رفتن مستقیم به پوشه خانگی کاربر (Home Directory)",
+      "isCommon": true
+    },
+    {
+      "flag": "-",
+      "descriptionFa": "بازگشت فوری به آخرین پوشه‌ای که قبل از این در آن بودید",
+      "isCommon": true
+    }
+  ],
+  "examples": [
+    {
+      "id": "cd-subdir",
+      "titleFa": "ورود به یک زیرپوشه",
+      "scenarioFa": "در پوشه خانگی هستید و می‌خواهید وارد پوشه projects شوید.",
+      "code": "cd projects",
+      "tokens": [
+        {
+          "part": "cd",
+          "role": "command",
+          "titleFa": "تغییر دایرکتوری",
+          "explanationFa": "پوشه کاری ترمینال را به مسیر جدید تغییر می‌دهد."
+        },
+        {
+          "part": "projects",
+          "role": "argument",
+          "titleFa": "نام پوشه مقصد",
+          "explanationFa": "مسیر نسبی پوشه‌ای که در همین مکان قرار دارد."
+        }
+      ],
+      "tryInPlaygroundCmd": "cd docs"
+    },
+    {
+      "id": "cd-parent",
+      "titleFa": "برگشتن یک مرحله به عقب",
+      "scenarioFa": "کار شما داخل زیرپوشه تمام شده و می‌خواهید به پوشه بالایی برگردید.",
+      "code": "cd ..",
+      "tokens": [
+        {
+          "part": "cd",
+          "role": "command",
+          "titleFa": "تغییر دایرکتوری",
+          "explanationFa": "مسیر فعلی را تغییر می‌دهد."
+        },
+        {
+          "part": "..",
+          "role": "argument",
+          "titleFa": "پوشه والد",
+          "explanationFa": "در سیستم‌های یونیکس و لینوکس، .. همیشه به پوشه یک سطح بالاتر اشاره دارد."
+        }
+      ],
+      "tryInPlaygroundCmd": "cd .."
+    },
+    {
+      "id": "cd-home",
+      "titleFa": "پرش سریع به پوشه خانگی کاربر",
+      "scenarioFa": "در اعماق پوشه‌های سیستمی هستید و می‌خواهید سریع به خانه کاربری خود برگردید.",
+      "code": "cd ~",
+      "tokens": [
+        {
+          "part": "cd",
+          "role": "command",
+          "titleFa": "تغییر دایرکتوری",
+          "explanationFa": "مسیر فعلی را عوض می‌کند."
+        },
+        {
+          "part": "~",
+          "role": "argument",
+          "titleFa": "نماد پوشه خانگی (Home)",
+          "explanationFa": "کاراکتر ~ معادل مسیر خانگی کاربر فعلی (مثلاً /home/student) است."
+        }
+      ],
+      "tryInPlaygroundCmd": "cd ~"
+    }
+  ],
+  "relatedCommands": ["pwd", "ls", "mkdir"]
+}

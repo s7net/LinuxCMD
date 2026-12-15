@@ -1,0 +1,142 @@
+{
+  "id": "03-file-management",
+  "titleFa": "ماموریت ۳: سامان‌دهی یک پروژه شلوغ",
+  "descriptionFa": "پوشه پروژه کاملاً به‌هم‌ریخته است! با کمک دستورات cp، mv و rm نسخه پشتیبان بگیرید، فایل‌ها را مرتب کنید و فایل‌های موقت اضافی را پاک‌سازی کنید.",
+  "difficulty": "beginner",
+  "estimatedMinutes": 6,
+  "xpReward": 140,
+  "taughtCommands": ["cp", "mv", "rm"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "config.env": {
+                "type": "file",
+                "permissions": "rw-r--r--",
+                "content": "APP_ENV=production\nPORT=8080\n"
+              },
+              "draft-notes.txt": {
+                "type": "file",
+                "permissions": "rw-r--r--",
+                "content": "یادداشت‌های نهایی انتشار نسخه ۱\n"
+              },
+              "junk.tmp": {
+                "type": "file",
+                "permissions": "rw-r--r--",
+                "content": "temporary junk data\n"
+              },
+              "archive": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {}
+              },
+              "old-cache": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "session.dat": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "stale cache\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: گرفتن بکاپ امن از فایل تنظیمات",
+      "lessonFa": "قبل از هر تغییری در فایل‌های حساس، حرفه‌ای‌ها همیشه با دستور cp یک نسخه پشتیبان کنار آن می‌سازند.",
+      "taskFa": "یک کپی از فایل config.env با نام config.env.bak در همین پوشه بسازید.",
+      "hintsFa": [
+        "ساختار دستور کپی به صورت cp مبدا مقصد است.",
+        "دستور cp config.env config.env.bak را اجرا کنید."
+      ],
+      "solutionCommand": "cp config.env config.env.bak",
+      "checks": [
+        {
+          "type": "path_exists",
+          "target": "/home/student/config.env.bak"
+        },
+        {
+          "type": "file_contains",
+          "target": "/home/student/config.env.bak",
+          "expectedValue": "PORT=8080"
+        }
+      ],
+      "successMessageFa": "عالی! نسخه پشتیبان config.env.bak با موفقیت ساخته شد."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: انتقال فایل یادداشت به پوشه archive",
+      "lessonFa": "دستور mv هم برای تغییر نام و هم برای انتقال فایل به داخل یک پوشه دیگر استفاده می‌شود.",
+      "taskFa": "فایل draft-notes.txt را به داخل پوشه archive منتقل کنید.",
+      "hintsFa": [
+        "فایل مبدا draft-notes.txt و پوشه مقصد archive است.",
+        "دستور mv draft-notes.txt archive را اجرا کنید."
+      ],
+      "solutionCommand": "mv draft-notes.txt archive",
+      "checks": [
+        {
+          "type": "path_exists",
+          "target": "/home/student/archive/draft-notes.txt"
+        },
+        {
+          "type": "path_not_exists",
+          "target": "/home/student/draft-notes.txt"
+        }
+      ],
+      "successMessageFa": "آفرین! فایل با موفقیت به پوشه archive منتقل شد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: پاک‌سازی فایل موقت اضافی",
+      "lessonFa": "برای حذف یک فایل عادی از دستور rm و سپس نام فایل استفاده می‌کنیم.",
+      "taskFa": "فایل junk.tmp را حذف کنید.",
+      "hintsFa": [
+        "از دستور rm به همراه نام فایل junk.tmp استفاده کنید.",
+        "دستور rm junk.tmp را اجرا کنید."
+      ],
+      "solutionCommand": "rm junk.tmp",
+      "checks": [
+        {
+          "type": "path_not_exists",
+          "target": "/home/student/junk.tmp"
+        }
+      ],
+      "successMessageFa": "عالی! فایل اضافی پاک شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: حذف پوشه غیرخالی کش قدیمی",
+      "lessonFa": "اگر سعی کنید یک پوشه را با rm ساده پاک کنید، لینوکس برای ایمنی شما خطا می‌دهد! برای حذف پوشه‌ها همراه با محتویاتشان باید فلگ بازگشتی -r را اضافه کنید.",
+      "taskFa": "پوشه old-cache و محتویات داخل آن را با rm -r حذف کنید.",
+      "hintsFa": [
+        "فلگ -r (Recursive) برای حذف پوشه الزامی است.",
+        "دستور rm -r old-cache را اجرا کنید."
+      ],
+      "solutionCommand": "rm -r old-cache",
+      "checks": [
+        {
+          "type": "path_not_exists",
+          "target": "/home/student/old-cache"
+        }
+      ],
+      "successMessageFa": "فوق‌العاده! پوشه پروژه کاملاً مرتب و تمیز شد."
+    }
+  ]
+}

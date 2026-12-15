@@ -1,0 +1,118 @@
+{
+  "name": "zip",
+  "categorySlugs": ["compression-and-archiving"],
+  "tldrFa": "ساخت فایل‌های فشرده با فرمت استاندارد ZIP برای اشتراک‌گذاری بین سیستم‌عامل‌ها",
+  "descriptionFa": "دستور zip فایل‌ها و پوشه‌ها را در قالب محبوب .zip فشرده می‌کند. مزیت اصلی zip سازگاری کامل آن با ویندوز، مک و لینوکس است؛ بنابراین وقتی می‌خواهید فایلی را برای کاربران سیستم‌عامل‌های دیگر بفرستید، بهترین انتخاب است.",
+  "syntax": "zip [OPTIONS] ARCHIVE.zip FILE...",
+  "dangerLevel": "safe",
+  "keywords": ["فشرده‌سازی", "زیپ", "آرشیو", "بایگانی", "compress", "archive", "zip"],
+  "flags": [
+    {
+      "flag": "-r",
+      "descriptionFa": "فشرده‌سازی بازگشتی (شامل کل پوشه و تمام زیرپوشه‌ها و فایل‌های داخلی آن)",
+      "isCommon": true
+    },
+    {
+      "flag": "-9",
+      "descriptionFa": "حداکثر میزان فشرده‌سازی (کمترین حجم خروجی با کمی زمان پردازش بیشتر)",
+      "isCommon": false
+    },
+    {
+      "flag": "-e",
+      "descriptionFa": "رمزگذاری فایل zip و درخواست رمز عبور برای محافظت از محتوا",
+      "isCommon": true
+    },
+    {
+      "flag": "-x",
+      "argHint": "PATTERN",
+      "descriptionFa": "مستثنی کردن فایل‌ها یا پوشه‌های خاص (مثل node_modules) از فایل فشرده",
+      "isCommon": true
+    },
+    {
+      "flag": "-q",
+      "descriptionFa": "حالت بی‌صدا؛ عدم چاپ فهرست فایل‌ها هنگام فشرده‌سازی",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "zip-folder",
+      "titleFa": "فشرده‌سازی کامل یک پوشه به همراه زیرپوشه‌ها",
+      "scenarioFa": "می‌خواهید کل پوشه گزارش‌ها را به یک فایل zip تبدیل کنید تا برای همکارتان بفرستید.",
+      "code": "zip -r reports.zip ./reports",
+      "outputSample": "  adding: reports/ (stored 0%)\n  adding: reports/q1.pdf (deflated 18%)\n  adding: reports/summary.csv (deflated 64%)",
+      "tokens": [
+        {
+          "part": "zip",
+          "role": "command",
+          "titleFa": "فشرده‌ساز ZIP",
+          "explanationFa": "آرشیو فشرده با فرمت استاندارد zip می‌سازد."
+        },
+        {
+          "part": "-r",
+          "role": "flag",
+          "titleFa": "حالت بازگشتی (Recursive)",
+          "explanationFa": "بدون این فلگ فقط خود پوشه خالی آرشیو می‌شود؛ -r تمام فایل‌ها و زیرپوشه‌ها را هم شامل می‌شود."
+        },
+        {
+          "part": "reports.zip",
+          "role": "argument",
+          "titleFa": "نام فایل خروجی",
+          "explanationFa": "نام فایل فشرده‌ای که قرار است ساخته شود."
+        },
+        {
+          "part": "./reports",
+          "role": "argument",
+          "titleFa": "پوشه مبدا",
+          "explanationFa": "پوشه‌ای که محتویات آن فشرده می‌شود."
+        }
+      ]
+    },
+    {
+      "id": "zip-exclude",
+      "titleFa": "فشرده‌سازی پروژه با حذف پوشه‌های سنگین و اضافی",
+      "scenarioFa": "می‌خواهید کد پروژه را zip کنید ولی نمی‌خواهید پوشه node_modules یا فایل‌های git داخلش برود.",
+      "code": "zip -r app.zip ./app -x \"*node_modules*\" \"*.git*\"",
+      "outputSample": "  adding: app/ (stored 0%)\n  adding: app/package.json (deflated 45%)\n  adding: app/src/main.ts (deflated 52%)",
+      "tokens": [
+        {
+          "part": "zip",
+          "role": "command",
+          "titleFa": "فشرده‌ساز ZIP",
+          "explanationFa": "آرشیو فشرده می‌سازد."
+        },
+        {
+          "part": "-r",
+          "role": "flag",
+          "titleFa": "بازگشتی",
+          "explanationFa": "تمام زیرپوشه‌های پروژه را پیمایش می‌کند."
+        },
+        {
+          "part": "app.zip",
+          "role": "argument",
+          "titleFa": "فایل خروجی",
+          "explanationFa": "نام فایل zip نهایی."
+        },
+        {
+          "part": "./app",
+          "role": "argument",
+          "titleFa": "پوشه پروژه",
+          "explanationFa": "مسیر مبدا برای فشرده‌سازی."
+        },
+        {
+          "part": "-x",
+          "role": "flag",
+          "titleFa": "استثنا کردن الگوها (Exclude)",
+          "explanationFa": "فایل‌ها و پوشه‌هایی را که با الگوهای بعدی مطابقت دارند از آرشیو حذف می‌کند."
+        },
+        {
+          "part": "\"*node_modules*\" \"*.git*\"",
+          "role": "argument",
+          "titleFa": "الگوهای مستثنی‌شده",
+          "explanationFa": "از اضافه شدن پوشه‌های node_modules و .git به فایل فشرده جلوگیری می‌کند."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["unzip", "tar", "gzip"]
+}

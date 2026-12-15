@@ -1,0 +1,301 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: "Vazirmatn Variable", "Vazirmatn", system-ui, -apple-system, sans-serif;
+  --font-latin: "Inter", "Vazirmatn Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Surface & Neutral Aliases (Zinc) */
+  --color-canvas: var(--bg-canvas);
+  --color-canvas-alt: var(--bg-subtle);
+  --color-surface: var(--bg-surface);
+  --color-raised: var(--bg-raised);
+  --color-deep: var(--bg-subtle);
+
+  --color-hairline: var(--border-subtle);
+  --color-hairline-strong: var(--border-strong);
+
+  /* Text Hierarchy (WCAG AA) */
+  --color-fg: var(--text-primary);
+  --color-fg-secondary: var(--text-secondary);
+  --color-fg-muted: var(--text-muted);
+
+  /* Brand Accent (Emerald) */
+  --color-brand: var(--brand-primary);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-border: var(--brand-border);
+
+  /* Semantic Accents (for CommandAnatomy & Status) */
+  --color-accent: var(--brand-primary);
+  --color-accent-text: var(--brand-primary);
+  --color-geist-green: var(--ds-green-900);
+  --color-geist-amber: var(--ds-amber-900);
+  --color-geist-red: var(--ds-red-900);
+  --color-geist-purple: var(--ds-purple-900);
+  --color-geist-teal: var(--ds-teal-900);
+}
+
+/* ==========================================================================
+   Light Theme — Zinc Neutrals + Emerald Brand
+   ========================================================================== */
+:root {
+  --bg-canvas: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f4f4f5;
+  --bg-raised: #e4e4e7;
+
+  --border-subtle: rgba(24, 24, 27, 0.09);
+  --border-strong: rgba(24, 24, 27, 0.18);
+
+  --text-primary: #18181b;
+  --text-secondary: #3f3f46;
+  --text-muted: #52525b;
+
+  --brand-primary: #059669;
+  --brand-hover: #047857;
+  --brand-soft: rgba(5, 150, 105, 0.09);
+  --brand-border: rgba(5, 150, 105, 0.25);
+
+  /* Semantic tokens for CommandAnatomy & badges */
+  --ds-blue-100: #eff6ff;
+  --ds-blue-300: #bfdbfe;
+  --ds-blue-700: #2563eb;
+  --ds-blue-900: #1d4ed8;
+
+  --ds-green-100: #ecfdf5;
+  --ds-green-300: #a7f3d0;
+  --ds-green-700: #059669;
+  --ds-green-900: #047857;
+
+  --ds-amber-100: #fffbeb;
+  --ds-amber-300: #fde68a;
+  --ds-amber-700: #d97706;
+  --ds-amber-900: #b45309;
+
+  --ds-red-100: #fef2f2;
+  --ds-red-300: #fecaca;
+  --ds-red-700: #dc2626;
+  --ds-red-900: #b91c1c;
+
+  --ds-purple-100: #faf5ff;
+  --ds-purple-300: #e9d5ff;
+  --ds-purple-700: #9333ea;
+  --ds-purple-900: #7e22ce;
+
+  --ds-teal-100: #f0fdfa;
+  --ds-teal-300: #99f6e4;
+  --ds-teal-700: #0d9488;
+  --ds-teal-900: #0f766e;
+}
+
+/* ==========================================================================
+   Dark Theme — Zinc Neutrals + Emerald Brand
+   ========================================================================== */
+.dark {
+  --bg-canvas: #09090b;
+  --bg-surface: #111114;
+  --bg-subtle: #18181b;
+  --bg-raised: #27272a;
+
+  --border-subtle: rgba(250, 250, 250, 0.09);
+  --border-strong: rgba(250, 250, 250, 0.18);
+
+  --text-primary: #fafafa;
+  --text-secondary: #d4d4d8;
+  --text-muted: #a1a1aa;
+
+  --brand-primary: #34d399;
+  --brand-hover: #10b981;
+  --brand-soft: rgba(52, 211, 153, 0.12);
+  --brand-border: rgba(52, 211, 153, 0.28);
+
+  --ds-blue-100: #0f1f3d;
+  --ds-blue-300: #1e3a6d;
+  --ds-blue-700: #3b82f6;
+  --ds-blue-900: #60a5fa;
+
+  --ds-green-100: #06281e;
+  --ds-green-300: #0e4a38;
+  --ds-green-700: #10b981;
+  --ds-green-900: #34d399;
+
+  --ds-amber-100: #2c1d06;
+  --ds-amber-300: #593a0b;
+  --ds-amber-700: #f59e0b;
+  --ds-amber-900: #fbbf24;
+
+  --ds-red-100: #310d12;
+  --ds-red-300: #611a24;
+  --ds-red-700: #ef4444;
+  --ds-red-900: #f87171;
+
+  --ds-purple-100: #251038;
+  --ds-purple-300: #4a2170;
+  --ds-purple-700: #a855f7;
+  --ds-purple-900: #c084fc;
+
+  --ds-teal-100: #062825;
+  --ds-teal-300: #0e4d47;
+  --ds-teal-700: #14b8a6;
+  --ds-teal-900: #2dd4bf;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    letter-spacing: 0;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-size: 16px;
+    line-height: 1.9;
+    letter-spacing: 0;
+    @apply min-h-screen overflow-x-hidden antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: 0;
+    line-height: 1.4;
+  }
+
+  code,
+  pre,
+  kbd,
+  samp {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Subtle dot pattern for page header cards */
+.bg-header-dots {
+  background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Keycap badge */
+.keycap {
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  padding: 3px 6px;
+}
+
+/* Accessible focus ring */
+.focus-ring-geist:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--bg-canvas),
+    0 0 0 4px var(--brand-primary);
+}
+
+@keyframes linucmd-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes linucmd-fade-fast {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes linucmd-route-bar {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  60% {
+    transform: scaleX(0.85);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+.animate-page-enter {
+  animation: linucmd-page-enter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-fast {
+  animation: linucmd-fade-fast 160ms ease-out both;
+}
+
+.animate-route-bar {
+  animation: linucmd-route-bar 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes linucmd-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.animate-sheet-up {
+  animation: linucmd-sheet-up 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes linucmd-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  animation: linucmd-marquee 55s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Prevent iOS Safari auto-zoom on form controls */
+@supports (-webkit-touch-callout: none) {
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

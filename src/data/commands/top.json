@@ -1,0 +1,139 @@
+{
+  "name": "top",
+  "categorySlugs": ["system-control", "system-information"],
+  "tldrFa": "مانیتورینگ زنده و لحظه‌ای مصرف CPU، حافظه RAM و فرایندهای فعال سیستم",
+  "descriptionFa": "دستور top مثل Task Manager در ترمینال لینوکس است و تقریباً روی تمام سرورها و توزیع‌ها به صورت پیش‌فرض نصب شده است. این ابزار هر چند ثانیه یک‌بار اطلاعات پردازنده، رم، Load Average و فهرست فرایندها را زنده به‌روزرسانی می‌کند و اجازه می‌دهد داخل خود محیطش فرایندها را مرتب کرده یا متوقف کنید.",
+  "syntax": "top [OPTIONS]",
+  "dangerLevel": "safe",
+  "keywords": [
+    "مانیتورینگ",
+    "زنده",
+    "پردازنده",
+    "رم",
+    "فرایند",
+    "عملکرد",
+    "cpu",
+    "memory",
+    "monitor",
+    "load",
+    "task manager"
+  ],
+  "flags": [
+    {
+      "flag": "-d",
+      "argHint": "SECONDS",
+      "descriptionFa": "تعیین فاصله زمانی به‌روزرسانی صفحه بر حسب ثانیه (پیش‌فرض ۳ ثانیه است)",
+      "isCommon": true
+    },
+    {
+      "flag": "-u",
+      "argHint": "USER",
+      "descriptionFa": "نمایش فقط فرایندهای متعلق به یک کاربر مشخص",
+      "isCommon": true
+    },
+    {
+      "flag": "-b",
+      "descriptionFa": "اجرا در حالت Batch (غیرتعاملی) برای ذخیره خروجی در فایل یا استفاده در اسکریپت‌ها",
+      "isCommon": true
+    },
+    {
+      "flag": "-n",
+      "argHint": "NUMBER",
+      "descriptionFa": "محدود کردن تعداد دفعات به‌روزرسانی قبل از خروج خودکار (معمولاً همراه با -b)",
+      "isCommon": true
+    },
+    {
+      "flag": "-p",
+      "argHint": "PID",
+      "descriptionFa": "پایش و زیر نظر گرفتن فقط یک یا چند فرایند خاص با شناسه PID آن‌ها",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "top-delay-user",
+      "titleFa": "پایش زنده فرایندهای یک کاربر با رفرش سریع‌تر",
+      "scenarioFa": "می‌خواهید مصرف منابع فرایندهای کاربر deploy را هر ۱ ثانیه یک‌بار به صورت زنده ببینید.",
+      "code": "top -d 1 -u deploy",
+      "outputSample": "top - 14:22:10 up 12 days,  4:15,  1 user,  load average: 0.42, 0.38, 0.31\nTasks: 124 total,   1 running, 123 sleeping\n%Cpu(s):  6.2 us,  1.8 sy,  0.0 ni, 91.8 id\n  PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND\n 2315 deploy    20   0  812400 158100  32400 S   4.9   3.9   2:45.12 node",
+      "tokens": [
+        {
+          "part": "top",
+          "role": "command",
+          "titleFa": "مانیتورینگ زنده سیستم",
+          "explanationFa": "نمای لحظه‌ای مصرف منابع و فرایندها را باز می‌کند (برای خروج کلید q را بزنید)."
+        },
+        {
+          "part": "-d",
+          "role": "flag",
+          "titleFa": "تنظیم فاصله زمانی",
+          "explanationFa": "مخفف Delay؛ مشخص می‌کند هر چند ثانیه صفحه تازه‌سازی شود."
+        },
+        {
+          "part": "1",
+          "role": "argument",
+          "titleFa": "۱ ثانیه",
+          "explanationFa": "صفحه هر یک ثانیه به‌روزرسانی می‌شود."
+        },
+        {
+          "part": "-u",
+          "role": "flag",
+          "titleFa": "فیلتر کاربر",
+          "explanationFa": "فقط فرایندهای کاربر تعیین‌شده را نمایش می‌دهد."
+        },
+        {
+          "part": "deploy",
+          "role": "argument",
+          "titleFa": "نام کاربر",
+          "explanationFa": "کاربری که فرایندهایش پایش می‌شوند."
+        }
+      ]
+    },
+    {
+      "id": "top-batch-snapshot",
+      "titleFa": "گرفتن یک گزارش غیرتعاملی و ذخیره در فایل لاگ",
+      "scenarioFa": "می‌خواهید از وضعیت فعلی مصرف CPU و رم یک گزارش متنی بگیرید و داخل فایل snapshot.txt ذخیره کنید.",
+      "code": "top -b -n 1 > snapshot.txt",
+      "outputSample": "(خروجی کامل یک مرحله از top بدون باز شدن محیط تعاملی در فایل snapshot.txt ذخیره می‌شود)",
+      "tokens": [
+        {
+          "part": "top",
+          "role": "command",
+          "titleFa": "گزارش منابع سیستم",
+          "explanationFa": "آمار پردازنده، حافظه و فرایندها را جمع‌آوری می‌کند."
+        },
+        {
+          "part": "-b",
+          "role": "flag",
+          "titleFa": "حالت Batch",
+          "explanationFa": "خروجی را به شکل متن ساده و مناسب برای پایپ یا ذخیره در فایل چاپ می‌کند."
+        },
+        {
+          "part": "-n",
+          "role": "flag",
+          "titleFa": "تعداد تکرار",
+          "explanationFa": "تعیین می‌کند پس از چند بار نمونه‌برداری دستور تمام شود."
+        },
+        {
+          "part": "1",
+          "role": "argument",
+          "titleFa": "یک بار اجرا",
+          "explanationFa": "فقط یک اسنپ‌شات می‌گیرد و خارج می‌شود."
+        },
+        {
+          "part": ">",
+          "role": "operator",
+          "titleFa": "هدایت خروجی به فایل",
+          "explanationFa": "خروجی استاندارد دستور را به جای ترمینال در فایل می‌نویسد."
+        },
+        {
+          "part": "snapshot.txt",
+          "role": "argument",
+          "titleFa": "فایل مقصد",
+          "explanationFa": "نام فایلی که گزارش در آن ذخیره می‌شود."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["htop", "ps", "uptime", "free", "kill"]
+}

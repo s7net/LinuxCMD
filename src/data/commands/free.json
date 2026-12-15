@@ -1,0 +1,43 @@
+{
+  "name": "free",
+  "categorySlugs": ["system-information"],
+  "tldrFa": "نمایش میزان حافظه رم (RAM) و فضای Swap مصرف‌شده و در دسترس",
+  "descriptionFa": "دستور free وضعیت حافظه اصلی (RAM) و حافظه کمکی (Swap) سیستم را به شکل جدولی شفاف نمایش می‌دهد. نکته مهم در لینوکس این است که ستون available نشان‌دهنده حافظه واقعی در دسترس برای برنامه‌های جدید است (نه فقط ستون free).",
+  "syntax": "free [OPTIONS]",
+  "dangerLevel": "safe",
+  "keywords": ["رم", "حافظه", "مصرف رم", "سواپ", "free", "memory", "ram", "swap"],
+  "flags": [
+    { "flag": "-h, --human", "descriptionFa": "نمایش حجم حافظه با واحدهای خوانا مثل Mi و Gi", "isCommon": true },
+    { "flag": "-m, --mebi", "descriptionFa": "نمایش مقادیر حافظه بر حسب مگابایت (MiB)", "isCommon": true },
+    { "flag": "-g, --gibi", "descriptionFa": "نمایش مقادیر حافظه بر حسب گیگابایت (GiB)", "isCommon": false },
+    { "flag": "-s, --seconds", "descriptionFa": "به‌روزرسانی خودکار گزارش هر N ثانیه یک‌بار", "isCommon": true },
+    { "flag": "-t, --total", "descriptionFa": "افزودن ردیف مجموع کل RAM و Swap در انتهای جدول", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "free-human",
+      "titleFa": "مشاهده وضعیت رم با واحدهای خوانا",
+      "scenarioFa": "احساس می‌کنید سرور کند شده و می‌خواهید ببینید چقدر رم خالی دارید.",
+      "code": "free -h",
+      "outputSample": "               total        used        free      shared  buff/cache   available\nMem:            15Gi       4.2Gi       6.1Gi       320Mi       5.2Gi        10Gi\nSwap:          2.0Gi          0B       2.0Gi",
+      "tokens": [
+        { "part": "free", "role": "command", "titleFa": "گزارش حافظه", "explanationFa": "مصرف RAM و Swap سیستم را نمایش می‌دهد." },
+        { "part": "-h", "role": "flag", "titleFa": "واحد خوانا", "explanationFa": "مخفف Human-readable؛ اعداد را به‌جای کیلوبایت، با گیگابایت و مگابایت چاپ می‌کند." }
+      ]
+    },
+    {
+      "id": "free-watch",
+      "titleFa": "پایش زنده مصرف رم هر ۲ ثانیه",
+      "scenarioFa": "هنگام اجرای یک اسکریپت سنگین می‌خواهید تغییر مصرف رم را لحظه‌ای ببینید.",
+      "code": "free -h -s 2",
+      "outputSample": "Mem: 15Gi total, 5.1Gi used, 9.4Gi available",
+      "tokens": [
+        { "part": "free", "role": "command", "titleFa": "گزارش حافظه", "explanationFa": "وضعیت رم را می‌خواند." },
+        { "part": "-h", "role": "flag", "titleFa": "واحد خوانا", "explanationFa": "نمایش اعداد با واحدهای انسانی." },
+        { "part": "-s", "role": "flag", "titleFa": "تکرار دوره‌ای", "explanationFa": "خروجی را با فاصله زمانی مشخص به‌صورت مداوم تکرار می‌کند." },
+        { "part": "2", "role": "argument", "titleFa": "فاصله به ثانیه", "explanationFa": "هر ۲ ثانیه یک بار گزارش جدید چاپ می‌شود." }
+      ]
+    }
+  ],
+  "relatedCommands": ["top", "htop", "df", "uptime"]
+}

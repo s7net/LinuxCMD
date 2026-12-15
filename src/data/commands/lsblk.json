@@ -1,0 +1,39 @@
+{
+  "name": "lsblk",
+  "categorySlugs": ["system-information", "backup-and-imaging"],
+  "tldrFa": "نمایش درختی تمام دیسک‌ها، پارتیشن‌ها، فلش‌ها و نقاط اتصال (Mount)",
+  "descriptionFa": "دستور lsblk (مخفف List Block Devices) تمام حافظه‌های متصل به سیستم از جمله هارددیسک، SSD، NVMe و فلش USB را به همراه پارتیشن‌ها، ظرفیت و محل اتصالشان در یک ساختار درختی منظم نمایش می‌دهد.",
+  "syntax": "lsblk [OPTIONS]",
+  "dangerLevel": "safe",
+  "keywords": ["دیسک", "پارتیشن", "هارد", "فلش", "lsblk", "disk", "partition", "storage", "mount"],
+  "flags": [
+    { "flag": "-f, --fs", "descriptionFa": "نمایش نوع فایل‌سیستم (ext4، ntfs و...)، برچسب و UUID هر پارتیشن", "isCommon": true },
+    { "flag": "-o, --output", "descriptionFa": "انتخاب ستون‌های دلخواه برای نمایش (مثل NAME,SIZE,MOUNTPOINT)", "isCommon": true },
+    { "flag": "-a, --all", "descriptionFa": "نمایش تمام دستگاه‌ها از جمله دستگاه‌های خالی و loop", "isCommon": false },
+    { "flag": "-p, --paths", "descriptionFa": "نمایش مسیر کامل دستگاه‌ها (مثل /dev/sda1 به‌جای sda1)", "isCommon": true }
+  ],
+  "examples": [
+    {
+      "id": "lsblk-basic",
+      "titleFa": "نمایش درختی دیسک‌ها و پارتیشن‌ها",
+      "scenarioFa": "یک فلش USB وصل کرده‌اید و می‌خواهید نام دستگاه و مسیر اتصال آن را پیدا کنید.",
+      "code": "lsblk",
+      "outputSample": "NAME        MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS\nnvme0n1     259:0    0 476.9G  0 disk\n├─nvme0n1p1 259:1    0   512M  0 part /boot/efi\n└─nvme0n1p2 259:2    0 476.4G  0 part /",
+      "tokens": [
+        { "part": "lsblk", "role": "command", "titleFa": "لیست دیسک‌ها و پارتیشن‌ها", "explanationFa": "تمام حافظه‌های بلوکی متصل به سیستم را به‌صورت درختی نشان می‌دهد." }
+      ]
+    },
+    {
+      "id": "lsblk-fs",
+      "titleFa": "مشاهده فایل‌سیستم و UUID پارتیشن‌ها",
+      "scenarioFa": "می‌خواهید UUID یک پارتیشن را برای ثبت در فایل /etc/fstab پیدا کنید.",
+      "code": "lsblk -f",
+      "outputSample": "NAME      FSTYPE LABEL UUID                                 MOUNTPOINTS\nnvme0n1p2 ext4   root  8a2f4b1c-91d2-4a8e-b3c1-1234567890ab /",
+      "tokens": [
+        { "part": "lsblk", "role": "command", "titleFa": "لیست دیسک‌ها", "explanationFa": "اطلاعات دیسک‌ها و پارتیشن‌ها را می‌خواند." },
+        { "part": "-f", "role": "flag", "titleFa": "جزئیات فایل‌سیستم", "explanationFa": "نوع فایل‌سیستم، برچسب (Label) و شناسه یکتای UUID را اضافه می‌کند." }
+      ]
+    }
+  ],
+  "relatedCommands": ["df", "du", "uname", "free"]
+}

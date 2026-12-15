@@ -1,0 +1,159 @@
+{
+  "name": "usermod",
+  "categorySlugs": ["users-and-groups"],
+  "tldrFa": "ویرایش تنظیمات یک حساب کاربری موجود (گروه‌ها، شل، پوشه خانگی و قفل حساب)",
+  "descriptionFa": "دستور usermod (مخفف User Modify) برای تغییر مشخصات کاربرانی است که قبلاً ساخته شده‌اند. رایج‌ترین کاربرد آن افزودن کاربر به گروه‌های جدید مثل sudo یا docker است؛ علاوه بر این می‌توانید شل پیش‌فرض، نام کاربری، پوشه خانگی یا وضعیت قفل بودن حساب را با آن مدیریت کنید.",
+  "syntax": "usermod [OPTIONS] USERNAME",
+  "dangerLevel": "caution",
+  "dangerNoteFa": "هنگام افزودن کاربر به یک گروه جدید با فلگ -G، حتماً فلگ -a (Append) را هم کنار آن بگذارید (-aG). اگر -a را فراموش کنید، کاربر از تمام گروه‌های فرعی قبلی خود (از جمله sudo!) حذف می‌شود.",
+  "keywords": ["ویرایش کاربر", "تغییر گروه", "افزودن به گروه", "قفل کاربر", "modify user", "add to group", "lock user"],
+  "flags": [
+    {
+      "flag": "-a, --append",
+      "descriptionFa": "افزودن کاربر به گروه‌های جدید بدون حذف کردن او از گروه‌های فعلی (همراه با -G استفاده می‌شود)",
+      "isCommon": true
+    },
+    {
+      "flag": "-G, --groups",
+      "argHint": "GROUP1,GROUP2",
+      "descriptionFa": "تعیین فهرست گروه‌های فرعی کاربر (با -a اضافه می‌کند و بدون آن جایگزین می‌کند)",
+      "isCommon": true
+    },
+    {
+      "flag": "-s, --shell",
+      "argHint": "SHELL",
+      "descriptionFa": "تغییر شل ورود پیش‌فرض کاربر (مثلاً تغییر از sh به zsh یا bash)",
+      "isCommon": true
+    },
+    {
+      "flag": "-L, --lock",
+      "descriptionFa": "قفل کردن رمز عبور کاربر برای جلوگیری موقت از ورود با پسورد",
+      "isCommon": true
+    },
+    {
+      "flag": "-U, --unlock",
+      "descriptionFa": "باز کردن قفل حساب کاربری که قبلاً با -L قفل شده بود",
+      "isCommon": false
+    },
+    {
+      "flag": "-l, --login",
+      "argHint": "NEW_LOGIN",
+      "descriptionFa": "تغییر نام کاربری (Username) یک حساب موجود",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "usermod-append-group",
+      "titleFa": "افزودن امن کاربر به گروه docker بدون حذف گروه‌های قبلی",
+      "scenarioFa": "می‌خواهید کاربر ali بتواند بدون sudo دستورات docker را اجرا کند ولی دسترسی‌های قبلی او حفظ شود.",
+      "code": "sudo usermod -aG docker ali",
+      "outputSample": "",
+      "tokens": [
+        {
+          "part": "sudo",
+          "role": "sudo",
+          "titleFa": "دسترسی مدیر",
+          "explanationFa": "ویرایش عضویت گروه‌های کاربران نیاز به دسترسی root دارد."
+        },
+        {
+          "part": "usermod",
+          "role": "command",
+          "titleFa": "ویرایش کاربر",
+          "explanationFa": "تنظیمات حساب کاربری موجود را تغییر می‌دهد."
+        },
+        {
+          "part": "-aG",
+          "role": "flag",
+          "titleFa": "افزودن به گروه (Append + Groups)",
+          "explanationFa": "ترکیب -a و -G؛ گروه جدید را به گروه‌های قبلی کاربر اضافه می‌کند و آن‌ها را پاک نمی‌کند."
+        },
+        {
+          "part": "docker",
+          "role": "argument",
+          "titleFa": "نام گروه",
+          "explanationFa": "گروهی که می‌خواهید کاربر عضو آن شود."
+        },
+        {
+          "part": "ali",
+          "role": "argument",
+          "titleFa": "نام کاربر",
+          "explanationFa": "کاربری که به گروه docker اضافه می‌شود (برای اعمال شدن باید دوباره لاگین کند)."
+        }
+      ]
+    },
+    {
+      "id": "usermod-change-shell",
+      "titleFa": "تغییر شل پیش‌فرض یک کاربر به Zsh",
+      "scenarioFa": "شل Zsh را نصب کرده‌اید و می‌خواهید شل پیش‌فرض کاربر sara روی آن تنظیم شود.",
+      "code": "sudo usermod -s /usr/bin/zsh sara",
+      "outputSample": "",
+      "tokens": [
+        {
+          "part": "sudo",
+          "role": "sudo",
+          "titleFa": "دسترسی مدیر",
+          "explanationFa": "اجرا با سطح دسترسی root."
+        },
+        {
+          "part": "usermod",
+          "role": "command",
+          "titleFa": "ویرایش کاربر",
+          "explanationFa": "فیلد شل کاربر را در /etc/passwd به‌روزرسانی می‌کند."
+        },
+        {
+          "part": "-s",
+          "role": "flag",
+          "titleFa": "تغییر شل",
+          "explanationFa": "شل ورود جدید کاربر را مشخص می‌کند."
+        },
+        {
+          "part": "/usr/bin/zsh",
+          "role": "argument",
+          "titleFa": "مسیر شل جدید",
+          "explanationFa": "مسیر کامل فایل اجرایی شل Zsh."
+        },
+        {
+          "part": "sara",
+          "role": "argument",
+          "titleFa": "نام کاربر",
+          "explanationFa": "حساب کاربری که شل آن تغییر می‌کند."
+        }
+      ]
+    },
+    {
+      "id": "usermod-lock-account",
+      "titleFa": "قفل کردن موقت حساب کاربری یک کارمند",
+      "scenarioFa": "می‌خواهید بدون حذف فایل‌ها و حساب کاربری، دسترسی ورود کاربر olduser را موقتاً مسدود کنید.",
+      "code": "sudo usermod -L olduser",
+      "outputSample": "",
+      "tokens": [
+        {
+          "part": "sudo",
+          "role": "sudo",
+          "titleFa": "دسترسی مدیر",
+          "explanationFa": "اجرا با دسترسی مدیریتی."
+        },
+        {
+          "part": "usermod",
+          "role": "command",
+          "titleFa": "ویرایش کاربر",
+          "explanationFa": "وضعیت رمز عبور کاربر را در /etc/shadow تغییر می‌دهد."
+        },
+        {
+          "part": "-L",
+          "role": "flag",
+          "titleFa": "قفل کردن حساب",
+          "explanationFa": "علامت ! در ابتدای هش رمز عبور قرار می‌دهد تا ورود با رمز ممکن نباشد."
+        },
+        {
+          "part": "olduser",
+          "role": "argument",
+          "titleFa": "نام کاربر",
+          "explanationFa": "حسابی که قفل می‌شود."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["useradd", "groups", "id", "passwd", "sudo"]
+}

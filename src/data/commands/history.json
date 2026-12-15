@@ -1,0 +1,41 @@
+{
+  "name": "history",
+  "categorySlugs": ["one-liners", "shell-scripting"],
+  "tldrFa": "مشاهده، جستجو و اجرای مجدد تاریخچه دستوراتی که قبلاً در ترمینال زده‌اید",
+  "descriptionFa": "دستور history فهرست شماره‌دار دستوراتی را که در ترمینال اجرا کرده‌اید نمایش می‌دهد. همراه با grep یا میانبر Ctrl+R یکی از سریع‌ترین راه‌ها برای پیدا کردن دستورات طولانی روزهای قبل است.",
+  "syntax": "history [OPTIONS] [N]",
+  "dangerLevel": "safe",
+  "keywords": ["تاریخچه", "دستورات قبلی", "تکرار", "شل", "history", "bash", "search"],
+  "flags": [
+    { "flag": "-c", "descriptionFa": "پاک کردن کامل تاریخچه نشست فعلی از حافظه", "isCommon": true },
+    { "flag": "-d", "descriptionFa": "حذف یک ردیف مشخص از تاریخچه با شماره آن (مثلاً برای پاک کردن رمزی که اشتباهی تایپ شده)", "isCommon": true },
+    { "flag": "-w", "descriptionFa": "ذخیره فوری تاریخچه نشست فعلی در فایل ~/.bash_history", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "history-last",
+      "titleFa": "نمایش ۲۰ دستور آخر اجراشده",
+      "scenarioFa": "می‌خواهید سریع ببینید چند دقیقه پیش دقیقاً چه دستوراتی اجرا کردید.",
+      "code": "history 20",
+      "outputSample": "  498  git status\n  499  npm run build\n  500  history 20",
+      "tokens": [
+        { "part": "history", "role": "command", "titleFa": "تاریخچه دستورات", "explanationFa": "لیست دستورات اجراشده را همراه با شماره ردیف چاپ می‌کند." },
+        { "part": "20", "role": "argument", "titleFa": "تعداد خطوط", "explanationFa": "فقط ۲۰ دستور آخر را نمایش می‌دهد." }
+      ]
+    },
+    {
+      "id": "history-grep",
+      "titleFa": "جستجو در تاریخچه برای یک دستور خاص مثل ssh",
+      "scenarioFa": "آدرس IP سروری که هفته پیش با ssh به آن وصل شدید یادتان رفته است.",
+      "code": "history | grep \"ssh\"",
+      "outputSample": "  214  ssh -p 2222 deploy@192.168.1.50\n  380  ssh admin@example.com",
+      "tokens": [
+        { "part": "history", "role": "command", "titleFa": "تاریخچه ترمینال", "explanationFa": "تمام دستورات ذخیره‌شده را به خروجی می‌فرستد." },
+        { "part": "|", "role": "operator", "titleFa": "پایپ به grep", "explanationFa": "خروجی تاریخچه را به ابزار جستجو تحویل می‌دهد." },
+        { "part": "grep", "role": "command", "titleFa": "فیلتر متن", "explanationFa": "فقط خطوط شامل کلمه موردنظر را نمایش می‌دهد." },
+        { "part": "\"ssh\"", "role": "argument", "titleFa": "عبارت جستجو", "explanationFa": "دستوراتی که شامل ssh هستند را پیدا می‌کند." }
+      ]
+    }
+  ],
+  "relatedCommands": ["alias", "grep", "tail"]
+}

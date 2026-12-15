@@ -1,0 +1,507 @@
+{
+  "slug": "ai-tools",
+  "titleFa": "ابزارهای هوش مصنوعی",
+  "titleEn": "AI tools",
+  "icon": "Sparkles",
+  "order": 2,
+  "summaryFa": "معرفی ابزارهای خط فرمان هوش مصنوعی در لینوکس؛ از ایجنت‌های برنامه‌نویسی و اجرای مدل‌های زبانی محلی تا تولید تصویر، تبدیل گفتار به متن و ابزارهای کمکی ترمینال.",
+  "difficulty": "intermediate",
+  "sections": [
+    {
+      "headingFa": "ایجنت‌های برنامه‌نویسی (Coding Agents)",
+      "tipFa": "این ایجنت‌ها مستقیماً از داخل ترمینال کدهای پروژه شما را می‌خوانند، ویرایش می‌کنند و دستورات را اجرا می‌کنند.",
+      "items": [
+        {
+          "titleFa": "اجرای Claude Code در ترمینال",
+          "command": "claude",
+          "explanationFa": "ایجنت برنامه‌نویسی رسمی Anthropic در ترمینال برای تحلیل، ویرایش کد و اجرای تسک‌های توسعه."
+        },
+        {
+          "titleFa": "اجرای OpenCode",
+          "command": "opencode",
+          "explanationFa": "ایجنت برنامه‌نویسی متن‌باز در محیط ترمینال با پشتیبانی از چندین مدل زبانی مختلف."
+        },
+        {
+          "titleFa": "اجرای GitHub Copilot CLI",
+          "command": "copilot",
+          "explanationFa": "دستیار برنامه‌نویسی GitHub Copilot در خط فرمان برای پیشنهاد کد و توضیح دستورات."
+        },
+        {
+          "titleFa": "اجرای Grok CLI",
+          "command": "grok",
+          "explanationFa": "رابط خط فرمان برای تعامل با مدل هوش مصنوعی Grok و کمک در برنامه‌نویسی."
+        },
+        {
+          "titleFa": "اجرای Gemini CLI",
+          "command": "gemini",
+          "explanationFa": "ایجنت خط فرمان رسمی گوگل برای کار با مدل‌های Gemini مستقیم در پروژه و ترمینال."
+        },
+        {
+          "titleFa": "اجرای OpenAI Codex CLI",
+          "command": "codex",
+          "explanationFa": "ایجنت برنامه‌نویسی خط فرمان OpenAI برای خواندن، تغییر دادن و تست کدها در محیط محلی."
+        },
+        {
+          "titleFa": "اجرای Open Interpreter",
+          "command": "interpreter",
+          "explanationFa": "ابزار اجرای کد محلی توسط مدل‌های زبانی برای خودکارسازی کارها از طریق خط فرمان."
+        },
+        {
+          "titleFa": "اجرای Aider",
+          "command": "aider",
+          "explanationFa": "برنامه‌نویسی دونفره با هوش مصنوعی در ترمینال با یکپارچگی عمیق با Git و کامیت خودکار."
+        },
+        {
+          "titleFa": "اجرای Forge",
+          "command": "forge",
+          "explanationFa": "ایجنت برنامه‌نویسی ترمینالی برای تسریع در ساخت و بازنویسی پروژه‌های نرم‌افزاری."
+        },
+        {
+          "titleFa": "اجرای Vibe",
+          "command": "vibe",
+          "explanationFa": "دستیار و ایجنت کدنویسی تعاملی در خط فرمان برای توسعه سریع ویژگی‌ها."
+        },
+        {
+          "titleFa": "اجرای Crush",
+          "command": "crush",
+          "explanationFa": "ایجنت برنامه‌نویسی ترمینالی با رابط کاربری تعاملی برای ویرایش و اجرای کد."
+        },
+        {
+          "titleFa": "اجرای Plandex",
+          "command": "plandex",
+          "explanationFa": "ایجنت برنامه‌نویسی برای تسک‌های پیچیده و چندفایلی با قابلیت برنامه‌ریزی مرحله‌به‌مرحله."
+        },
+        {
+          "titleFa": "اجرای Qwen Code",
+          "command": "qwen-code",
+          "explanationFa": "ایجنت برنامه‌نویسی ترمینالی مبتنی بر خانواده مدل‌های Qwen برای توسعه و دیباگ کد."
+        },
+        {
+          "titleFa": "اجرای Amazon Q CLI",
+          "command": "q",
+          "explanationFa": "دستیار خط فرمان Amazon Q با قابلیت تکمیل خودکار دستورات و کمک در برنامه‌نویسی."
+        },
+        {
+          "titleFa": "اجرای Droid",
+          "command": "droid",
+          "explanationFa": "ایجنت خودکار توسعه نرم‌افزار در ترمینال برای تحلیل مخزن کد و اعمال تغییرات."
+        },
+        {
+          "titleFa": "اجرای Kimi CLI",
+          "command": "kimi",
+          "explanationFa": "ایجنت خط فرمان مبتنی بر مدل Kimi برای درک کدهای طولانی و کمک به برنامه‌نویسی."
+        },
+        {
+          "titleFa": "اجرای Tabby",
+          "command": "tabby",
+          "explanationFa": "دستیار برنامه‌نویسی متن‌باز و خودمیزبان (Self-hosted) برای تکمیل و تولید کد."
+        },
+        {
+          "titleFa": "اجرای Cline CLI",
+          "command": "cline",
+          "explanationFa": "ایجنت برنامه‌نویسی خودکار برای خواندن فایل‌ها، اعمال ویرایش‌ها و اجرای دستورات ترمینال."
+        },
+        {
+          "titleFa": "اجرای RA.Aid",
+          "command": "ra-aid",
+          "explanationFa": "ایجنت کدنویسی خط فرمان با رویکرد تحقیق، برنامه‌ریزی و پیاده‌سازی گام‌به‌گام."
+        },
+        {
+          "titleFa": "اجرای Dirac",
+          "command": "dirac",
+          "explanationFa": "ایجنت برنامه‌نویسی ترمینالی برای تحلیل کد و انجام تغییرات خودکار روی پروژه."
+        },
+        {
+          "titleFa": "اجرای VTCode",
+          "command": "vtcode",
+          "explanationFa": "دستیار و ایجنت کدنویسی سبک در ترمینال برای ویرایش مستقیم سورس‌کد."
+        },
+        {
+          "titleFa": "اجرای Antigravity CLI",
+          "command": "agy",
+          "explanationFa": "ابزار خط فرمان برای اجرای ایجنت برنامه‌نویسی و مدیریت تسک‌های توسعه از ترمینال."
+        },
+        {
+          "titleFa": "اجرای Forall",
+          "command": "forall",
+          "explanationFa": "ایجنت خط فرمان برای کدنویسی خودکار و هماهنگی تغییرات در بخش‌های مختلف پروژه."
+        },
+        {
+          "titleFa": "اجرای DevX",
+          "command": "devx",
+          "explanationFa": "دستیار برنامه‌نویسی ترمینالی برای بهبود تجربه توسعه و خودکارسازی کارهای تکراری."
+        },
+        {
+          "titleFa": "اجرای Pi Black",
+          "command": "pi-black",
+          "explanationFa": "ایجنت برنامه‌نویسی خط فرمان برای کار مستقیم با فایل‌ها و دستورات پروژه."
+        }
+      ]
+    },
+    {
+      "headingFa": "ابزارهای مدیریت و توسعه ایجنت‌ها (Agent Tooling)",
+      "tipFa": "این ابزارها برای مدیریت، ایزوله‌سازی (Sandbox)، پایش، تست، حافظه و گسترش قابلیت‌های ایجنت‌های برنامه‌نویسی استفاده می‌شوند.",
+      "items": [
+        {
+          "titleFa": "مدیریت ایجنت‌ها با LazyAgent",
+          "command": "lazyagent",
+          "explanationFa": "رابط متنی تعاملی (TUI) برای مدیریت و پایش هم‌زمان چند ایجنت برنامه‌نویسی."
+        },
+        {
+          "titleFa": "اجرای AOE",
+          "command": "aoe",
+          "explanationFa": "ابزار هماهنگ‌سازی و مدیریت نشست‌های ایجنت‌های هوش مصنوعی در ترمینال."
+        },
+        {
+          "titleFa": "اطلاع‌رسانی با Wuphf",
+          "command": "wuphf",
+          "explanationFa": "ارسال اعلان و نوتیفیکیشن هنگام پایان کار یا نیاز به توجه ایجنت‌های در حال اجرا."
+        },
+        {
+          "titleFa": "اجرای Cuabot",
+          "command": "cuabot",
+          "explanationFa": "ابزار کمکی برای اجرای ایجنت‌های تعامل با کامپیوتر (Computer Use) در محیط کنترل‌شده."
+        },
+        {
+          "titleFa": "ایزوله‌سازی ایجنت با Agentbox",
+          "command": "agentbox",
+          "explanationFa": "محیط سندباکس امن برای اجرای ایجنت‌های کدنویسی بدون آسیب به سیستم اصلی."
+        },
+        {
+          "titleFa": "سندباکس سبک با SmolVM",
+          "command": "smolvm",
+          "explanationFa": "ماشین مجازی فوق‌سبک برای اجرای ایزوله و امن دستورات و ایجنت‌های هوش مصنوعی."
+        },
+        {
+          "titleFa": "اجرای تسک با Agent-run",
+          "command": "agent-run",
+          "explanationFa": "اجراکننده خط فرمان برای راه‌اندازی و کنترل اجرای ایجنت‌ها روی تسک‌های مشخص."
+        },
+        {
+          "titleFa": "پایش ایجنت با Clawk",
+          "command": "clawk",
+          "explanationFa": "ابزار پایش و پیگیری وضعیت و زمان اجرای ایجنت‌های هوش مصنوعی."
+        },
+        {
+          "titleFa": "مدیریت چرخه ایجنت با Rotunda",
+          "command": "rotunda",
+          "explanationFa": "ابزاری برای هماهنگی و گردش کار بین چند ایجنت برنامه‌نویسی."
+        },
+        {
+          "titleFa": "بازرسی نشست با Claude-pee",
+          "command": "claude-pee",
+          "explanationFa": "ابزار مشاهده و بررسی خروجی‌ها و لاگ‌های نشست‌های Claude در ترمینال."
+        },
+        {
+          "titleFa": "اجرای Tkst",
+          "command": "tkst",
+          "explanationFa": "ابزار خط فرمان برای مدیریت تسک‌ها و زمینه کاری (Context) ایجنت‌های کدنویسی."
+        },
+        {
+          "titleFa": "ارزیابی مهارت ایجنت با Agent-skills-eval",
+          "command": "agent-skills-eval",
+          "explanationFa": "تست و ارزیابی خودکار عملکرد مهارت‌ها (Skills) و دستورالعمل‌های ایجنت‌ها."
+        },
+        {
+          "titleFa": "شبیه‌سازی پاسخ مدل با Aimock",
+          "command": "aimock",
+          "explanationFa": "سرور شبیه‌ساز (Mock) برای تست ایجنت‌ها و اپلیکیشن‌های هوش مصنوعی بدون هزینه API."
+        },
+        {
+          "titleFa": "بازیابی حافظه با Rekal",
+          "command": "rekal",
+          "explanationFa": "ابزار ذخیره و بازیابی زمینه و تاریخچه کارهای ایجنت در نشست‌های مختلف."
+        },
+        {
+          "titleFa": "مدیریت حافظه با YourMemory",
+          "command": "yourmemory",
+          "explanationFa": "لایه حافظه محلی و ماندگار برای ذخیره ترجیحات و دانش ایجنت‌های هوش مصنوعی."
+        },
+        {
+          "titleFa": "اتصال حافظه با Memweave",
+          "command": "memweave",
+          "explanationFa": "ابزار ساختاردهی و پیوند دادن حافظه و یادداشت‌های بین نشست‌های ایجنت."
+        },
+        {
+          "titleFa": "مدیریت نشست با Capn",
+          "command": "capn",
+          "explanationFa": "ابزار کمکی برای کنترل، مدیریت و هماهنگی ایجنت‌های فعال در پروژه."
+        },
+        {
+          "titleFa": "نمایه‌سازی کد با CodeAlmanac",
+          "command": "codealmanac",
+          "explanationFa": "تهیه نقشه و خلاصه ساختار مخزن کد برای درک سریع‌تر توسط ایجنت‌ها."
+        },
+        {
+          "titleFa": "جستجوی هوشمند کد با Grepathy",
+          "command": "grepathy",
+          "explanationFa": "ابزار جستجوی پیشرفته در کدبیس برای پیدا کردن سریع بخش‌های مرتبط برای ایجنت‌ها."
+        },
+        {
+          "titleFa": "گزارش خطا و بررسی با Confessor",
+          "command": "confessor",
+          "explanationFa": "ابزار تحلیل و بررسی رفتار و خروجی‌های ایجنت برای کشف خطاها و ناهماهنگی‌ها."
+        },
+        {
+          "titleFa": "خلاصه‌سازی زمینه با Decant",
+          "command": "decant",
+          "explanationFa": "فشرده‌سازی و استخراج نکات کلیدی از فایل‌ها و مکالمات برای کاهش مصرف توکن."
+        },
+        {
+          "titleFa": "ادغام تغییرات با Graft",
+          "command": "graft",
+          "explanationFa": "ابزار ترکیب و مدیریت شاخه‌ها و تغییرات تولیدشده توسط ایجنت‌ها در مخزن کد."
+        },
+        {
+          "titleFa": "نظارت و نگهبانی با Doberman",
+          "command": "doberman",
+          "explanationFa": "ابزار پایش و کنترل قوانین امنیتی روی عملکرد و دستورات ایجنت‌ها."
+        },
+        {
+          "titleFa": "اجرای OMS",
+          "command": "oms",
+          "explanationFa": "ابزار خط فرمان برای مدیریت و هماهنگی سرویس‌ها و وظایف ایجنت‌ها."
+        },
+        {
+          "titleFa": "اجرای Reachpad",
+          "command": "reachpad",
+          "explanationFa": "ابزار ارتباطی و میز کار کمکی برای تعامل سریع‌تر با ایجنت‌های در حال کار."
+        },
+        {
+          "titleFa": "اجرای HRDX",
+          "command": "hrdx",
+          "explanationFa": "ابزار کمکی خط فرمان برای بهبود زیرساخت و جریان کاری ایجنت‌های برنامه‌نویسی."
+        }
+      ]
+    },
+    {
+      "headingFa": "دستیارهای هوش مصنوعی خودکار (AI Assistants)",
+      "tipFa": "این دستیارهای همه‌منظوره روی سیستم شخصی یا سرور خودتان اجرا می‌شوند و می‌توانند کارهای روزمره را خودکار انجام دهند.",
+      "items": [
+        {
+          "titleFa": "اجرای OpenClaw",
+          "command": "openclaw",
+          "explanationFa": "دستیار هوش مصنوعی خودکار و متن‌باز قابل اجرا روی سیستم محلی یا سرور شخصی."
+        },
+        {
+          "titleFa": "اجرای MeClaw",
+          "command": "meclaw",
+          "explanationFa": "دستیار هوشمند شخصی و خودمیزبان برای خودکارسازی کارهای روزانه."
+        },
+        {
+          "titleFa": "اجرای ZeroClaw",
+          "command": "zeroclaw",
+          "explanationFa": "دستیار هوش مصنوعی سبک و کم‌مصرف برای اجرا در محیط‌های محلی و سروری."
+        },
+        {
+          "titleFa": "اجرای NanoBot",
+          "command": "nanobot",
+          "explanationFa": "دستیار هوشمند جمع‌وجور و سریع برای انجام وظایف خودکار از خط فرمان."
+        },
+        {
+          "titleFa": "اجرای PicoClaw",
+          "command": "picoclaw",
+          "explanationFa": "نسخه فوق‌سبک دستیار هوش مصنوعی محلی با حداقل نیاز به منابع سخت‌افزاری."
+        },
+        {
+          "titleFa": "اجرای NanoClaw",
+          "command": "nanoclaw",
+          "explanationFa": "دستیار هوش مصنوعی سبک و ایمن برای اجرای وظایف خودکار روی سرور شخصی."
+        },
+        {
+          "titleFa": "اجرای NullClaw",
+          "command": "nullclaw",
+          "explanationFa": "دستیار خودکار مینیمال با تمرکز بر سرعت اجرا و حریم خصوصی محلی."
+        },
+        {
+          "titleFa": "اجرای Leon",
+          "command": "leon",
+          "explanationFa": "دستیار شخصی متن‌باز که روی سرور خودتان اجرا می‌شود و با ماژول‌های مختلف توسعه می‌یابد."
+        },
+        {
+          "titleFa": "اجرای BondAI",
+          "command": "bondai",
+          "explanationFa": "دستیار خودکار خط فرمان با قابلیت استفاده از ابزارهای مختلف برای حل مسائل پیچیده."
+        }
+      ]
+    },
+    {
+      "headingFa": "اجرای محلی مدل‌های زبانی (Local LLM Runners)",
+      "tipFa": "با این ابزارها می‌توانید مدل‌های زبانی بزرگ (LLM) را بدون نیاز به اینترنت و روی سخت‌افزار خودتان اجرا و بهینه‌سازی کنید.",
+      "items": [
+        {
+          "titleFa": "اجرای مدل‌های محلی با Ollama",
+          "command": "ollama",
+          "explanationFa": "محبوب‌ترین و ساده‌ترین ابزار برای دانلود و اجرای مدل‌های زبانی مثل Llama و Qwen روی سیستم شخصی."
+        },
+        {
+          "titleFa": "اجرای مدل تک‌فایلی با Llamafile",
+          "command": "llamafile",
+          "explanationFa": "مدل زبانی و موتور اجرا را در یک فایل اجرایی واحد بسته‌بندی می‌کند تا روی هر سیستمی فوری اجرا شود."
+        },
+        {
+          "titleFa": "موتور استنتاج سریع llama.cpp",
+          "command": "llama.cpp",
+          "explanationFa": "موتور پرسرعت C/C++ برای اجرای بهینه مدل‌های GGUF روی CPU و GPU."
+        },
+        {
+          "titleFa": "اجرای Coli",
+          "command": "coli",
+          "explanationFa": "ابزار خط فرمان برای اجرا و مدیریت مدل‌های زبانی روی سخت‌افزار محلی."
+        },
+        {
+          "titleFa": "اجرای مدل‌های سبک با LiteRT-LM",
+          "command": "litert-lm",
+          "explanationFa": "موتور اجرای سبک گوگل برای راه‌اندازی سریع مدل‌های زبانی روی دستگاه‌های محلی."
+        },
+        {
+          "titleFa": "اجرای Reame",
+          "command": "reame",
+          "explanationFa": "ابزار بهینه‌سازی و اجرای مدل‌های زبانی محلی با مدیریت بهینه حافظه."
+        },
+        {
+          "titleFa": "انتخاب مدل مناسب با WhichLLM",
+          "command": "whichllm",
+          "explanationFa": "سخت‌افزار (RAM و VRAM) سیستم شما را بررسی می‌کند و پیشنهاد می‌دهد کدام مدل‌های محلی روان‌تر اجرا می‌شوند."
+        },
+        {
+          "titleFa": "کوانتایز کردن مدل با Auto-Round",
+          "command": "auto-round",
+          "explanationFa": "ابزار فشرده‌سازی و کوانتایز کردن مدل‌های زبانی برای کاهش مصرف حافظه با کمترین افت دقت."
+        },
+        {
+          "titleFa": "اجرای Shoehorn",
+          "command": "shoehorn",
+          "explanationFa": "ابزار کمک به جا دادن و اجرای مدل‌های زبانی روی سخت‌افزارهایی با حافظه محدود."
+        },
+        {
+          "titleFa": "سرویس‌دهی پرسرعت با vLLM",
+          "command": "vllm",
+          "explanationFa": "موتور استنتاج حرفه‌ای و فوق‌سریع با PagedAttention برای سرویس‌دهی مدل‌های زبانی در مقیاس بالا."
+        }
+      ]
+    },
+    {
+      "headingFa": "تولید تصویر (Image Generation)",
+      "items": [
+        {
+          "titleFa": "تولید تصویر با Stable Diffusion CLI",
+          "command": "sd-cli",
+          "explanationFa": "رابط خط فرمان سبک (مبتنی بر C++) برای تولید تصویر با مدل‌های Stable Diffusion و Flux."
+        },
+        {
+          "titleFa": "تولید تصویر سریع با MFLUX",
+          "command": "mflux",
+          "explanationFa": "اجرای سریع مدل‌های تولید تصویر FLUX با استفاده از فریم‌ورک MLX."
+        },
+        {
+          "titleFa": "اجرای ComfyUI",
+          "command": "comfyui",
+          "explanationFa": "موتور گره‌محور (Node-based) و بسیار منعطف برای ساخت گردش‌کارهای حرفه‌ای تولید تصویر و ویدیو."
+        }
+      ]
+    },
+    {
+      "headingFa": "هوش مصنوعی گفتار و صدا (Speech & Audio AI)",
+      "tipFa": "این ابزارها برای تبدیل گفتار به متن (STT) و تبدیل متن به گفتار طبیعی (TTS) به‌صورت محلی کاربرد دارند.",
+      "items": [
+        {
+          "titleFa": "تبدیل گفتار به متن با Whisper",
+          "command": "whisper",
+          "explanationFa": "مدل قدرتمند OpenAI برای پیاده‌سازی دقیق صوت و ویدیو به متن با پشتیبانی از زبان فارسی و ده‌ها زبان دیگر."
+        },
+        {
+          "titleFa": "نسخه پرسرعت Faster-Whisper",
+          "command": "faster-whisper",
+          "explanationFa": "بازپیاده‌سازی بهینه Whisper با CTranslate2 که تا ۴ برابر سریع‌تر و با مصرف حافظه کمتر کار می‌کند."
+        },
+        {
+          "titleFa": "تشخیص گفتار آفلاین با DeepSpeech",
+          "command": "deepspeech",
+          "explanationFa": "موتور متن‌باز تبدیل گفتار به متن به‌صورت کاملاً آفلاین."
+        },
+        {
+          "titleFa": "تشخیص گفتار زنده با Moonshine Voice",
+          "command": "moonshine-voice",
+          "explanationFa": "ابزار سریع و کم‌تأخیر تبدیل گفتار به متن برای پردازش صوت در لحظه."
+        },
+        {
+          "titleFa": "تبدیل متن به گفتار سریع با Piper",
+          "command": "piper",
+          "explanationFa": "سیستم تبدیل متن به گفتار (TTS) عصبی، بسیار سریع و محلی با صدای طبیعی."
+        },
+        {
+          "titleFa": "تولید صدای طبیعی با Bark",
+          "command": "bark",
+          "explanationFa": "مدل تولید صدا که علاوه بر گفتار طبیعی، قابلیت تولید افکت‌های صوتی و لحن‌های احساسی را دارد."
+        },
+        {
+          "titleFa": "تبدیل متن به گفتار با Coqui TTS",
+          "command": "tts",
+          "explanationFa": "ابزار خط فرمان متن‌باز برای تبدیل متن به گفتار و شبیه‌سازی صدا با مدل‌های عصبی."
+        }
+      ]
+    },
+    {
+      "headingFa": "ابزارهای ترمینالی هوش مصنوعی (AI Terminal Utilities)",
+      "tipFa": "این ابزارها امکان گفتگو با مدل‌ها، عبور دادن خروجی دستورات از طریق پایپ (|) به هوش مصنوعی و آماده‌سازی داده‌ها را فراهم می‌کنند.",
+      "items": [
+        {
+          "titleFa": "هوش مصنوعی در پایپ ترمینال با Mods",
+          "command": "mods",
+          "explanationFa": "خروجی هر دستوری را از طریق پایپ به مدل‌های زبانی می‌فرستد و پاسخ را مرتب در ترمینال چاپ می‌کند."
+        },
+        {
+          "titleFa": "گفتگو و اجرای دستور با AIChat",
+          "command": "aichat",
+          "explanationFa": "ابزار همه‌کاره خط فرمان برای چت با مدل‌های مختلف، تولید دستورات شل و جستجوی RAG."
+        },
+        {
+          "titleFa": "پردازش هوشمند متن با Smartcat",
+          "command": "smartcat",
+          "explanationFa": "ابزار خط فرمان برای اتصال ورودی و خروجی استاندارد لینوکس به مدل‌های هوش مصنوعی."
+        },
+        {
+          "titleFa": "تعامل با مدل‌ها با LLM CLI",
+          "command": "llm",
+          "explanationFa": "ابزار معروف Simon Willison برای ارسال پرامپت به مدل‌های ابری و محلی و ذخیره تاریخچه در SQLite."
+        },
+        {
+          "titleFa": "دستیار ترمینال ShellGPT",
+          "command": "sgpt",
+          "explanationFa": "تولید دستورات لینوکس، کد و پاسخ‌های سریع مستقیم در خط فرمان با کمک مدل‌های GPT."
+        },
+        {
+          "titleFa": "ارسال فایل به مدل با LLMCat",
+          "command": "llmcat",
+          "explanationFa": "محتوای فایل‌ها یا خروجی پایپ را برای خلاصه‌سازی، تحلیل یا تبدیل به مدل زبانی می‌فرستد."
+        },
+        {
+          "titleFa": "حذف اطلاعات حساس با PII-Shield",
+          "command": "pii-shield",
+          "explanationFa": "اطلاعات شخصی و محرمانه (مثل ایمیل و کلیدها) را پیش از ارسال متن به مدل‌های هوش مصنوعی سانسور می‌کند."
+        },
+        {
+          "titleFa": "اتصال ابزارهای MCP با MCPTube",
+          "command": "mcptube",
+          "explanationFa": "ابزار خط فرمان برای کار، تست و هدایت سرورهای Model Context Protocol (MCP)."
+        },
+        {
+          "titleFa": "اجرای Kanwas",
+          "command": "kanwas",
+          "explanationFa": "ابزار ترمینالی برای نمایش و مدیریت خروجی‌ها و داده‌های تعاملی هوش مصنوعی."
+        },
+        {
+          "titleFa": "مرور هوشمند تغییرات کد با Revdiff",
+          "command": "revdiff",
+          "explanationFa": "تغییرات Git (Diff) را با کمک هوش مصنوعی بررسی کرده و اشکالات یا پیشنهادهای بهبود را گزارش می‌دهد."
+        },
+        {
+          "titleFa": "بهینه‌سازی توکن با Tokensift",
+          "command": "tokensift",
+          "explanationFa": "متن‌ها و فایل‌های ورودی را فیلتر و شمارش توکن می‌کند تا هزینه و حجم زمینه مدل کاهش یابد."
+        }
+      ]
+    }
+  ]
+}

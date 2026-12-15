@@ -1,0 +1,75 @@
+{
+  "name": "ping",
+  "categorySlugs": ["network"],
+  "tldrFa": "بررسی در دسترس بودن یک سرور یا دستگاه در شبکه و اندازه‌گیری زمان رفت‌وبرگشت بسته‌ها",
+  "descriptionFa": "دستور ping بسته‌های کوچکی از نوع ICMP Echo Request به یک میزبان می‌فرستد و منتظر جواب می‌ماند. اگر پاسخ برگردد یعنی ارتباط شبکه برقرار است و زمان تأخیر (latency) و درصد بسته‌های گم‌شده را هم می‌بینید. معمولاً اولین ابزاری است که برای عیب‌یابی قطعی اینترنت یا کندی شبکه سراغش می‌رویم.",
+  "syntax": "ping [OPTIONS] HOST",
+  "dangerLevel": "safe",
+  "keywords": ["پینگ", "اتصال", "شبکه", "تأخیر", "عیب‌یابی اینترنت", "ping", "icmp", "latency", "network", "connectivity"],
+  "flags": [
+    {
+      "flag": "-c",
+      "argHint": "COUNT",
+      "descriptionFa": "فقط به تعداد مشخص بسته می‌فرستد و بعد متوقف می‌شود (در لینوکس پیش‌فرض ping تا Ctrl+C ادامه دارد)",
+      "isCommon": true
+    },
+    {
+      "flag": "-i",
+      "argHint": "SECONDS",
+      "descriptionFa": "فاصله زمانی بین ارسال هر بسته بر حسب ثانیه (پیش‌فرض ۱ ثانیه)",
+      "isCommon": false
+    },
+    {
+      "flag": "-W",
+      "argHint": "SECONDS",
+      "descriptionFa": "حداکثر زمان انتظار برای دریافت پاسخ هر بسته",
+      "isCommon": false
+    },
+    {
+      "flag": "-s",
+      "argHint": "SIZE",
+      "descriptionFa": "تعیین اندازه داده هر بسته بر حسب بایت (پیش‌فرض 56 بایت)",
+      "isCommon": false
+    },
+    {
+      "flag": "-4 / -6",
+      "descriptionFa": "اجبار به استفاده از IPv4 یا IPv6",
+      "isCommon": false
+    },
+    {
+      "flag": "-q",
+      "descriptionFa": "حالت بی‌صدا: فقط خلاصه آمار پایانی را نشان می‌دهد",
+      "isCommon": true
+    }
+  ],
+  "examples": [
+    {
+      "id": "ping-count",
+      "titleFa": "ارسال تعداد محدود بسته به یک سایت",
+      "scenarioFa": "می‌خواهید بفهمید اینترنتتان وصل است یا نه، اما نمی‌خواهید ping بی‌پایان ادامه پیدا کند.",
+      "code": "ping -c 4 google.com",
+      "outputSample": "PING google.com (142.250.185.78) 56(84) bytes of data.\n64 bytes from 142.250.185.78: icmp_seq=1 ttl=117 time=38.2 ms\n64 bytes from 142.250.185.78: icmp_seq=2 ttl=117 time=37.9 ms\n64 bytes from 142.250.185.78: icmp_seq=3 ttl=117 time=38.5 ms\n64 bytes from 142.250.185.78: icmp_seq=4 ttl=117 time=38.1 ms\n\n--- google.com ping statistics ---\n4 packets transmitted, 4 received, 0% packet loss, time 3004ms\nrtt min/avg/max/mdev = 37.9/38.1/38.5/0.2 ms",
+      "tokens": [
+        { "part": "ping", "role": "command", "titleFa": "تست اتصال", "explanationFa": "بسته‌های ICMP به میزبان مقصد می‌فرستد و پاسخ‌ها را اندازه می‌گیرد." },
+        { "part": "-c", "role": "flag", "titleFa": "تعداد بسته‌ها", "explanationFa": "مخفف count؛ بعد از ارسال تعداد مشخص‌شده، ping خودش تمام می‌شود." },
+        { "part": "4", "role": "argument", "titleFa": "عدد ۴", "explanationFa": "مقدار فلگ -c؛ یعنی دقیقاً ۴ بسته ارسال شود." },
+        { "part": "google.com", "role": "argument", "titleFa": "میزبان مقصد", "explanationFa": "نام دامنه یا آدرس IP دستگاهی که می‌خواهید در دسترس بودنش را بسنجید." }
+      ]
+    },
+    {
+      "id": "ping-gateway-quiet",
+      "titleFa": "بررسی سریع اتصال به مودم با خلاصه آمار",
+      "scenarioFa": "شک دارید مشکل از شبکه داخلی است؛ می‌خواهید فقط نتیجه نهایی پینگ به مودم (gateway) را ببینید.",
+      "code": "ping -q -c 10 192.168.1.1",
+      "outputSample": "PING 192.168.1.1 (192.168.1.1) 56(84) bytes of data.\n\n--- 192.168.1.1 ping statistics ---\n10 packets transmitted, 10 received, 0% packet loss, time 9012ms\nrtt min/avg/max/mdev = 1.1/1.4/2.3/0.3 ms",
+      "tokens": [
+        { "part": "ping", "role": "command", "titleFa": "تست اتصال", "explanationFa": "ارسال بسته‌های ICMP به مقصد." },
+        { "part": "-q", "role": "flag", "titleFa": "حالت بی‌صدا", "explanationFa": "خطوط تک‌تک پاسخ‌ها چاپ نمی‌شود و فقط آمار پایانی نمایش داده می‌شود." },
+        { "part": "-c", "role": "flag", "titleFa": "تعداد بسته‌ها", "explanationFa": "تعیین تعداد بسته‌های ارسالی." },
+        { "part": "10", "role": "argument", "titleFa": "عدد ۱۰", "explanationFa": "ده بسته ارسال می‌شود تا آمار دقیق‌تری از packet loss به دست بیاید." },
+        { "part": "192.168.1.1", "role": "argument", "titleFa": "آدرس مودم", "explanationFa": "آدرس IP رایج gateway در شبکه‌های خانگی." }
+      ]
+    }
+  ],
+  "relatedCommands": ["traceroute", "mtr", "dig", "ip", "curl"]
+}

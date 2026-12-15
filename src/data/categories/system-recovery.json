@@ -1,0 +1,436 @@
+{
+  "slug": "system-recovery",
+  "titleFa": "بازیابی سیستم",
+  "titleEn": "System Recovery",
+  "icon": "Wrench",
+  "order": 5,
+  "summaryFa": "راهنمای جامع نجات و بازیابی سیستم لینوکس در زمان بوت نشدن یا خرابی: بوت از فلش نجات، chroot، تعمیر GRUB و initramfs، بازنشانی رمز root، تعمیر فایل‌سیستم و بازیابی اطلاعات.",
+  "difficulty": "advanced",
+  "sections": [
+    {
+      "headingFa": "بوت از رسانه نجات (Live USB)",
+      "tipFa": "پیش از هرگونه تغییر روی دیسک در حال خرابی، ابتدا از آن ایمیج بگیرید. در اکثر بازیابی‌ها روند کار این است: بوت با Live USB، مشاهده دیسک‌ها، مانت یا chroot کردن، تعمیر بخش خراب و ری‌استارت.",
+      "items": [
+        {
+          "titleFa": "رایت ایمیج لینوکس روی فلش USB برای نجات سیستم",
+          "command": "dd if=linux.iso of=/dev/sdc bs=4M status=progress conv=fsync",
+          "explanationFa": "ایمیج یک توزیع زنده (Live ISO) را از سیستم دیگر روی فلش USB می‌نویسد تا با آن سیستم خراب را بوت کنید."
+        }
+      ]
+    },
+    {
+      "headingFa": "مشاهده دیسک‌ها و پارتیشن‌ها",
+      "tipFa": "پیش از مانت کردن هر چیزی، پارتیشن‌ها، نوع فایل‌سیستم و UUID آن‌ها را با lsblk و blkid دقیقاً شناسایی کنید.",
+      "items": [
+        {
+          "titleFa": "نمایش درختی دستگاه‌ها، فایل‌سیستم‌ها و برچسب‌ها",
+          "command": "lsblk -f",
+          "explanationFa": "تمام دیسک‌ها، پارتیشن‌ها، نوع فایل‌سیستم، برچسب و مسیرهای مانت فعلی را به‌صورت درختی نمایش می‌دهد."
+        },
+        {
+          "titleFa": "نمایش UUID و نوع فایل‌سیستم هر پارتیشن",
+          "command": "blkid",
+          "explanationFa": "شناسه یکتای UUID و نوع فایل‌سیستم هر پارتیشن را برای مانت دقیق یا اصلاح fstab چاپ می‌کند."
+        },
+        {
+          "titleFa": "نمایش جدول پارتیشن‌ها و اندازه‌ها",
+          "command": "fdisk -l",
+          "explanationFa": "جدول پارتیشن‌بندی و ظرفیت دقیق تمام دیسک‌های متصل به سیستم را لیست می‌کند."
+        },
+        {
+          "titleFa": "نمایش درخت پارتیشن‌های مانت‌شده فعلی",
+          "command": "findmnt",
+          "explanationFa": "نشان می‌دهد در محیط زنده چه پارتیشن‌هایی به‌صورت خودکار مانت شده‌اند."
+        }
+      ]
+    },
+    {
+      "headingFa": "فعال‌سازی LVM و پارتیشن‌های رمزنگاری‌شده (LUKS)",
+      "tipFa": "پس از باز کردن رمز و فعال‌سازی LVM، ولوم‌ها در مسیر /dev/mapper/ ظاهر می‌شوند و آماده مانت کردن خواهند بود.",
+      "items": [
+        {
+          "titleFa": "باز کردن پارتیشن رمزنگاری‌شده LUKS",
+          "command": "cryptsetup open /dev/sda2 cryptroot",
+          "explanationFa": "پارتیشن رمزنگاری‌شده /dev/sda2 را با وارد کردن رمز عبور در مسیر /dev/mapper/cryptroot باز می‌کند."
+        },
+        {
+          "titleFa": "اسکن گروه‌های حجمی LVM",
+          "command": "vgscan",
+          "explanationFa": "تمامی Volume Groupهای موجود روی دیسک‌ها را شناسایی و در سیستم ثبت می‌کند."
+        },
+        {
+          "titleFa": "فعال‌سازی همه گروه‌های حجمی LVM",
+          "command": "vgchange -ay",
+          "explanationFa": "تمام ولوم‌های منطقی (Logical Volumes) موجود در گروه‌های LVM را فعال می‌کند تا قابل مانت باشند."
+        },
+        {
+          "titleFa": "لیست کردن ولوم‌های منطقی LVM",
+          "command": "lvscan",
+          "explanationFa": "مسیر و وضعیت فعال بودن تمام ولوم‌های منطقی LVM را نمایش می‌دهد."
+        }
+      ]
+    },
+    {
+      "headingFa": "مانت کردن سیستم خراب",
+      "tipFa": "اگر فقط قصد نجات اطلاعات از یک دیسک مشکوک را دارید، آن را فقط‌خواندنی (mount -o ro) مانت کنید تا هیچ نوشتنی روی آن انجام نشود.",
+      "items": [
+        {
+          "titleFa": "مانت کردن پارتیشن ریشه (Root) سیستم",
+          "command": "mount /dev/sda2 /mnt",
+          "explanationFa": "پارتیشن اصلی سیستم‌عامل خراب را روی پوشه /mnt متصل می‌کند."
+        },
+        {
+          "titleFa": "مانت کردن پارتیشن EFI سیستم",
+          "command": "mount /dev/sda1 /mnt/boot/efi",
+          "explanationFa": "پارتیشن بوت UEFI را در جای واقعی خود داخل /mnt مانت می‌کند تا تعمیر بوت‌لودر ممکن شود."
+        }
+      ]
+    },
+    {
+      "headingFa": "ورود به سیستم خراب با chroot",
+      "tipFa": "اتصال /dev، /proc، /sys و /run الزامی است؛ بدون آن‌ها ابزارهایی مثل grub-install و update-initramfs با خطا مواجه می‌شوند.",
+      "items": [
+        {
+          "titleFa": "اتصال بازگشتی /dev به محیط chroot",
+          "command": "mount --rbind /dev /mnt/dev",
+          "explanationFa": "دستگاه‌های سخت‌افزاری سیستم زنده را در دسترس محیط chroot قرار می‌دهد."
+        },
+        {
+          "titleFa": "اتصال بازگشتی /proc به محیط chroot",
+          "command": "mount --rbind /proc /mnt/proc",
+          "explanationFa": "اطلاعات پردازش‌ها و کرنل را به سیستم مانت‌شده متصل می‌کند."
+        },
+        {
+          "titleFa": "اتصال بازگشتی /sys به محیط chroot",
+          "command": "mount --rbind /sys /mnt/sys",
+          "explanationFa": "فایل‌سیستم سخت‌افزاری و متغیرهای EFI کرنل را برای ابزارهای بوت‌لودر فراهم می‌کند."
+        },
+        {
+          "titleFa": "اتصال بازگشتی /run به محیط chroot",
+          "command": "mount --rbind /run /mnt/run",
+          "explanationFa": "داده‌های زمان اجرا و سوکت‌های سیستم را در محیط chroot در دسترس می‌گذارد."
+        },
+        {
+          "titleFa": "ورود به شل سیستم خراب با chroot",
+          "command": "chroot /mnt /bin/bash",
+          "explanationFa": "ریشه سیستم را به /mnt تغییر می‌دهد تا بتوانید ابزارهای خود سیستم خراب (grub، apt، passwd) را اجرا کنید."
+        },
+        {
+          "titleFa": "ورود یک‌مرحله‌ای به chroot در Arch Linux",
+          "command": "arch-chroot /mnt",
+          "explanationFa": "در توزیع آرچ و مشتقات آن، تمام مانت‌های مجازی و ورود به chroot را به‌صورت خودکار در یک دستور انجام می‌دهد."
+        },
+        {
+          "titleFa": "جدا کردن بازگشتی تمام مانت‌ها پس از خروج",
+          "command": "umount -R /mnt",
+          "explanationFa": "پس از خروج (exit) از chroot، تمام پارتیشن‌ها و bind mountها را به ترتیب معکوس و ایمن جدا می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "تعمیر بوت‌لودر (GRUB و UEFI)",
+      "tipFa": "در سیستم‌های BIOS قدیمی، GRUB روی کل دیسک (/dev/sda) نصب می‌شود، نه روی یک پارتیشن (/dev/sda1).",
+      "items": [
+        {
+          "titleFa": "نصب مجدد GRUB برای سیستم‌های BIOS قدیمی",
+          "command": "grub-install /dev/sda",
+          "explanationFa": "بوت‌لودر GRUB را روی MBR دیسک اصلی (/dev/sda) مجدداً نصب می‌کند."
+        },
+        {
+          "titleFa": "نصب مجدد GRUB برای سیستم‌های UEFI",
+          "command": "grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=GRUB",
+          "explanationFa": "بوت‌لودر GRUB را روی پارتیشن EFI نصب کرده و ورودی بوت UEFI ایجاد می‌کند."
+        },
+        {
+          "titleFa": "بازسازی فایل پیکربندی منوی GRUB",
+          "command": "grub-mkconfig -o /boot/grub/grub.cfg",
+          "explanationFa": "کرنل‌های نصب‌شده را شناسایی کرده و فایل منوی بوت GRUB را دوباره تولید می‌کند."
+        },
+        {
+          "titleFa": "به‌روزرسانی منوی GRUB در دبیان و اوبونتو",
+          "command": "update-grub",
+          "explanationFa": "دستور میانبر دبیان و اوبونتو برای اجرای grub-mkconfig و بازسازی لیست بوت."
+        },
+        {
+          "titleFa": "بررسی و مدیریت ورودی‌های بوت UEFI",
+          "command": "efibootmgr -v",
+          "explanationFa": "فهرست کامل ورودی‌های بوت ذخیره‌شده در مادربرد UEFI و ترتیب اجرای آن‌ها را نمایش می‌دهد."
+        }
+      ]
+    },
+    {
+      "headingFa": "بازسازی initramfs",
+      "tipFa": "اگر آپدیت کرنل نیمه‌کاره قطع شد یا هنگام بوت خطای cannot find root device می‌بینید، از داخل chroot تصویر initramfs را بازسازی کنید.",
+      "items": [
+        {
+          "titleFa": "بازسازی initramfs در دبیان و اوبونتو",
+          "command": "update-initramfs -u -k all",
+          "explanationFa": "تصویر اولیه بوت (initramfs) را برای تمام نسخه‌های کرنل نصب‌شده در دبیان و اوبونتو بازسازی می‌کند."
+        },
+        {
+          "titleFa": "بازسازی initramfs در آرچ لینوکس",
+          "command": "mkinitcpio -P",
+          "explanationFa": "تمام presetهای initramfs کرنل را در Arch Linux و مشتقات آن از نو می‌سازد."
+        },
+        {
+          "titleFa": "بازسازی initramfs در فدورا و RHEL",
+          "command": "dracut -f --regenerate-all",
+          "explanationFa": "تصاویر initramfs همه کرنل‌ها را در Fedora، RHEL و Rocky Linux بازسازی می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "حالت نجات و اضطراری (Rescue & Emergency Mode)",
+      "tipFa": "پس از بوت با init=/bin/bash مسیر عادی خاموش شدن وجود ندارد؛ قبل از ریست سخت حتماً sync و mount -o remount,ro / بزنید تا فایل‌سیستم آسیب نبیند.",
+      "items": [
+        {
+          "titleFa": "پارامتر بوت GRUB برای حالت نجات (Rescue)",
+          "command": "systemd.unit=rescue.target",
+          "explanationFa": "با افزودن این پارامتر به خط linux در منوی GRUB (کلید e)، سیستم در حالت تک‌کاربره بالا می‌آید."
+        },
+        {
+          "titleFa": "پارامتر بوت GRUB برای حالت اضطراری (Emergency)",
+          "command": "systemd.unit=emergency.target",
+          "explanationFa": "سیستم را با کمترین سرویس ممکن و فایل‌سیستم ریشه فقط‌خواندنی در یک شل ساده بوت می‌کند."
+        },
+        {
+          "titleFa": "پارامتر بوت GRUB برای شل مستقیم root بدون رمز",
+          "command": "init=/bin/bash",
+          "explanationFa": "سیستم init را به‌کلی دور می‌زند و مستقیماً یک شل Bash با دسترسی root باز می‌کند."
+        },
+        {
+          "titleFa": "تبدیل پارتیشن ریشه به حالت قابل نوشتن",
+          "command": "mount -o remount,rw /",
+          "explanationFa": "پارتیشن ریشه را که در حالت اضطراری فقط‌خواندنی مانت شده، قابل نوشتن (Read-Write) می‌کند."
+        },
+        {
+          "titleFa": "ورود به حالت نجات از سیستم در حال اجرا",
+          "command": "systemctl rescue",
+          "explanationFa": "سرویس‌های غیرضروری را متوقف کرده و سیستم در حال اجرا را به حالت تک‌کاربره نجات می‌برد."
+        },
+        {
+          "titleFa": "ورود به حالت اضطراری از سیستم در حال اجرا",
+          "command": "systemctl emergency",
+          "explanationFa": "تقریباً تمام سرویس‌ها را می‌بندد و یک شل اضطراری حداقل برای تعمیرات بحرانی باز می‌کند."
+        },
+        {
+          "titleFa": "بازگشت به حالت عادی بوت پس از تعمیر",
+          "command": "systemctl default",
+          "explanationFa": "پس از رفع مشکل در حالت rescue یا emergency، ادامه بوت عادی سیستم را اجرا می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "بازنشانی رمز عبور فراموش‌شده root",
+      "tipFa": "در سیستم‌های دارای SELinux (مثل فدورا و RHEL)، پس از تغییر رمز به روش init=/bin/bash حتماً دستور touch /.autorelabel را بزنید تا برچسب‌های امنیتی بازسازی شوند.",
+      "items": [
+        {
+          "titleFa": "ورود به محیط chroot برای تغییر رمز",
+          "command": "chroot /mnt /bin/bash",
+          "explanationFa": "در روش Live USB، پس از مانت کردن سیستم وارد محیط chroot آن می‌شوید."
+        },
+        {
+          "titleFa": "تنظیم رمز عبور جدید root از داخل chroot",
+          "command": "passwd root",
+          "explanationFa": "رمز عبور کاربر مدیر (root) سیستم نصب‌شده را بازنشانی می‌کند."
+        },
+        {
+          "titleFa": "قابل نوشتن کردن ریشه (روش بدون فلش نجات)",
+          "command": "mount -o remount,rw /",
+          "explanationFa": "پس از بوت با init=/bin/bash، پارتیشن ریشه را برای ذخیره رمز جدید قابل نوشتن می‌کند."
+        },
+        {
+          "titleFa": "تغییر رمز root در حالت init=/bin/bash",
+          "command": "passwd root",
+          "explanationFa": "رمز جدیدی برای حساب root روی سیستم ثبت می‌کند."
+        },
+        {
+          "titleFa": "ادامه فرآیند بوت عادی پس از تغییر رمز",
+          "command": "exec /sbin/init",
+          "explanationFa": "کنترل را به فرآیند اصلی init تحویل می‌دهد تا سیستم به‌صورت عادی راه‌اندازی شود."
+        }
+      ]
+    },
+    {
+      "headingFa": "تعمیر فایل‌سیستم (Filesystem Repair)",
+      "tipFa": "هشدار: هرگز fsck را روی یک پارتیشن مانت‌شده و قابل نوشتن اجرا نکنید، چون باعث تخریب شدید داده‌ها می‌شود. همیشه روی پارتیشن آنمانت‌شده اجرا کنید.",
+      "items": [
+        {
+          "titleFa": "بررسی اجباری فایل‌سیستم ext2/3/4 با fsck",
+          "command": "fsck -f /dev/sda2",
+          "explanationFa": "حتی اگر فایل‌سیستم سالم به نظر برسد، بررسی کامل ساختاری روی پارتیشن آنمانت‌شده انجام می‌دهد."
+        },
+        {
+          "titleFa": "تعمیر خودکار فایل‌سیستم ext2/3/4 با e2fsck",
+          "command": "e2fsck -fy /dev/sda2",
+          "explanationFa": "بررسی کامل انجام می‌دهد و به تمام پرسش‌های تعمیر به‌صورت خودکار پاسخ بله (-y) می‌دهد."
+        },
+        {
+          "titleFa": "تعمیر فایل‌سیستم XFS",
+          "command": "xfs_repair /dev/sda2",
+          "explanationFa": "ابزار اختصاصی بررسی و تعمیر خطاهای فایل‌سیستم XFS روی پارتیشن آنمانت‌شده."
+        },
+        {
+          "titleFa": "بررسی فقط‌خواندنی فایل‌سیستم Btrfs",
+          "command": "btrfs check /dev/sda2",
+          "explanationFa": "فایل‌سیستم Btrfs را به‌صورت ایمن و بدون تغییر بررسی می‌کند تا خطاها را گزارش دهد."
+        },
+        {
+          "titleFa": "تعمیر فایل‌سیستم Btrfs (آخرین راه‌حل)",
+          "command": "btrfs check --repair /dev/sda2",
+          "explanationFa": "اقدام به تعمیر فایل‌سیستم Btrfs می‌کند؛ فقط به عنوان آخرین راه‌حل و پس از بکاپ استفاده شود."
+        }
+      ]
+    },
+    {
+      "headingFa": "اصلاح فایل خراب /etc/fstab",
+      "tipFa": "در فایل /etc/fstab همیشه دیسک‌ها را با UUID (از خروجی blkid) مشخص کنید نه /dev/sdX؛ زیرا نام دیسک‌ها ممکن است بین بوت‌ها تغییر کند.",
+      "items": [
+        {
+          "titleFa": "قابل نوشتن کردن ریشه برای ویرایش fstab",
+          "command": "mount -o remount,rw /",
+          "explanationFa": "در حالت emergency mode، امکان ویرایش فایل /etc/fstab را فراهم می‌کند."
+        },
+        {
+          "titleFa": "افزودن گزینه nofail در /etc/fstab",
+          "command": "UUID=... /data ext4 defaults,nofail 0 2",
+          "explanationFa": "نمونه خط استاندارد fstab با گزینه nofail تا نبودن یک دیسک جانبی مانع بوت سیستم نشود."
+        },
+        {
+          "titleFa": "آزمایش تمام ورودی‌های fstab پیش از ری‌استارت",
+          "command": "mount -a",
+          "explanationFa": "همه خطوط تعریف‌شده در /etc/fstab را مانت می‌کند تا از نبودن خطای نگارشی مطمئن شوید."
+        },
+        {
+          "titleFa": "اعتبارسنجی دقیق ساختار /etc/fstab",
+          "command": "findmnt --verify",
+          "explanationFa": "فایل /etc/fstab را از نظر سینتکس، گزینه‌ها و وجود دستگاه‌ها بررسی و خطاها را گزارش می‌دهد."
+        }
+      ]
+    },
+    {
+      "headingFa": "تعمیر وضعیت بسته‌های خراب (Package State)",
+      "tipFa": "اگر آپگرید سیستم وسط کار قطع شد و بسته‌ها نیمه‌کاره ماندند، این دستورات را داخل chroot یا شل سیستم اجرا کنید.",
+      "items": [
+        {
+          "titleFa": "تکمیل پیکربندی بسته‌های نیمه‌کاره در دبیان/اوبونتو",
+          "command": "dpkg --configure -a",
+          "explanationFa": "پیکربندی تمام بسته‌هایی را که نصب یا آپدیت آن‌ها نیمه‌کاره رها شده است تکمیل می‌کند."
+        },
+        {
+          "titleFa": "رفع وابستگی‌های شکسته در APT",
+          "command": "apt --fix-broken install",
+          "explanationFa": "بسته‌های خراب و وابستگی‌های ناقص را در دبیان و اوبونتو به‌صورت خودکار اصلاح می‌کند."
+        },
+        {
+          "titleFa": "بررسی سلامت پایگاه داده بسته‌ها در فدورا/RHEL",
+          "command": "dnf check",
+          "explanationFa": "مشکلات وابستگی، تکرار یا خرابی در بسته‌های نصب‌شده توسط DNF را شناسایی می‌کند."
+        },
+        {
+          "titleFa": "همگام‌سازی مجدد بسته‌های توزیع در فدورا/RHEL",
+          "command": "dnf distro-sync",
+          "explanationFa": "بسته‌های نصب‌شده را با آخرین نسخه‌های سازگار مخازن رسمی همگام‌سازی می‌کند."
+        },
+        {
+          "titleFa": "بازسازی دیتابیس خراب RPM",
+          "command": "rpm --rebuilddb",
+          "explanationFa": "در صورت خرابی پایگاه داده بسته‌های RPM و خطا دادن rpm یا dnf، آن را از نو می‌سازد."
+        }
+      ]
+    },
+    {
+      "headingFa": "عیب‌یابی با لاگ‌های سیستم",
+      "items": [
+        {
+          "titleFa": "نمایش لاگ بوت فعلی همراه با توضیحات خطا",
+          "command": "journalctl -xb",
+          "explanationFa": "لاگ‌های بوت جاری را همراه با راهنما و توضیحات تکمیلی برای خطاها نمایش می‌دهد."
+        },
+        {
+          "titleFa": "مشاهده خطاهای بوت قبلی (بوت ناموفق)",
+          "command": "journalctl -b -1 -p err",
+          "explanationFa": "فقط پیام‌های خطا (err) مربوط به بوت قبلی سیستم را برای پیدا کردن علت کرش نشان می‌دهد."
+        },
+        {
+          "titleFa": "خواندن لاگ‌های سیستم خراب از روی Live USB",
+          "command": "journalctl -D /mnt/var/log/journal -xb",
+          "explanationFa": "به جای لاگ‌های فلش زنده، لاگ‌های ذخیره‌شده روی دیسک سیستم خراب را بررسی می‌کند."
+        },
+        {
+          "titleFa": "فیلتر کردن خطاها و هشدارهای کرنل",
+          "command": "dmesg --level=err,warn",
+          "explanationFa": "فقط خطاها و هشدارهای سخت‌افزاری و درایوری کرنل را که ممکن است باعث کرش شوند نمایش می‌دهد."
+        }
+      ]
+    },
+    {
+      "headingFa": "بررسی سلامت دیسک (Disk Health)",
+      "tipFa": "اگر در خروجی smartctl -a خطاهایی مثل Reallocated_Sector_Ct یا Current_Pending_Sector دیدید، فوراً با ddrescue از دیسک ایمیج بگیرید و آن را تعویض کنید.",
+      "items": [
+        {
+          "titleFa": "بررسی سریع وضعیت کلی سلامت دیسک (SMART)",
+          "command": "smartctl -H /dev/sda",
+          "explanationFa": "نتیجه سریع PASSED یا FAILED سلامت سخت‌افزاری هارد یا SSD را گزارش می‌دهد."
+        },
+        {
+          "titleFa": "نمایش تمام آمارها و خطاهای SMART دیسک",
+          "command": "smartctl -a /dev/sda",
+          "explanationFa": "جزئیات کامل دما، ساعات کارکرد، سکتورهای خراب و لاگ خطاهای سخت‌افزاری دیسک را چاپ می‌کند."
+        },
+        {
+          "titleFa": "اجرای تست کوتاه خودآزمایی دیسک",
+          "command": "smartctl -t short /dev/sda",
+          "explanationFa": "یک تست سریع (حدود ۲ دقیقه‌ای) داخلی روی دیسک اجرا می‌کند تا سلامت آن را بسنجد."
+        },
+        {
+          "titleFa": "اسکن سطح دیسک برای یافتن بدسکتور (فقط‌خواندنی)",
+          "command": "badblocks -sv /dev/sda",
+          "explanationFa": "سکتورهای غیرقابل‌خواندن دیسک را بدون پاک کردن اطلاعات (حالت غیرمخرب) شناسایی می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "بازیابی فایل‌ها و پارتیشن‌های پاک‌شده",
+      "tipFa": "به محض اینکه متوجه حذف تصادفی فایل‌ها شدید، پارتیشن را آنمانت یا سیستم را خاموش کنید؛ هر نوشتن جدید می‌تواند بلاک‌های قابل بازیابی را بازنویسی کند.",
+      "items": [
+        {
+          "titleFa": "تعمیر جدول پارتیشن و بازیابی پارتیشن‌های حذف‌شده",
+          "command": "testdisk /dev/sda",
+          "explanationFa": "ابزار تعاملی قدرتمند برای بازسازی جدول پارتیشن آسیب‌دیده و برگرداندن پارتیشن‌های پاک‌شده."
+        },
+        {
+          "titleFa": "بازیابی فایل‌ها بر اساس امضای فایل (حتی پس از فرمت)",
+          "command": "photorec /dev/sda",
+          "explanationFa": "بدون وابستگی به فایل‌سیستم، اسناد، عکس‌ها و فایل‌ها را بر اساس ساختار باینری آن‌ها بازیابی می‌کند."
+        },
+        {
+          "titleFa": "بازیابی فایل‌های تازه حذف‌شده در ext3/ext4",
+          "command": "extundelete /dev/sda2 --restore-all",
+          "explanationFa": "با استفاده از ژورنال فایل‌سیستم ext3 یا ext4، فایل‌هایی را که به‌تازگی حذف شده‌اند برمی‌گرداند."
+        }
+      ]
+    },
+    {
+      "headingFa": "آخرین راه‌حل: نجات داده و نصب مجدد",
+      "tipFa": "وقتی سیستم به شدت آسیب دیده، گرفتن ایمیج با ddrescue، استخراج فایل‌های مهم و نصب تمیز سیستم‌عامل معمولاً سریع‌تر و امن‌تر است.",
+      "items": [
+        {
+          "titleFa": "ایمیج‌گیری مقاوم در برابر خطا از دیسک خراب",
+          "command": "ddrescue /dev/sda rescue.img rescue.map",
+          "explanationFa": "ابتدا بخش‌های سالم دیسک در حال مرگ را کپی می‌کند و با ذخیره نقشه (map)، بعداً روی بخش‌های خراب تلاش مجدد می‌کند."
+        },
+        {
+          "titleFa": "اتصال فایل ایمیج دیسک به دستگاه Loop با پارتیشن‌ها",
+          "command": "losetup -rfP --show rescue.img",
+          "explanationFa": "فایل ایمیج را به‌صورت فقط‌خواندنی به یک دستگاه loop متصل کرده و پارتیشن‌های داخل آن را در دسترس می‌گذارد."
+        },
+        {
+          "titleFa": "مانت فقط‌خواندنی پارتیشن از داخل فایل ایمیج",
+          "command": "mount -o ro /dev/loop0p2 /mnt",
+          "explanationFa": "پارتیشن مورد نظر از ایمیج نجات‌یافته را روی /mnt مانت می‌کند تا فایل‌هایتان را با آرامش کپی کنید."
+        }
+      ]
+    }
+  ]
+}

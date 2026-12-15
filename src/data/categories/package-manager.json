@@ -1,0 +1,582 @@
+{
+  "slug": "package-manager",
+  "titleFa": "مدیریت بسته‌ها",
+  "titleEn": "Package manager",
+  "icon": "Package",
+  "order": 16,
+  "summaryFa": "مرجع کامل نصب، حذف، جستجو، به‌روزرسانی و مدیریت بسته‌های نرم‌افزاری در تمام توزیع‌های لینوکس (apt، dnf، yum، pacman، zypper، emerge، apk، pkg، nix، snap و flatpak).",
+  "difficulty": "beginner",
+  "sections": [
+    {
+      "headingFa": "نصب بسته از مخازن رسمی",
+      "tipFa": "هر خانواده توزیع مدیر بسته خود را دارد: Debian/Ubuntu (apt، dpkg)، Fedora/RHEL (dnf، yum، rpm)، Arch (pacman)، openSUSE (zypper)، Gentoo (emerge)، Alpine (apk)، FreeBSD/Termux (pkg)، NixOS (nix) و فرمت‌های مستقل از توزیع (snap، flatpak). بیشتر عملیات نصب و حذف نیازمند sudo هستند.",
+      "items": [
+        {
+          "titleFa": "نصب بسته در Debian و Ubuntu (apt)",
+          "command": "apt install [packageName]",
+          "explanationFa": "بسته مورد نظر و وابستگی‌های آن را از مخازن apt دانلود و نصب می‌کند."
+        },
+        {
+          "titleFa": "نصب بسته در Fedora و RHEL (dnf)",
+          "command": "dnf install [packageName]",
+          "explanationFa": "بسته را با مدیر بسته مدرن dnf (جایگزین yum) نصب می‌کند."
+        },
+        {
+          "titleFa": "نصب بسته در CentOS/RHEL قدیمی (yum)",
+          "command": "yum install [packageName]",
+          "explanationFa": "بسته نرم‌افزاری را با ابزار کلاسیک yum نصب می‌کند."
+        },
+        {
+          "titleFa": "نصب بسته در Arch و Manjaro (pacman)",
+          "command": "pacman -S [packageName]",
+          "explanationFa": "بسته را از مخازن رسمی Arch همگام‌سازی و نصب می‌کند."
+        },
+        {
+          "titleFa": "نصب بسته در openSUSE (zypper)",
+          "command": "zypper install [packageName]",
+          "explanationFa": "بسته مورد نظر را در توزیع openSUSE نصب می‌کند."
+        },
+        {
+          "titleFa": "نصب بسته از سورس در Gentoo (emerge)",
+          "command": "emerge -av [packageName]",
+          "explanationFa": "بسته را با نمایش جزئیات (-v) و پرسیدن تایید قبل از نصب (-a) در Gentoo کامپایل و نصب می‌کند."
+        },
+        {
+          "titleFa": "نصب بسته در Alpine Linux (apk)",
+          "command": "apk add [packageName]",
+          "explanationFa": "بسته را در توزیع سبک Alpine (بسیار پرکاربرد در کانتینرهای Docker) نصب می‌کند."
+        },
+        {
+          "titleFa": "نصب بسته در FreeBSD و Termux (pkg)",
+          "command": "pkg install [packageName]",
+          "explanationFa": "بسته را با مدیر بسته pkg نصب می‌کند."
+        },
+        {
+          "titleFa": "نصب بسته با Nix",
+          "command": "nix profile install nixpkgs#[packageName]",
+          "explanationFa": "بسته را از مخزن nixpkgs در پروفایل کاربری Nix نصب می‌کند."
+        },
+        {
+          "titleFa": "نصب برنامه با Snap",
+          "command": "snap install [packageName]",
+          "explanationFa": "بسته مستقل از توزیع را از فروشگاه Snap نصب می‌کند."
+        },
+        {
+          "titleFa": "نصب برنامه با Flatpak",
+          "command": "flatpak install [remote] [packageName]",
+          "explanationFa": "برنامه Flatpak را از مخزن ریموت مشخص‌شده (معمولاً flathub) نصب می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "نصب بسته از فایل محلی",
+      "tipFa": "در دبیان و اوبونتو استفاده از apt install ./package.deb بهتر از dpkg -i است؛ زیرا apt وابستگی‌های کمبود را به‌طور خودکار نصب می‌کند اما dpkg خیر.",
+      "items": [
+        {
+          "titleFa": "نصب فایل .deb با dpkg",
+          "command": "dpkg -i [package.deb]",
+          "explanationFa": "فایل بسته دبیان را مستقیم نصب می‌کند (بدون دانلود خودکار وابستگی‌ها)."
+        },
+        {
+          "titleFa": "نصب فایل .deb با apt (همراه با حل وابستگی‌ها)",
+          "command": "apt install ./[package.deb]",
+          "explanationFa": "فایل محلی .deb را نصب کرده و در صورت نیاز وابستگی‌های آن را از مخازن می‌گیرد."
+        },
+        {
+          "titleFa": "نصب فایل .rpm با dnf",
+          "command": "dnf install [package.rpm]",
+          "explanationFa": "فایل محلی .rpm را همراه با رفع خودکار وابستگی‌ها نصب می‌کند."
+        },
+        {
+          "titleFa": "نصب فایل .rpm با rpm",
+          "command": "rpm -i [package.rpm]",
+          "explanationFa": "بسته .rpm را به‌صورت مستقیم و سطح‌پایین نصب می‌کند."
+        },
+        {
+          "titleFa": "نصب بسته محلی در Arch (pacman)",
+          "command": "pacman -U [package.pkg.tar.zst]",
+          "explanationFa": "فایل بسته محلی آرچ لینوکس را روی سیستم نصب می‌کند."
+        },
+        {
+          "titleFa": "نصب برنامه از فایل flatpakref",
+          "command": "flatpak install [package.flatpakref]",
+          "explanationFa": "برنامه را از روی فایل ارجاع محلی Flatpak نصب می‌کند."
+        },
+        {
+          "titleFa": "نصب فایل محلی .txz در FreeBSD (pkg)",
+          "command": "pkg add [package.txz]",
+          "explanationFa": "فایل بسته محلی .txz را با دستور pkg اضافه می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "حذف بسته و پاک‌سازی وابستگی‌های اضافی",
+      "tipFa": "دستور apt purge علاوه بر خود بسته، فایل‌های تنظیمات سیستمی آن را هم پاک می‌کند. در Arch، فلگ pacman -Rs بسته را همراه با وابستگی‌هایی که هیچ برنامه دیگری نیاز ندارد حذف می‌کند.",
+      "items": [
+        {
+          "titleFa": "حذف بسته در Debian/Ubuntu (apt)",
+          "command": "apt remove [packageName]",
+          "explanationFa": "بسته را حذف می‌کند ولی فایل‌های تنظیمات آن را نگه می‌دارد."
+        },
+        {
+          "titleFa": "حذف بسته در Fedora/RHEL (dnf)",
+          "command": "dnf remove [packageName]",
+          "explanationFa": "بسته و وابستگی‌های بلااستفاده آن را با dnf حذف می‌کند."
+        },
+        {
+          "titleFa": "حذف بسته با yum",
+          "command": "yum remove [packageName]",
+          "explanationFa": "بسته مورد نظر را از سیستم‌های مبتنی بر yum پاک می‌کند."
+        },
+        {
+          "titleFa": "حذف بسته و وابستگی‌های بلااستفاده در Arch (pacman)",
+          "command": "pacman -Rs [packageName]",
+          "explanationFa": "بسته و تمام وابستگی‌های یتیم‌شده آن را حذف می‌کند."
+        },
+        {
+          "titleFa": "حذف بسته در openSUSE (zypper)",
+          "command": "zypper remove [packageName]",
+          "explanationFa": "بسته مشخص‌شده را از سیستم حذف می‌کند."
+        },
+        {
+          "titleFa": "حذف ایمن بسته در Gentoo (emerge)",
+          "command": "emerge --depclean [packageName]",
+          "explanationFa": "بسته را تنها در صورتی حذف می‌کند که بسته دیگری به آن وابسته نباشد."
+        },
+        {
+          "titleFa": "حذف بسته در Alpine (apk)",
+          "command": "apk del [packageName]",
+          "explanationFa": "بسته را از سیستم Alpine Linux حذف می‌کند."
+        },
+        {
+          "titleFa": "حذف بسته در FreeBSD/Termux (pkg)",
+          "command": "pkg delete [packageName]",
+          "explanationFa": "بسته نصب‌شده را با pkg پاک می‌کند."
+        },
+        {
+          "titleFa": "حذف بسته از پروفایل Nix",
+          "command": "nix profile remove [packageName]",
+          "explanationFa": "بسته را از محیط کاربری Nix حذف می‌کند."
+        },
+        {
+          "titleFa": "حذف برنامه Snap",
+          "command": "snap remove [packageName]",
+          "explanationFa": "بسته Snap را از سیستم پاک می‌کند."
+        },
+        {
+          "titleFa": "حذف برنامه Flatpak",
+          "command": "flatpak uninstall [packageName]",
+          "explanationFa": "برنامه Flatpak نصب‌شده را حذف می‌کند."
+        },
+        {
+          "titleFa": "پاک‌سازی وابستگی‌های بلااستفاده (apt)",
+          "command": "apt autoremove",
+          "explanationFa": "بسته‌هایی را که قبلاً به‌عنوان وابستگی نصب شده بودند و دیگر نیازی به آن‌ها نیست حذف می‌کند."
+        },
+        {
+          "titleFa": "پاک‌سازی وابستگی‌های بلااستفاده (dnf)",
+          "command": "dnf autoremove",
+          "explanationFa": "وابستگی‌های اضافی باقی‌مانده روی سیستم Fedora/RHEL را پاک می‌کند."
+        },
+        {
+          "titleFa": "نمایش بسته‌های یتیم و بلااستفاده در Arch",
+          "command": "pacman -Qdtq",
+          "explanationFa": "لیست بسته‌هایی را که دیگر هیچ برنامه‌ای به آن‌ها نیاز ندارد نمایش می‌دهد."
+        },
+        {
+          "titleFa": "پاک‌سازی نسخه‌های قدیمی و زباله‌روبی Nix",
+          "command": "nix-collect-garbage -d",
+          "explanationFa": "نسل‌های قدیمی پروفایل و بسته‌های بلااستفاده در Nix Store را برای آزادسازی فضا پاک می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "جستجوی بسته‌ها",
+      "items": [
+        {
+          "titleFa": "جستجو در مخازن apt",
+          "command": "apt search [query]",
+          "explanationFa": "بسته‌هایی را که نام یا توضیحاتشان با عبارت جستجو مطابقت دارد پیدا می‌کند."
+        },
+        {
+          "titleFa": "جستجو با apt-cache",
+          "command": "apt-cache search [query]",
+          "explanationFa": "روش کلاسیک جستجو در کش بسته‌های Debian/Ubuntu."
+        },
+        {
+          "titleFa": "جستجو در مخازن dnf",
+          "command": "dnf search [query]",
+          "explanationFa": "بسته‌های مرتبط با عبارت جستجو را در مخازن Fedora/RHEL پیدا می‌کند."
+        },
+        {
+          "titleFa": "جستجو در مخازن yum",
+          "command": "yum search [query]",
+          "explanationFa": "بسته‌ها را در سیستم‌های مبتنی بر yum جستجو می‌کند."
+        },
+        {
+          "titleFa": "جستجو در مخازن Arch (pacman)",
+          "command": "pacman -Ss [query]",
+          "explanationFa": "نام و توضیحات بسته‌های موجود در مخازن همگام‌سازی‌شده Arch را می‌گردد."
+        },
+        {
+          "titleFa": "جستجو در openSUSE (zypper)",
+          "command": "zypper search [query]",
+          "explanationFa": "بسته‌های مطابق با کلیدواژه را در openSUSE فهرست می‌کند."
+        },
+        {
+          "titleFa": "جستجو در Gentoo (emerge)",
+          "command": "emerge -S [query]",
+          "explanationFa": "نام و توضیحات بسته‌ها را در درخت Portage جستجو می‌کند."
+        },
+        {
+          "titleFa": "جستجو در Alpine (apk)",
+          "command": "apk search [query]",
+          "explanationFa": "بسته‌های موجود در مخازن Alpine را جستجو می‌کند."
+        },
+        {
+          "titleFa": "جستجو در FreeBSD/Termux (pkg)",
+          "command": "pkg search [query]",
+          "explanationFa": "بسته‌های مطابق با عبارت را در مخزن pkg پیدا می‌کند."
+        },
+        {
+          "titleFa": "جستجو در مخزن nixpkgs (Nix)",
+          "command": "nix search nixpkgs [query]",
+          "explanationFa": "بسته‌ها را در مخزن گسترده nixpkgs جستجو می‌کند."
+        },
+        {
+          "titleFa": "جستجو در فروشگاه Snap",
+          "command": "snap find [query]",
+          "explanationFa": "برنامه‌های موجود در مخزن Snap را جستجو می‌کند."
+        },
+        {
+          "titleFa": "جستجو در مخازن Flatpak",
+          "command": "flatpak search [query]",
+          "explanationFa": "برنامه‌های قابل نصب از طریق Flatpak (مانند Flathub) را پیدا می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "مشاهده اطلاعات یک بسته",
+      "items": [
+        {
+          "titleFa": "مشاهده اطلاعات بسته با apt",
+          "command": "apt show [packageName]",
+          "explanationFa": "نسخه، حجم، وابستگی‌ها و توضیحات کامل بسته را نشان می‌دهد."
+        },
+        {
+          "titleFa": "مشاهده اطلاعات بسته با apt-cache",
+          "command": "apt-cache show [packageName]",
+          "explanationFa": "جزئیات کامل فراداده بسته را از کش apt نمایش می‌دهد."
+        },
+        {
+          "titleFa": "مشاهده وضعیت بسته نصب‌شده با dpkg",
+          "command": "dpkg -s [packageName]",
+          "explanationFa": "اطلاعات و وضعیت نصب یک بسته دبیان روی سیستم را نشان می‌دهد."
+        },
+        {
+          "titleFa": "مشاهده اطلاعات بسته با dnf",
+          "command": "dnf info [packageName]",
+          "explanationFa": "مشخصات کامل بسته را در Fedora/RHEL نمایش می‌دهد."
+        },
+        {
+          "titleFa": "مشاهده اطلاعات بسته با yum",
+          "command": "yum info [packageName]",
+          "explanationFa": "توضیحات و نسخه بسته را در سیستم‌های مبتنی بر yum نشان می‌دهد."
+        },
+        {
+          "titleFa": "مشاهده اطلاعات بسته در Arch (pacman)",
+          "command": "pacman -Si [packageName]",
+          "explanationFa": "جزئیات کامل یک بسته را از مخازن رسمی Arch نمایش می‌دهد."
+        },
+        {
+          "titleFa": "مشاهده اطلاعات بسته در openSUSE (zypper)",
+          "command": "zypper info [packageName]",
+          "explanationFa": "نسخه، مخزن و توضیحات بسته را در openSUSE چاپ می‌کند."
+        },
+        {
+          "titleFa": "مشاهده اطلاعات بسته در Alpine (apk)",
+          "command": "apk info [packageName]",
+          "explanationFa": "خلاصه اطلاعات بسته را در Alpine Linux نشان می‌دهد."
+        },
+        {
+          "titleFa": "مشاهده اطلاعات بسته با pkg",
+          "command": "pkg info [packageName]",
+          "explanationFa": "جزئیات بسته نصب‌شده را در FreeBSD/Termux نمایش می‌دهد."
+        },
+        {
+          "titleFa": "مشاهده اطلاعات بسته Snap",
+          "command": "snap info [packageName]",
+          "explanationFa": "کانال‌های انتشار، نسخه و توضیحات برنامه Snap را نشان می‌دهد."
+        },
+        {
+          "titleFa": "مشاهده اطلاعات بسته پایتون (pip)",
+          "command": "pip show [packageName]",
+          "explanationFa": "نسخه، محل نصب و وابستگی‌های یک پکیج پایتون نصب‌شده را نمایش می‌دهد."
+        }
+      ]
+    },
+    {
+      "headingFa": "به‌روزرسانی فهرست بسته‌ها",
+      "tipFa": "این دستورات فقط لیست آخرین نسخه‌های موجود در مخازن را تازه‌سازی می‌کنند و هیچ بسته‌ای نصب یا ارتقا نمی‌دهند. در Arch از checkupdates (از بسته pacman-contrib) استفاده کنید تا بدون ایجاد وضعیت نیمه‌همگام (partial upgrade)، آپدیت‌های جدید را ببینید.",
+      "items": [
+        {
+          "titleFa": "تازه‌سازی فهرست مخازن در Debian/Ubuntu (apt)",
+          "command": "apt update",
+          "explanationFa": "آخرین لیست بسته‌ها و نسخه‌ها را از سرورهای مخازن apt دریافت می‌کند."
+        },
+        {
+          "titleFa": "بررسی آپدیت‌های موجود در Fedora/RHEL (dnf)",
+          "command": "dnf check-update",
+          "explanationFa": "کش مخازن را به‌روز کرده و بسته‌های دارای نسخه جدید را فهرست می‌کند."
+        },
+        {
+          "titleFa": "بررسی آپدیت‌های موجود با yum",
+          "command": "yum check-update",
+          "explanationFa": "بسته‌های قابل ارتقا را در سیستم‌های yum بررسی و نمایش می‌دهد."
+        },
+        {
+          "titleFa": "تازه‌سازی مخازن در openSUSE (zypper)",
+          "command": "zypper refresh",
+          "explanationFa": "اطلاعات تمام مخازن فعال openSUSE را به‌روزرسانی می‌کند."
+        },
+        {
+          "titleFa": "همگام‌سازی درخت بسته‌ها در Gentoo (emerge)",
+          "command": "emerge --sync",
+          "explanationFa": "مخزن Portage را با آخرین نسخه‌های بسته‌های Gentoo همگام می‌کند."
+        },
+        {
+          "titleFa": "تازه‌سازی فهرست بسته‌ها در Alpine (apk)",
+          "command": "apk update",
+          "explanationFa": "ایندکس مخازن Alpine Linux را به‌روزرسانی می‌کند."
+        },
+        {
+          "titleFa": "تازه‌سازی مخازن با pkg",
+          "command": "pkg update",
+          "explanationFa": "کاتالوگ بسته‌های مخزن pkg را به‌روزرسانی می‌کند."
+        },
+        {
+          "titleFa": "به‌روزرسانی کانال‌های Nix",
+          "command": "nix-channel --update",
+          "explanationFa": "آخرین اطلاعات کانال‌های اشتراک‌گرفته‌شده Nix را دریافت می‌کند."
+        },
+        {
+          "titleFa": "بررسی امن آپدیت‌های منتظر در Arch",
+          "command": "checkupdates",
+          "explanationFa": "با کپی موقت پایگاه‌داده pacman، بسته‌های نیازمند آپدیت را بدون تغییر پایگاه‌داده اصلی نشان می‌دهد."
+        }
+      ]
+    },
+    {
+      "headingFa": "ارتقای بسته‌های نصب‌شده",
+      "tipFa": "در Arch Linux همیشه همگام‌سازی و ارتقا را با هم (pacman -Syu) انجام دهید؛ اجرای pacman -Sy و سپس نصب تک‌تک بسته‌ها می‌تواند سیستم را دچار خرابی (partial upgrade) کند.",
+      "items": [
+        {
+          "titleFa": "ارتقای تمام بسته‌ها در Debian/Ubuntu (apt)",
+          "command": "apt upgrade",
+          "explanationFa": "تمام بسته‌های نصب‌شده را به آخرین نسخه‌های موجود ارتقا می‌دهد."
+        },
+        {
+          "titleFa": "ارتقای سیستم در Fedora/RHEL (dnf)",
+          "command": "dnf upgrade",
+          "explanationFa": "همه بسته‌های نصب‌شده را با dnf به جدیدترین نسخه به‌روزرسانی می‌کند."
+        },
+        {
+          "titleFa": "ارتقای بسته‌ها با yum",
+          "command": "yum update",
+          "explanationFa": "تمام بسته‌های سیستم را در توزیع‌های مبتنی بر yum ارتقا می‌دهد."
+        },
+        {
+          "titleFa": "همگام‌سازی و ارتقای کامل سیستم در Arch",
+          "command": "pacman -Syu",
+          "explanationFa": "ابتدا پایگاه‌داده مخازن را همگام کرده و سپس کل سیستم را به‌روزرسانی می‌کند."
+        },
+        {
+          "titleFa": "ارتقای بسته‌ها در openSUSE (zypper)",
+          "command": "zypper update",
+          "explanationFa": "بسته‌های نصب‌شده را به نسخه‌های جدیدتر در مخازن فعلی ارتقا می‌دهد."
+        },
+        {
+          "titleFa": "ارتقای کامل سیستم در Gentoo (emerge)",
+          "command": "emerge -avuDN @world",
+          "explanationFa": "تمام بسته‌های سیستم و وابستگی‌های عمیق آن‌ها را با پرسیدن تایید به‌روزرسانی می‌کند."
+        },
+        {
+          "titleFa": "ارتقای بسته‌ها در Alpine (apk)",
+          "command": "apk upgrade",
+          "explanationFa": "تمام بسته‌های نصب‌شده در Alpine Linux را ارتقا می‌دهد."
+        },
+        {
+          "titleFa": "ارتقای بسته‌ها با pkg",
+          "command": "pkg upgrade",
+          "explanationFa": "بسته‌های نصب‌شده در FreeBSD/Termux را به آخرین نسخه به‌روزرسانی می‌کند."
+        },
+        {
+          "titleFa": "به‌روزرسانی تمام برنامه‌های Snap",
+          "command": "snap refresh",
+          "explanationFa": "همه بسته‌های Snap نصب‌شده را به جدیدترین نسخه ارتقا می‌دهد."
+        },
+        {
+          "titleFa": "به‌روزرسانی تمام برنامه‌های Flatpak",
+          "command": "flatpak update",
+          "explanationFa": "همه برنامه‌ها و زمان‌های اجرای (runtime) Flatpak را به‌روزرسانی می‌کند."
+        },
+        {
+          "titleFa": "ارتقای تمام بسته‌های پروفایل Nix",
+          "command": "nix profile upgrade --all",
+          "explanationFa": "تمام بسته‌های نصب‌شده در پروفایل Nix را به نسخه جدید ارتقا می‌دهد."
+        },
+        {
+          "titleFa": "بازسازی و ارتقای سیستم در NixOS",
+          "command": "nixos-rebuild switch --upgrade",
+          "explanationFa": "آخرین کانال را دریافت کرده و تنظیمات /etc/nixos/configuration.nix را روی سیستم اعمال می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "تشخیص مالک فایل و لیست فایل‌های یک بسته",
+      "items": [
+        {
+          "titleFa": "یافتن بسته مالک یک فایل در Debian/Ubuntu",
+          "command": "dpkg -S /usr/bin/[file]",
+          "explanationFa": "مشخص می‌کند فایل مورد نظر توسط کدام بسته نصب شده است."
+        },
+        {
+          "titleFa": "یافتن بسته ارائه‌دهنده یک فایل در Fedora/RHEL (dnf)",
+          "command": "dnf provides /usr/bin/[file]",
+          "explanationFa": "پیدا می‌کند کدام بسته (نصب‌شده یا در مخازن) فایل مشخص‌شده را فراهم می‌کند."
+        },
+        {
+          "titleFa": "یافتن بسته مالک فایل نصب‌شده با rpm",
+          "command": "rpm -qf /usr/bin/[file]",
+          "explanationFa": "نام بسته RPM را که فایل مشخص‌شده متعلق به آن است نشان می‌دهد."
+        },
+        {
+          "titleFa": "یافتن بسته مالک یک فایل در Arch (pacman)",
+          "command": "pacman -Qo /usr/bin/[file]",
+          "explanationFa": "مشخص می‌کند کدام بسته نصب‌شده مالک فایل مورد نظر است."
+        },
+        {
+          "titleFa": "نمایش تمام فایل‌های نصب‌شده توسط یک بسته (dpkg)",
+          "command": "dpkg -L [packageName]",
+          "explanationFa": "مسیر تمام فایل‌هایی را که یک بسته روی سیستم قرار داده فهرست می‌کند."
+        },
+        {
+          "titleFa": "نمایش فایل‌های نصب‌شده توسط یک بسته (rpm)",
+          "command": "rpm -ql [packageName]",
+          "explanationFa": "فهرست کامل فایل‌های متعلق به یک بسته RPM نصب‌شده را چاپ می‌کند."
+        },
+        {
+          "titleFa": "نمایش فایل‌های نصب‌شده توسط یک بسته در Arch",
+          "command": "pacman -Ql [packageName]",
+          "explanationFa": "مسیر تمام فایل‌های نصب‌شده توسط بسته مورد نظر را نمایش می‌دهد."
+        }
+      ]
+    },
+    {
+      "headingFa": "افزودن مخزن نرم‌افزاری جدید",
+      "items": [
+        {
+          "titleFa": "افزودن مخزن PPA در اوبونتو",
+          "command": "add-apt-repository ppa:[userName]/[ppaName]",
+          "explanationFa": "یک مخزن شخصی (PPA) را به لیست منابع apt اضافه می‌کند."
+        },
+        {
+          "titleFa": "افزودن مخزن جدید در Fedora/RHEL (dnf)",
+          "command": "dnf config-manager --add-repo [url]",
+          "explanationFa": "آدرس مخزن جدید را به پیکربندی dnf اضافه می‌کند."
+        },
+        {
+          "titleFa": "افزودن مخزن جدید در CentOS/RHEL (yum)",
+          "command": "yum-config-manager --add-repo [url]",
+          "explanationFa": "فایل مخزن جدید را به تنظیمات yum اضافه می‌کند."
+        },
+        {
+          "titleFa": "افزودن مخزن جدید در openSUSE (zypper)",
+          "command": "zypper addrepo [url] [alias]",
+          "explanationFa": "مخزن جدیدی با نام مستعار دلخواه به zypper معرفی می‌کند."
+        },
+        {
+          "titleFa": "افزودن مخزن Flathub به Flatpak",
+          "command": "flatpak remote-add flathub https://flathub.org/repo/flathub.flatpakrepo",
+          "explanationFa": "بزرگ‌ترین مخزن برنامه‌های Flatpak یعنی Flathub را به سیستم اضافه می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "مشاهده لیست بسته‌های نصب‌شده",
+      "items": [
+        {
+          "titleFa": "لیست بسته‌های نصب‌شده با apt",
+          "command": "apt list --installed",
+          "explanationFa": "تمام بسته‌های نصب‌شده در Debian/Ubuntu را همراه با نسخه نمایش می‌دهد."
+        },
+        {
+          "titleFa": "لیست بسته‌های نصب‌شده با dpkg",
+          "command": "dpkg -l",
+          "explanationFa": "جدول کامل تمام بسته‌های ثبت‌شده در سیستم dpkg را چاپ می‌کند."
+        },
+        {
+          "titleFa": "لیست بسته‌های نصب‌شده با dnf",
+          "command": "dnf list installed",
+          "explanationFa": "فهرست بسته‌های نصب‌شده را در Fedora/RHEL نمایش می‌دهد."
+        },
+        {
+          "titleFa": "لیست تمام بسته‌های RPM نصب‌شده",
+          "command": "rpm -qa",
+          "explanationFa": "نام کامل تمام بسته‌های RPM نصب‌شده روی سیستم را چاپ می‌کند."
+        },
+        {
+          "titleFa": "لیست بسته‌های نصب‌شده در Arch (pacman)",
+          "command": "pacman -Q",
+          "explanationFa": "تمام بسته‌های نصب‌شده در سیستم Arch را همراه با نسخه نشان می‌دهد."
+        },
+        {
+          "titleFa": "لیست بسته‌های نصب‌شده در openSUSE (zypper)",
+          "command": "zypper packages --installed-only",
+          "explanationFa": "فقط بسته‌هایی را که روی سیستم نصب هستند نمایش می‌دهد."
+        },
+        {
+          "titleFa": "لیست بسته‌های نصب‌شده در Alpine (apk)",
+          "command": "apk list --installed",
+          "explanationFa": "فهرست تمام بسته‌های نصب‌شده در Alpine Linux را چاپ می‌کند."
+        },
+        {
+          "titleFa": "لیست برنامه‌های Snap نصب‌شده",
+          "command": "snap list",
+          "explanationFa": "تمام بسته‌های Snap نصب‌شده به همراه نسخه و ناشر را نشان می‌دهد."
+        },
+        {
+          "titleFa": "لیست برنامه‌های Flatpak نصب‌شده",
+          "command": "flatpak list",
+          "explanationFa": "همه برنامه‌ها و کتابخانه‌های Flatpak نصب‌شده روی سیستم را نشان می‌دهد."
+        },
+        {
+          "titleFa": "لیست بسته‌های پروفایل Nix",
+          "command": "nix profile list",
+          "explanationFa": "بسته‌های نصب‌شده در پروفایل فعلی Nix را فهرست می‌کند."
+        },
+        {
+          "titleFa": "لیست بسته‌های پایتون نصب‌شده (pip)",
+          "command": "pip list",
+          "explanationFa": "تمام کتابخانه‌های پایتون نصب‌شده در محیط فعلی و نسخه آن‌ها را نمایش می‌دهد."
+        }
+      ]
+    },
+    {
+      "headingFa": "دستیارهای AUR در Arch Linux",
+      "tipFa": "در Arch Linux ابزارهای yay و paru بسته‌های جامعه‌محور را از مخزن AUR دقیقاً با همان فلگ‌های pacman نصب می‌کنند.",
+      "items": [
+        {
+          "titleFa": "نصب بسته از AUR با yay",
+          "command": "yay -S [packageName]",
+          "explanationFa": "بسته را از مخازن رسمی یا AUR دانلود، بیلد و نصب می‌کند."
+        },
+        {
+          "titleFa": "نصب بسته از AUR با paru",
+          "command": "paru -S [packageName]",
+          "explanationFa": "دستیار مدرن AUR (نوشته‌شده با Rust) برای نصب بسته‌ها با سینتکس مشابه pacman."
+        }
+      ]
+    }
+  ]
+}

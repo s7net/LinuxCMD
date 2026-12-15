@@ -1,0 +1,197 @@
+{
+  "slug": "json",
+  "titleFa": "کار با JSON",
+  "titleEn": "JSON",
+  "icon": "FileCode",
+  "order": 10,
+  "summaryFa": "خواندن، فیلتر کردن، ویرایش، ساخت و تبدیل داده‌های JSON در خط فرمان با jq و ابزارهای مکملی مانند dasel، fx، gron، jo، yq و jc.",
+  "difficulty": "intermediate",
+  "sections": [
+    {
+      "headingFa": "شروع کار و قالب‌بندی خوانا (Pretty-Print)",
+      "tipFa": "ابزار jq پردازشگر استاندارد JSON در خط فرمان است. جایگزین‌های کاربردی آن شامل jaq (سریع‌تر)، dasel (پشتیبانی از YAML/TOML/XML)، fx و jless (مشاهده تعاملی)، gron (قابل جستجو با grep)، jo (ساخت JSON) و jc (تبدیل خروجی دستورات به JSON) هستند.",
+      "items": [
+        {
+          "titleFa": "قالب‌بندی و نمایش خوانای فایل JSON",
+          "command": "jq \".\" file.json",
+          "explanationFa": "ساده‌ترین فیلتر jq یعنی نقطه (.) است که محتوای فایل JSON را با تورفتگی و رنگ‌بندی مرتب چاپ می‌کند."
+        },
+        {
+          "titleFa": "دریافت پاسخ API و قالب‌بندی آن با jq",
+          "command": "curl -s https://api.github.com/users/torvalds | jq \".\"",
+          "explanationFa": "داده JSON را از وب دریافت کرده و به‌صورت خوانا در ترمینال نمایش می‌دهد."
+        },
+        {
+          "titleFa": "قالب‌بندی رشته JSON از ورودی استاندارد",
+          "command": "echo '{\"name\": \"Linux\"}' | jq \".\"",
+          "explanationFa": "متن JSON ارسال‌شده از طریق پایپ را خوانده و مرتب‌شده چاپ می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "انتخاب مقادیر و مسیرها",
+      "tipFa": "در jq برای دسترسی به کلیدها از .key، برای اندیس آرایه از [0] و برای پیمایش کل آرایه از [] استفاده می‌شود. فلگ -r رشته‌ها را به‌صورت خام و بدون گیومه چاپ می‌کند.",
+      "items": [
+        {
+          "titleFa": "استخراج یک فیلد ساده با jq",
+          "command": "echo '{\"name\": \"Linux\"}' | jq \".name\"",
+          "explanationFa": "مقدار کلید name را از شیء JSON استخراج می‌کند."
+        },
+        {
+          "titleFa": "استخراج مقدار از فیلدهای تودرتو",
+          "command": "jq \".user.address.city\" file.json",
+          "explanationFa": "مقدار فیلد city را درون ساختار تودرتوی user و address می‌خواند."
+        },
+        {
+          "titleFa": "انتخاب اولین عضو یک آرایه",
+          "command": "jq \".items[0]\" file.json",
+          "explanationFa": "عنصر با اندیس ۰ (اولین عضو) از آرایه items را نمایش می‌دهد."
+        },
+        {
+          "titleFa": "استخراج نام تمام اعضای آرایه بدون گیومه",
+          "command": "jq -r \".items[].name\" file.json",
+          "explanationFa": "روی همه اعضای آرایه items پیمایش کرده و مقدار name هرکدام را به‌صورت متن خام (-r) چاپ می‌کند."
+        },
+        {
+          "titleFa": "انتخاب فیلد با ابزار dasel",
+          "command": "echo '{\"name\": \"Linux\"}' | dasel -r json '.name'",
+          "explanationFa": "مقدار کلید name را با ابزار چندفرمتی dasel استخراج می‌کند."
+        },
+        {
+          "titleFa": "انتخاب فیلد با ابزار fx",
+          "command": "echo '{\"name\": \"Linux\"}' | fx .name",
+          "explanationFa": "فیلد name را با استفاده از ابزار جاوااسکریپتی fx می‌خواند."
+        },
+        {
+          "titleFa": "انتخاب فیلد با ابزار jshon",
+          "command": "echo '{\"name\": \"Linux\"}' | jshon -e name",
+          "explanationFa": "کلید name را با دستور سبک jshon استخراج می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "فیلتر کردن و تبدیل داده‌ها",
+      "tipFa": "فیلترهای jq مانند پایپ شل با علامت | به هم متصل می‌شوند. تابع select() موارد مطابق شرط را نگه می‌دارد و map() روی تک‌تک اعضای آرایه تغییر اعمال می‌کند.",
+      "items": [
+        {
+          "titleFa": "فیلتر کردن اعضای آرایه بر اساس شرط",
+          "command": "jq '.items[] | select(.price > 10)' file.json",
+          "explanationFa": "فقط اعضایی از آرایه items را نمایش می‌دهد که مقدار price آن‌ها بیشتر از ۱۰ باشد."
+        },
+        {
+          "titleFa": "استخراج یک فیلد از همه اعضا در قالب آرایه جدید",
+          "command": "jq '.items | map(.name)' file.json",
+          "explanationFa": "آرایه‌ای جدید فقط شامل مقادیر name از تمام اعضای items می‌سازد."
+        },
+        {
+          "titleFa": "شمارش تعداد اعضای آرایه",
+          "command": "jq '.items | length' file.json",
+          "explanationFa": "تعداد کل عناصر موجود در آرایه items را برمی‌گرداند."
+        },
+        {
+          "titleFa": "دریافت لیست کلیدهای سطح اول",
+          "command": "jq 'keys' file.json",
+          "explanationFa": "نام تمام کلیدهای شیء JSON را به‌صورت مرتب‌شده در یک آرایه نشان می‌دهد."
+        },
+        {
+          "titleFa": "مرتب‌سازی آرایه بر اساس یک فیلد",
+          "command": "jq '.items | sort_by(.price)' file.json",
+          "explanationFa": "اعضای آرایه items را به‌صورت صعودی بر اساس مقدار price مرتب می‌کند."
+        },
+        {
+          "titleFa": "ساخت اشیاء جدید با نام فیلدهای دلخواه",
+          "command": "jq '.items[] | {title: .name, cost: .price}' file.json",
+          "explanationFa": "از هر عضو آرایه یک شیء جدید با کلیدهای title و cost می‌سازد."
+        }
+      ]
+    },
+    {
+      "headingFa": "ویرایش و تغییر مقادیر",
+      "tipFa": "دستور jq هیچ‌گاه فایل را درجا ویرایش نمی‌کند؛ برای ذخیره تغییرات باید خروجی را به فایل جدیدی هدایت (redirect) کنید.",
+      "items": [
+        {
+          "titleFa": "افزودن یا تغییر مقدار یک فیلد با jq",
+          "command": "echo '{\"name\": \"Linux\"}' | jq '.year = 1991'",
+          "explanationFa": "فیلد year را با مقدار ۱۹۹۱ به شیء JSON اضافه (یا مقدار قبلی آن را جایگزین) می‌کند."
+        },
+        {
+          "titleFa": "حذف یک فیلد با jq",
+          "command": "echo '{\"name\": \"Linux\", \"year\": 1991}' | jq 'del(.year)'",
+          "explanationFa": "کلید year و مقدار آن را از شیء JSON حذف می‌کند."
+        },
+        {
+          "titleFa": "افزودن یا تغییر فیلد با dasel",
+          "command": "echo '{\"name\": \"Linux\"}' | dasel put string -r json '.year' '1991'",
+          "explanationFa": "فیلد year را به‌صورت رشته‌ای با استفاده از dasel به JSON اضافه می‌کند."
+        },
+        {
+          "titleFa": "حذف یک فیلد با dasel",
+          "command": "echo '{\"name\": \"Linux\", \"year\": 1991}' | dasel delete -r json '.year'",
+          "explanationFa": "کلید year را با دستور dasel از سند JSON پاک می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "ساخت JSON جدید",
+      "items": [
+        {
+          "titleFa": "ساخت JSON از آرگومان‌های خط فرمان با jo",
+          "command": "jo -p name=Linux year=1991",
+          "explanationFa": "جفت‌های کلید=مقدار را به JSON تبدیل کرده و با فلگ -p به‌صورت خوانا چاپ می‌کند."
+        },
+        {
+          "titleFa": "ساخت JSON از صفر با jq",
+          "command": "jq -n '{name: \"Linux\", year: 1991}'",
+          "explanationFa": "با فلگ -n (بدون نیاز به ورودی) یک شیء JSON جدید مستقیم از فیلتر تولید می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "جستجو و مرور تعاملی JSON",
+      "tipFa": "ابزار gron ساختار JSON را به خط‌های مسطح و قابل جستجو با grep تبدیل می‌کند و با فلگ -u دوباره به JSON برمی‌گرداند.",
+      "items": [
+        {
+          "titleFa": "مسطح‌سازی JSON و جستجو با grep",
+          "command": "gron file.json | grep \"name\"",
+          "explanationFa": "تمام مسیرهای JSON را خط‌به‌خط باز می‌کند تا بتوانید با grep ساده در آن جستجو کنید."
+        },
+        {
+          "titleFa": "جستجو با gron و تبدیل مجدد نتیجه به JSON",
+          "command": "gron file.json | grep \"name\" | gron -u",
+          "explanationFa": "پس از فیلتر کردن خطوط با grep، نتیجه را با gron -u دوباره به ساختار JSON معتبر تبدیل می‌کند."
+        },
+        {
+          "titleFa": "مرور تعاملی فایل JSON با jless",
+          "command": "jless file.json",
+          "explanationFa": "سند JSON را در یک محیط تعاملی با قابلیت باز و بسته کردن گره‌ها و جستجو باز می‌کند."
+        },
+        {
+          "titleFa": "مرور تعاملی فایل JSON با fx",
+          "command": "fx file.json",
+          "explanationFa": "فایل JSON را به‌صورت درختی و تعاملی در ترمینال نمایش می‌دهد."
+        }
+      ]
+    },
+    {
+      "headingFa": "تبدیل فرمت‌ها و خروجی دستورات",
+      "tipFa": "برای خروجی فشرده و تک‌خطی (مناسب ماشین‌ها و فرمت JSON Lines) از فلگ jq -c استفاده کنید.",
+      "items": [
+        {
+          "titleFa": "فیلتر کردن فایل YAML با yq",
+          "command": "yq \".name\" config.yaml",
+          "explanationFa": "فیلترهایی به سبک jq را روی فایل‌های YAML اجرا می‌کند."
+        },
+        {
+          "titleFa": "تبدیل JSON به YAML با dasel",
+          "command": "dasel -r json -w yaml < file.json",
+          "explanationFa": "ورودی را با فرمت JSON می‌خواند (-r) و به‌صورت YAML خروجی می‌دهد (-w)."
+        },
+        {
+          "titleFa": "تبدیل خروجی دستورات لینوکس به JSON با jc",
+          "command": "jc ifconfig | jq \".[0].ipv4_addr\"",
+          "explanationFa": "خروجی دستور کلاسیک ifconfig را به JSON تبدیل کرده و آدرس IPv4 اولین کارت شبکه را با jq می‌خواند."
+        }
+      ]
+    }
+  ]
+}

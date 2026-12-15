@@ -1,0 +1,44 @@
+{
+  "name": "dig",
+  "categorySlugs": ["network"],
+  "tldrFa": "استعلام رکوردهای DNS دامنه‌ها (A، MX، TXT، NS و...) برای عیب‌یابی شبکه",
+  "descriptionFa": "دستور dig (مخفف Domain Information Groper) دقیق‌ترین ابزار خط فرمان برای بررسی رکوردهای DNS است. وقتی دامنه‌ای به سرور جدید منتقل کرده‌اید یا می‌خواهید رکوردهای ایمیل (MX) و TXT را چک کنید، dig اطلاعات کامل و بی‌واسطه‌ای می‌دهد.",
+  "syntax": "dig [@SERVER] DOMAIN [TYPE] [+OPTIONS]",
+  "dangerLevel": "safe",
+  "keywords": ["دامنه", "دی‌ان‌اس", "رکورد", "شبکه", "dig", "dns", "domain", "mx", "nameserver"],
+  "flags": [
+    { "flag": "+short", "descriptionFa": "نمایش فقط پاسخ نهایی به‌صورت خیلی کوتاه (بدون جزئیات اضافه)", "isCommon": true },
+    { "flag": "+trace", "descriptionFa": "ردیابی کامل مسیر استعلام DNS از سرورهای ریشه تا سرور مقصد", "isCommon": true },
+    { "flag": "-x", "descriptionFa": "استعلام معکوس DNS برای پیدا کردن دامنه یک آدرس IP", "isCommon": false },
+    { "flag": "+noall +answer", "descriptionFa": "نمایش تمیز فقط بخش پاسخ کامل رکوردها", "isCommon": true }
+  ],
+  "examples": [
+    {
+      "id": "dig-short",
+      "titleFa": "گرفتن سریع آدرس IP یک دامنه",
+      "scenarioFa": "می‌خواهید سریع ببینید دامنه example.com به چه IP وصل است.",
+      "code": "dig example.com +short",
+      "outputSample": "93.184.216.34",
+      "tokens": [
+        { "part": "dig", "role": "command", "titleFa": "استعلام DNS", "explanationFa": "رکوردهای DNS دامنه را از سرور DNS می‌پرسد." },
+        { "part": "example.com", "role": "argument", "titleFa": "نام دامنه", "explanationFa": "دامنه‌ای که می‌خواهید بررسی کنید." },
+        { "part": "+short", "role": "flag", "titleFa": "پاسخ کوتاه", "explanationFa": "تمام توضیحات اضافه را حذف و فقط مقدار نهایی را چاپ می‌کند." }
+      ]
+    },
+    {
+      "id": "dig-mx-cloudflare",
+      "titleFa": "بررسی رکوردهای MX دامنه از طریق DNS کلودفلر",
+      "scenarioFa": "می‌خواهید مطمئن شوید رکوردهای ایمیل دامنه‌تان در سرور DNS عمومی 1.1.1.1 منتشر شده است.",
+      "code": "dig @1.1.1.1 example.com MX +short",
+      "outputSample": "10 mail.example.com.",
+      "tokens": [
+        { "part": "dig", "role": "command", "titleFa": "استعلام DNS", "explanationFa": "رکورد مشخص‌شده را پرس‌وجو می‌کند." },
+        { "part": "@1.1.1.1", "role": "argument", "titleFa": "سرور DNS دلخواه", "explanationFa": "استعلام را مستقیماً از DNS عمومی Cloudflare می‌پرسد." },
+        { "part": "example.com", "role": "argument", "titleFa": "دامنه هدف", "explanationFa": "دامنه‌ای که رکوردش بررسی می‌شود." },
+        { "part": "MX", "role": "argument", "titleFa": "نوع رکورد", "explanationFa": "رکورد سرورهای ایمیل (Mail Exchange)." },
+        { "part": "+short", "role": "flag", "titleFa": "پاسخ خلاصه", "explanationFa": "فقط لیست سرورهای MX را نمایش می‌دهد." }
+      ]
+    }
+  ],
+  "relatedCommands": ["ping", "curl", "ip", "ss"]
+}

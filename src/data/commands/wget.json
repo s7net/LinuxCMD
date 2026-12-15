@@ -1,0 +1,77 @@
+{
+  "name": "wget",
+  "categorySlugs": ["network"],
+  "tldrFa": "دانلود فایل از وب در ترمینال با قابلیت ادامه دانلود و دانلود بازگشتی",
+  "descriptionFa": "دستور wget یک دانلودر غیرتعاملی است که فایل‌ها را از طریق HTTP، HTTPS و FTP دریافت می‌کند. مزیت اصلی‌اش این است که می‌تواند دانلودهای نیمه‌کاره را ادامه دهد، در پس‌زمینه کار کند و حتی یک سایت را به‌صورت بازگشتی برای مشاهده آفلاین دانلود کند. روی سرورها که مرورگری در کار نیست، wget ساده‌ترین راه گرفتن فایل از اینترنت است.",
+  "syntax": "wget [OPTIONS] URL...",
+  "dangerLevel": "safe",
+  "keywords": ["دانلود", "دانلود فایل", "ادامه دانلود", "آینه سایت", "wget", "download", "http", "ftp", "mirror", "resume"],
+  "flags": [
+    {
+      "flag": "-O",
+      "argHint": "FILE",
+      "descriptionFa": "ذخیره فایل دانلودشده با نام دلخواه",
+      "isCommon": true
+    },
+    {
+      "flag": "-c, --continue",
+      "descriptionFa": "ادامه دادن دانلودی که قبلاً نیمه‌کاره مانده است",
+      "isCommon": true
+    },
+    {
+      "flag": "-P",
+      "argHint": "DIR",
+      "descriptionFa": "تعیین پوشه مقصد برای ذخیره فایل‌ها",
+      "isCommon": true
+    },
+    {
+      "flag": "-b, --background",
+      "descriptionFa": "اجرای دانلود در پس‌زمینه و ثبت گزارش در فایل wget-log",
+      "isCommon": false
+    },
+    {
+      "flag": "-q, --quiet",
+      "descriptionFa": "بدون چاپ هیچ خروجی یا نوار پیشرفت",
+      "isCommon": false
+    },
+    {
+      "flag": "-r, --recursive",
+      "descriptionFa": "دانلود بازگشتی لینک‌های داخل صفحه (برای آینه کردن سایت)",
+      "isCommon": false
+    },
+    {
+      "flag": "-i",
+      "argHint": "FILE",
+      "descriptionFa": "خواندن فهرست URLها از یک فایل و دانلود همه آن‌ها",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "wget-continue",
+      "titleFa": "ادامه دانلود یک فایل بزرگ نیمه‌کاره",
+      "scenarioFa": "وسط دانلود یک ایمیج ۴ گیگابایتی اینترنت قطع شد و نمی‌خواهید از اول شروع کنید.",
+      "code": "wget -c https://releases.ubuntu.com/24.04/ubuntu-24.04-desktop-amd64.iso",
+      "outputSample": "HTTP request sent, awaiting response... 206 Partial Content\nLength: 6114656256 (5.7G), 3920112640 (3.7G) remaining [application/x-iso9660-image]\nSaving to: 'ubuntu-24.04-desktop-amd64.iso'\n\nubuntu-24.04-desktop 40%[++++++=====>          ]   2.30G  8.12MB/s    eta 7m 42s",
+      "tokens": [
+        { "part": "wget", "role": "command", "titleFa": "دانلودر", "explanationFa": "فایل را از آدرس داده‌شده دانلود می‌کند." },
+        { "part": "-c", "role": "flag", "titleFa": "ادامه دانلود", "explanationFa": "اگر فایلی با همین نام و ناقص وجود داشته باشد، دانلود از همان نقطه ادامه پیدا می‌کند." },
+        { "part": "https://releases.ubuntu.com/24.04/ubuntu-24.04-desktop-amd64.iso", "role": "argument", "titleFa": "لینک فایل", "explanationFa": "آدرس فایلی که دانلود می‌شود." }
+      ]
+    },
+    {
+      "id": "wget-output-dir",
+      "titleFa": "دانلود در پوشه مشخص",
+      "scenarioFa": "می‌خواهید فایل بکاپ مستقیماً در پوشه ‎/tmp/backups‎ ذخیره شود.",
+      "code": "wget -P /tmp/backups https://example.com/db-backup.sql.gz",
+      "outputSample": "Saving to: '/tmp/backups/db-backup.sql.gz'\n\n/tmp/backups/db-backup.sql.gz 100%[===================>]  48.2M  10.4MB/s    in 4.6s",
+      "tokens": [
+        { "part": "wget", "role": "command", "titleFa": "دانلودر", "explanationFa": "دریافت فایل از وب." },
+        { "part": "-P", "role": "flag", "titleFa": "پوشه مقصد", "explanationFa": "مشخص می‌کند فایل در کدام پوشه ذخیره شود." },
+        { "part": "/tmp/backups", "role": "argument", "titleFa": "مسیر پوشه", "explanationFa": "پوشه‌ای که فایل داخل آن ذخیره می‌شود؛ اگر وجود نداشته باشد ساخته می‌شود." },
+        { "part": "https://example.com/db-backup.sql.gz", "role": "argument", "titleFa": "لینک فایل", "explanationFa": "آدرس فایل بکاپ." }
+      ]
+    }
+  ],
+  "relatedCommands": ["curl", "rsync", "scp"]
+}

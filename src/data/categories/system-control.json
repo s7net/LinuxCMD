@@ -1,0 +1,183 @@
+{
+  "slug": "system-control",
+  "titleFa": "کنترل سیستم",
+  "titleEn": "System control",
+  "icon": "Server",
+  "order": 4,
+  "summaryFa": "دستورات مدیریت وضعیت سیستم در لینوکس: قفل صفحه، خاموش و ری‌استارت کردن، حالت تعلیق و خواب زمستانی، کنترل وای‌فای و بلوتوث و مدیریت سرویس‌های systemd.",
+  "difficulty": "beginner",
+  "sections": [
+    {
+      "headingFa": "قفل صفحه و کنترل نمایشگر",
+      "items": [
+        {
+          "titleFa": "قفل کردن صفحه نمایش از ترمینال",
+          "command": "dbus-send --type=method_call --dest=org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver.Lock",
+          "explanationFa": "با ارسال پیام D-Bus به محافظ صفحه، نشست دسکتاپ فعلی را بلافاصله قفل می‌کند."
+        },
+        {
+          "titleFa": "باز کردن قفل صفحه نمایش",
+          "command": "dbus-send --type=method_call --dest=org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver.SetActive boolean:false",
+          "explanationFa": "محافظ صفحه و قفل نمایشگر را از طریق D-Bus غیرفعال می‌کند."
+        },
+        {
+          "titleFa": "خاموش کردن مانیتور (صرفه‌جویی در انرژی)",
+          "command": "xset dpms force off",
+          "explanationFa": "نمایشگر را در محیط X11 فوری خاموش می‌کند و با حرکت ماوس یا فشردن کلید دوباره روشن می‌شود."
+        }
+      ]
+    },
+    {
+      "headingFa": "ری‌استارت و خاموش کردن سیستم",
+      "tipFa": "در توزیع‌های مدرن لینوکس، دستورات systemctl reboot و systemctl poweroff روش استاندارد مدیریت وضعیت سیستم هستند.",
+      "items": [
+        {
+          "titleFa": "ری‌استارت فوری سیستم با reboot",
+          "command": "reboot",
+          "explanationFa": "سیستم را به‌صورت ایمن متوقف کرده و بلافاصله دوباره راه‌اندازی می‌کند."
+        },
+        {
+          "titleFa": "ری‌استارت سیستم با دستور shutdown",
+          "command": "shutdown -r",
+          "explanationFa": "سیستم را برای راه‌اندازی مجدد زمان‌بندی می‌کند (به‌طور پیش‌فرض پس از ۱ دقیقه ری‌استارت می‌شود)."
+        },
+        {
+          "titleFa": "ری‌استارت سیستم از طریق systemd",
+          "command": "systemctl reboot",
+          "explanationFa": "تمام سرویس‌ها را به‌صورت منظم متوقف کرده و سیستم را ری‌استارت می‌کند."
+        },
+        {
+          "titleFa": "خاموش کردن فوری سیستم با poweroff",
+          "command": "poweroff",
+          "explanationFa": "سیستم‌عامل را به‌صورت ایمن متوقف کرده و برق دستگاه را قطع می‌کند."
+        },
+        {
+          "titleFa": "خاموش کردن فوری سیستم با shutdown",
+          "command": "shutdown -h now",
+          "explanationFa": "بدون هیچ تأخیری (now) سیستم را متوقف و خاموش می‌کند."
+        },
+        {
+          "titleFa": "خاموش کردن سیستم با فلگ reboot -p",
+          "command": "reboot -p",
+          "explanationFa": "به جای ری‌استارت، دستور قطع برق و خاموش شدن کامل (Poweroff) را اجرا می‌کند."
+        },
+        {
+          "titleFa": "خاموش کردن سیستم از طریق systemd",
+          "command": "systemctl poweroff",
+          "explanationFa": "روش استاندارد در سیستم‌های مجهز به systemd برای خاموش کردن ایمن سیستم."
+        },
+        {
+          "titleFa": "توقف کامل پردازش‌های سیستم (Halt)",
+          "command": "halt",
+          "explanationFa": "سیستم‌عامل و تمام پردازش‌ها را متوقف می‌کند (در برخی سیستم‌ها ممکن است برق دستگاه قطع نشود)."
+        },
+        {
+          "titleFa": "زمان‌بندی خاموش شدن سیستم در ساعت مشخص",
+          "command": "shutdown -h 18:45 \"Server is going down for maintenance\"",
+          "explanationFa": "سیستم را برای خاموش شدن در ساعت ۱۸:۴۵ تنظیم کرده و پیام هشدار را به تمام کاربران متصل نمایش می‌دهد."
+        }
+      ]
+    },
+    {
+      "headingFa": "حالت تعلیق (Suspend) و خواب زمستانی (Hibernate)",
+      "items": [
+        {
+          "titleFa": "بردن سیستم به حالت تعلیق (Sleep) با systemd",
+          "command": "systemctl suspend",
+          "explanationFa": "وضعیت سیستم را در حافظه رم نگه می‌دارد و دستگاه را به حالت کم‌مصرف (Sleep) می‌برد."
+        },
+        {
+          "titleFa": "بردن سیستم به حالت تعلیق با pm-suspend",
+          "command": "pm-suspend",
+          "explanationFa": "دستور قدیمی‌تر مجموعه pm-utils برای قرار دادن سیستم در حالت تعلیق."
+        },
+        {
+          "titleFa": "بردن سیستم به حالت خواب زمستانی (Hibernate)",
+          "command": "systemctl hibernate",
+          "explanationFa": "محتوای رم را روی دیسک (Swap) ذخیره کرده و سیستم را کاملاً خاموش می‌کند تا بعداً دقیقاً از همان‌جا ادامه یابد."
+        }
+      ]
+    },
+    {
+      "headingFa": "کنترل بلوتوث و وای‌فای",
+      "items": [
+        {
+          "titleFa": "توقف سرویس بلوتوث با service",
+          "command": "service bluetooth stop",
+          "explanationFa": "سرویس بلوتوث سیستم را با رابط کلاسیک service متوقف می‌کند."
+        },
+        {
+          "titleFa": "توقف سرویس بلوتوث با systemctl",
+          "command": "systemctl stop bluetooth",
+          "explanationFa": "سرویس بلوتوث را در سیستم‌های مجهز به systemd خاموش و متوقف می‌کند."
+        },
+        {
+          "titleFa": "راه‌اندازی سرویس بلوتوث با service",
+          "command": "service bluetooth start",
+          "explanationFa": "سرویس بلوتوث را با دستور service دوباره فعال و شروع به کار می‌کند."
+        },
+        {
+          "titleFa": "راه‌اندازی سرویس بلوتوث با systemctl",
+          "command": "systemctl start bluetooth",
+          "explanationFa": "سرویس بلوتوث را از طریق systemd روشن و آماده اتصال می‌کند."
+        },
+        {
+          "titleFa": "خاموش کردن وای‌فای با NetworkManager",
+          "command": "nmcli nm wifi off",
+          "explanationFa": "رادیوی وای‌فای سیستم را از طریق ابزار خط فرمان NetworkManager خاموش می‌کند."
+        },
+        {
+          "titleFa": "روشن کردن وای‌فای با NetworkManager",
+          "command": "nmcli nm wifi on",
+          "explanationFa": "رادیوی وای‌فای سیستم را از طریق NetworkManager دوباره روشن می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "مدیریت سرویس‌ها و لاگ‌ها",
+      "tipFa": "در دستورات زیر به جای [serviceName] نام سرویس واقعی مثل nginx، docker یا ssh را قرار دهید.",
+      "items": [
+        {
+          "titleFa": "نمایش لیست سرویس‌های systemd",
+          "command": "systemctl list-units --type=service",
+          "explanationFa": "فهرست سرویس‌های فعال و بارگذاری‌شده سیستم را همراه با وضعیت اجرای آن‌ها نمایش می‌دهد."
+        },
+        {
+          "titleFa": "نمایش وضعیت همه سرویس‌ها با service",
+          "command": "service --status-all",
+          "explanationFa": "تمام سرویس‌های SysVinit را با علامت [+] (فعال) یا [-] (متوقف) لیست می‌کند."
+        },
+        {
+          "titleFa": "اجرای یک سرویس با systemctl",
+          "command": "systemctl start [serviceName]",
+          "explanationFa": "سرویس مشخص‌شده را بلافاصله در پس‌زمینه راه‌اندازی می‌کند."
+        },
+        {
+          "titleFa": "اجرای یک سرویس با service",
+          "command": "service [serviceName] start",
+          "explanationFa": "سرویس مورد نظر را از طریق دستور کلاسیک service شروع به کار می‌کند."
+        },
+        {
+          "titleFa": "توقف یک سرویس با systemctl",
+          "command": "systemctl stop [serviceName]",
+          "explanationFa": "اجرای سرویس مشخص‌شده را متوقف می‌کند."
+        },
+        {
+          "titleFa": "توقف یک سرویس با service",
+          "command": "service [serviceName] stop",
+          "explanationFa": "سرویس مورد نظر را از طریق دستور کلاسیک service متوقف می‌کند."
+        },
+        {
+          "titleFa": "فعال‌سازی اجرای خودکار سرویس هنگام بوت",
+          "command": "systemctl enable [serviceName]",
+          "explanationFa": "سرویس را طوری تنظیم می‌کند که با هر بار روشن شدن سیستم به‌صورت خودکار اجرا شود."
+        },
+        {
+          "titleFa": "مشاهده لاگ‌های اختصاصی یک سرویس",
+          "command": "journalctl -u [serviceName]",
+          "explanationFa": "تمامی پیام‌ها، خروجی‌ها و خطاهای ثبت‌شده مربوط به یک سرویس خاص را نمایش می‌دهد."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "name": "chmod",
+  "categorySlugs": ["users-and-groups"],
+  "tldrFa": "تغییر مجوزهای دسترسی (خواندن، نوشتن، اجرا) برای فایل‌ها و پوشه‌ها",
+  "descriptionFa": "در لینوکس هر فایل سه دسته مخاطب دارد: مالک (Owner)، گروه (Group) و سایرین (Others). برای هر دسته می‌توان سه مجوز تعریف کرد: خواندن (r=4)، نوشتن (w=2) و اجرا (x=1). دستور chmod به شما اجازه می‌دهد چه با حالت ساده نمادین (+x) و چه با کدهای عددی (مثل 755 یا 600) این مجوزها را تنظیم کنید.",
+  "syntax": "chmod [OPTIONS] MODE FILE...",
+  "dangerLevel": "caution",
+  "dangerNoteFa": "هرگز روی سرور واقعی برای رفع سریع خطای دسترسی از chmod 777 استفاده نکنید! این کار به همه کاربران سیستم اجازه ویرایش و اجرای فایل را می‌دهد و حفره امنیتی ایجاد می‌کند.",
+  "keywords": ["مجوز", "دسترسی", "پرمیشن", "اجرایی کردن", "permissions", "executable", "755", "600"],
+  "flags": [
+    {
+      "flag": "-R, --recursive",
+      "descriptionFa": "اعمال تغییر مجوز روی یک پوشه و تمام فایل‌ها و زیرپوشه‌های داخل آن",
+      "isCommon": true
+    },
+    {
+      "flag": "-v, --verbose",
+      "descriptionFa": "گزارش دادن تمام فایل‌هایی که مجوزشان تغییر کرده است",
+      "isCommon": false
+    },
+    {
+      "flag": "+x",
+      "descriptionFa": "افزودن مجوز اجرا (Execute) برای تبدیل فایل متنی به اسکریپت قابل اجرا",
+      "isCommon": true
+    }
+  ],
+  "examples": [
+    {
+      "id": "chmod-plus-x",
+      "titleFa": "قابل اجرا کردن یک اسکریپت شل",
+      "scenarioFa": "اسکریپت backup.sh را نوشته‌اید ولی هنگام اجرا خطای Permission denied می‌گیرید.",
+      "code": "chmod +x backup.sh",
+      "tokens": [
+        {
+          "part": "chmod",
+          "role": "command",
+          "titleFa": "تغییر مجوز دسترسی",
+          "explanationFa": "مخفف Change Mode؛ دسترسی فایل را اصلاح می‌کند."
+        },
+        {
+          "part": "+x",
+          "role": "argument",
+          "titleFa": "افزودن مجوز اجرا",
+          "explanationFa": "علامت + یعنی اضافه کردن و x یعنی Execute (اجرا)."
+        },
+        {
+          "part": "backup.sh",
+          "role": "argument",
+          "titleFa": "فایل اسکریپت",
+          "explanationFa": "فایلی که می‌خواهید بتوانید با ./backup.sh اجرا کنید."
+        }
+      ],
+      "tryInPlaygroundCmd": "chmod +x run.sh"
+    },
+    {
+      "id": "chmod-755",
+      "titleFa": "تنظیم مجوز استاندارد 755 برای اسکریپت یا پوشه وب",
+      "scenarioFa": "می‌خواهید فقط مالک حق ویرایش داشته باشد اما بقیه بتوانند فایل را بخوانند و اجرا کنند.",
+      "code": "chmod 755 deploy.sh",
+      "tokens": [
+        {
+          "part": "chmod",
+          "role": "command",
+          "titleFa": "تغییر مجوز",
+          "explanationFa": "تنظیم مجوزها با کد سه‌رقمی اکتال."
+        },
+        {
+          "part": "755",
+          "role": "argument",
+          "titleFa": "کد دسترسی rwxr-xr-x",
+          "explanationFa": "مالک=7 (خواندن+نوشتن+اجرا)، گروه=5 (خواندن+اجرا)، بقیه=5 (خواندن+اجرا)."
+        },
+        {
+          "part": "deploy.sh",
+          "role": "argument",
+          "titleFa": "فایل هدف",
+          "explanationFa": "اسکریپت استقرار پروژه."
+        }
+      ],
+      "tryInPlaygroundCmd": "chmod 755 run.sh"
+    },
+    {
+      "id": "chmod-600",
+      "titleFa": "قفل کردن دسترسی کلید خصوصی SSH (فقط مالک)",
+      "scenarioFa": "سرویس SSH به خاطر باز بودن دسترسی فایل کلید خصوصی خطا می‌دهد و باید فقط برای خودتان قابل خواندن باشد.",
+      "code": "chmod 600 ~/.ssh/id_ed25519",
+      "tokens": [
+        {
+          "part": "chmod",
+          "role": "command",
+          "titleFa": "تغییر مجوز",
+          "explanationFa": "محدودسازی امنیتی مجوز فایل."
+        },
+        {
+          "part": "600",
+          "role": "argument",
+          "titleFa": "کد دسترسی rw-------",
+          "explanationFa": "مالک=6 (خواندن و نوشتن)، گروه=0 (هیچ دسترسی)، سایرین=0 (هیچ دسترسی)."
+        },
+        {
+          "part": "~/.ssh/id_ed25519",
+          "role": "argument",
+          "titleFa": "کلید خصوصی SSH",
+          "explanationFa": "مسیر فایل کلید خصوصی در پوشه خانگی."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["ls", "mkdir", "find"]
+}

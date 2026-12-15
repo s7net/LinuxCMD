@@ -1,0 +1,40 @@
+{
+  "name": "touch",
+  "categorySlugs": ["files-and-folders"],
+  "tldrFa": "ساخت سریع فایل متنی خالی یا به‌روزرسانی تاریخ ویرایش فایل موجود",
+  "descriptionFa": "اگر فایلی که به touch می‌دهید وجود نداشته باشد، در یک لحظه یک فایل خالی با همان نام می‌سازد. اگر فایل از قبل وجود داشته باشد، بدون تغییر محتوای داخل آن، فقط تاریخ آخرین ویرایش (Timestamp) آن را به زمان فعلی به‌روز می‌کند.",
+  "syntax": "touch [OPTIONS] FILE...",
+  "dangerLevel": "safe",
+  "keywords": ["ساخت فایل", "فایل خالی", "ایجاد فایل", "create file", "timestamp"],
+  "flags": [
+    { "flag": "-c, --no-create", "descriptionFa": "در صورت نبود فایل، فایل جدید نسازد (فقط زمان فایل موجود را به‌روز کند)", "isCommon": false },
+    { "flag": "-t", "argHint": "<STAMP>", "descriptionFa": "تنظیم دستی تاریخ و ساعت دلخواه روی فایل", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "touch-single",
+      "titleFa": "ساخت یک فایل خالی جدید",
+      "scenarioFa": "می‌خواهید یک فایل یادداشت جدید در پوشه فعلی بسازید.",
+      "code": "touch todo.txt",
+      "tokens": [
+        { "part": "touch", "role": "command", "titleFa": "ساخت یا لمس فایل", "explanationFa": "فایل جدیدی بدون محتوا ایجاد می‌کند." },
+        { "part": "todo.txt", "role": "argument", "titleFa": "نام فایل", "explanationFa": "نام فایل جدید." }
+      ],
+      "tryInPlaygroundCmd": "touch todo.txt"
+    },
+    {
+      "id": "touch-multi",
+      "titleFa": "ساخت هم‌زمان چند فایل کنار هم",
+      "scenarioFa": "می‌خواهید سه فایل پایه یک صفحه وب را در یک دستور ایجاد کنید.",
+      "code": "touch index.html styles.css app.js",
+      "tokens": [
+        { "part": "touch", "role": "command", "titleFa": "ساخت فایل‌ها", "explanationFa": "همه فایل‌های لیست‌شده را یکجا می‌سازد." },
+        { "part": "index.html", "role": "argument", "titleFa": "فایل اول", "explanationFa": "فایل HTML." },
+        { "part": "styles.css", "role": "argument", "titleFa": "فایل دوم", "explanationFa": "فایل CSS." },
+        { "part": "app.js", "role": "argument", "titleFa": "فایل سوم", "explanationFa": "فایل جاوااسکریپت." }
+      ],
+      "tryInPlaygroundCmd": "touch index.html styles.css app.js"
+    }
+  ],
+  "relatedCommands": ["mkdir", "cat", "ls"]
+}

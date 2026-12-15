@@ -1,0 +1,42 @@
+{
+  "name": "ln",
+  "categorySlugs": ["files-and-folders"],
+  "tldrFa": "ساخت لینک نمادین (Symbolic Link / میانبر) یا لینک سخت به فایل‌ها و پوشه‌ها",
+  "descriptionFa": "دستور ln (مخفف Link) بیشتر با فلگ -s برای ساخت Symlink (مشابه Shortcut پیشرفته در ویندوز) استفاده می‌شود؛ مثلاً در سرورهای وب برای فعال کردن تنظیمات سایت Nginx یا اشاره دادن پوشه current به جدیدترین نسخه دیپلوی.",
+  "syntax": "ln [OPTIONS] TARGET LINK_NAME",
+  "dangerLevel": "safe",
+  "keywords": ["لینک", "میانبر", "سیم‌لینک", "symlink", "shortcut", "link"],
+  "flags": [
+    { "flag": "-s, --symbolic", "descriptionFa": "ساخت لینک نمادین (Symlink) به جای لینک سخت — پرکاربردترین حالت", "isCommon": true },
+    { "flag": "-f, --force", "descriptionFa": "بازنویسی لینک در صورتی که لینک قبلی با همین نام وجود داشته باشد", "isCommon": true },
+    { "flag": "-n, --no-dereference", "descriptionFa": "مفید هنگام به‌روزرسانی لینک به یک پوشه جدید کنار -sf", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "ln-symlink",
+      "titleFa": "ساخت میانبر (Symlink) به فایل تنظیمات Nginx",
+      "scenarioFa": "می‌خواهید فایل تنظیمات سایت را در پوشه sites-enabled فعال کنید بدون اینکه دو نسخه جداگانه داشته باشید.",
+      "code": "sudo ln -s /etc/nginx/sites-available/site /etc/nginx/sites-enabled/site",
+      "tokens": [
+        { "part": "sudo", "role": "sudo", "titleFa": "دسترسی مدیر", "explanationFa": "نوشتن داخل /etc نیازمند دسترسی ریشه است." },
+        { "part": "ln", "role": "command", "titleFa": "ساخت لینک", "explanationFa": "ایجاد پیوند به فایل اصلی." },
+        { "part": "-s", "role": "flag", "titleFa": "لینک نمادین (Symbolic)", "explanationFa": "یک میانبر اشاره به مسیر اصلی می‌سازد." },
+        { "part": "/etc/nginx/sites-available/site", "role": "argument", "titleFa": "فایل اصلی (هدف)", "explanationFa": "مسیر فایل واقعی تنظیمات." },
+        { "part": "/etc/nginx/sites-enabled/site", "role": "argument", "titleFa": "مسیر لینک جدید", "explanationFa": "نام و محل ایجاد میانبر." }
+      ]
+    },
+    {
+      "id": "ln-update",
+      "titleFa": "به‌روزرسانی لینک پوشه نسخه فعال پروژه",
+      "scenarioFa": "نسخه v2 منتشر شده و می‌خواهید لینک current به آن اشاره کند.",
+      "code": "ln -sfn /var/www/v2 /var/www/current",
+      "tokens": [
+        { "part": "ln", "role": "command", "titleFa": "ساخت/به‌روزرسانی لینک", "explanationFa": "تنظیم Symlink جدید." },
+        { "part": "-sfn", "role": "flag", "titleFa": "نمادین + جایگزینی امن پوشه", "explanationFa": "ترکیب -s (نمادین)، -f (جایگزینی لینک قبلی) و -n (عدم ساخت لینک تو در تو داخل پوشه)." },
+        { "part": "/var/www/v2", "role": "argument", "titleFa": "پوشه نسخه جدید", "explanationFa": "مقصد واقعی." },
+        { "part": "/var/www/current", "role": "argument", "titleFa": "نام لینک", "explanationFa": "میانبر نسخه فعال." }
+      ]
+    }
+  ],
+  "relatedCommands": ["ls", "cp", "mv"]
+}

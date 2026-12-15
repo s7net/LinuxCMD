@@ -1,0 +1,104 @@
+{
+  "name": "awk",
+  "categorySlugs": ["text-processing", "regular-expressions"],
+  "tldrFa": "زبان و ابزار قدرتمند پردازش ستون‌محور، فیلتر شرطی و گزارش‌گیری از متن",
+  "descriptionFa": "دستور awk فراتر از یک ابزار ساده، یک زبان برنامه‌نویسی کامل برای پردازش داده‌های متنی و ستون‌محور است. awk هر خط را به‌صورت خودکار به ستون‌هایی مثل $1، $2 و غیره می‌شکند و به شما اجازه می‌دهد روی ستون‌ها شرط بگذارید، جمع و میانگین بگیرید و گزارش‌های تمیز بسازید.",
+  "syntax": "awk [OPTIONS] 'PATTERN { ACTION }' [FILE...]",
+  "dangerLevel": "safe",
+  "keywords": ["ستون", "پردازش متن", "گزارش", "فیلتر", "جمع", "awk", "column", "fields", "parse", "report"],
+  "flags": [
+    {
+      "flag": "-F",
+      "argHint": "FS",
+      "descriptionFa": "تعیین کاراکتر جداکننده ستون‌ها (پیش‌فرض فاصله و Tab است)",
+      "isCommon": true
+    },
+    {
+      "flag": "-v",
+      "argHint": "VAR=VAL",
+      "descriptionFa": "تعریف و ارسال یک متغیر بیرونی به داخل اسکریپت awk",
+      "isCommon": true
+    },
+    {
+      "flag": "-f",
+      "argHint": "FILE",
+      "descriptionFa": "خواندن برنامه و دستورات awk از یک فایل جداگانه به جای خط فرمان",
+      "isCommon": false
+    },
+    {
+      "flag": "-i",
+      "argHint": "INPLACE",
+      "descriptionFa": "بارگذاری کتابخانه کمکی در نسخه GNU awk (مانند inplace برای ویرایش درجا)",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "awk-print-columns",
+      "titleFa": "چاپ ستون‌های دلخواه با فرمت خوانا",
+      "scenarioFa": "می‌خواهید از فایل لیست کاربران، فقط نام کاربری (ستون اول) و مسیر خانه (ستون ششم) را جدا و چاپ کنید.",
+      "code": "awk -F ':' '{ print $1, \"->\", $6 }' /etc/passwd",
+      "outputSample": "root -> /root\nubuntu -> /home/ubuntu",
+      "tokens": [
+        {
+          "part": "awk",
+          "role": "command",
+          "titleFa": "پردازشگر ستون‌محور",
+          "explanationFa": "هر خط فایل را به فیلدها می‌شکند و بلوک دستورات را روی آن اجرا می‌کند."
+        },
+        {
+          "part": "-F",
+          "role": "flag",
+          "titleFa": "تعیین جداکننده ستون",
+          "explanationFa": "مخفف Field Separator؛ مشخص می‌کند ستون‌ها با چه کاراکتری جدا شده‌اند."
+        },
+        {
+          "part": "':'",
+          "role": "argument",
+          "titleFa": "جداکننده دونقطه",
+          "explanationFa": "ستون‌های فایل /etc/passwd با دونقطه از هم جدا می‌شوند."
+        },
+        {
+          "part": "'{ print $1, \"->\", $6 }'",
+          "role": "argument",
+          "titleFa": "بلوک چاپ ستون‌ها",
+          "explanationFa": "ستون اول ($1) و ستون ششم ($6) هر خط را با یک فلش در میانشان چاپ می‌کند."
+        },
+        {
+          "part": "/etc/passwd",
+          "role": "argument",
+          "titleFa": "فایل ورودی",
+          "explanationFa": "فایل اطلاعات حساب‌های کاربری سیستم."
+        }
+      ]
+    },
+    {
+      "id": "awk-filter-sum",
+      "titleFa": "فیلتر شرطی روی ستون عددی و محاسبه جمع کل",
+      "scenarioFa": "فایلی از فروش‌ها دارید و می‌خواهید مجموع مبالغی که بیشتر از 100 هستند را محاسبه کنید.",
+      "code": "awk '$2 > 100 { sum += $2 } END { print \"Total:\", sum }' sales.txt",
+      "outputSample": "Total: 650",
+      "tokens": [
+        {
+          "part": "awk",
+          "role": "command",
+          "titleFa": "ابزار محاسبه و گزارش‌گیری",
+          "explanationFa": "خطوط را بررسی کرده و روی ستون دوم جمع می‌بندد."
+        },
+        {
+          "part": "'$2 > 100 { sum += $2 } END { print \"Total:\", sum }'",
+          "role": "argument",
+          "titleFa": "شرط + جمع + چاپ نهایی",
+          "explanationFa": "برای هر خطی که ستون دومش بزرگ‌تر از 100 باشد آن را به sum اضافه می‌کند و در بخش END پس از پایان فایل، مجموع را چاپ می‌کند."
+        },
+        {
+          "part": "sales.txt",
+          "role": "argument",
+          "titleFa": "فایل داده‌ها",
+          "explanationFa": "فایل متنی شامل نام کالا و مبلغ فروش."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["sed", "cut", "grep", "sort", "uniq"]
+}

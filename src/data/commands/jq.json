@@ -1,0 +1,47 @@
+{
+  "name": "jq",
+  "categorySlugs": ["json", "text-processing"],
+  "tldrFa": "پردازش، فیلتر، زیباسازی و استخراج داده از فایل‌ها و پاسخ‌های JSON در خط فرمان",
+  "descriptionFa": "دستور jq مثل sed و awk برای دنیای JSON است! هر وقت خروجی یک API را با curl می‌گیرید یا یک فایل تنظیمات JSON دارید، jq می‌تواند آن را رنگی و مرتب چاپ کند، فیلدهای دقیق را استخراج کند و آرایه‌ها را فیلتر نماید.",
+  "syntax": "jq [OPTIONS] FILTER [FILE...]",
+  "dangerLevel": "safe",
+  "keywords": ["جیسون", "ای‌پی‌آی", "فیلتر", "پردازش", "jq", "json", "api", "parse"],
+  "flags": [
+    { "flag": "-r, --raw-output", "descriptionFa": "چاپ رشته‌های خروجی بدون کوتیشن دوتایی (عالی برای اسکریپت‌های Bash)", "isCommon": true },
+    { "flag": "-c, --compact-output", "descriptionFa": "چاپ فشرده JSON در یک خط واحد", "isCommon": true },
+    { "flag": "-S, --sort-keys", "descriptionFa": "مرتب‌سازی الفبایی کلیدهای هر آبجکت JSON در خروجی", "isCommon": false },
+    { "flag": "-e, --exit-status", "descriptionFa": "تنظیم کد خروجی بر اساس مقدار نتیجه (مفید برای شرط‌ها در اسکریپت)", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "jq-pretty",
+      "titleFa": "زیباسازی و استخراج یک فیلد از خروجی API",
+      "scenarioFa": "پاسخ JSON یک API را با curl می‌گیرید و می‌خواهید فقط نام کاربری را بدون کوتیشن ببینید.",
+      "code": "curl -s https://api.github.com/users/torvalds | jq -r '.name'",
+      "outputSample": "Linus Torvalds",
+      "tokens": [
+        { "part": "curl", "role": "command", "titleFa": "دریافت داده از API", "explanationFa": "پاسخ JSON را از آدرس وب دریافت می‌کند." },
+        { "part": "-s", "role": "flag", "titleFa": "حالت بی‌صدا", "explanationFa": "نوار پیشرفت curl را مخفی می‌کند تا فقط JSON خالص ارسال شود." },
+        { "part": "https://api.github.com/users/torvalds", "role": "argument", "titleFa": "آدرس API", "explanationFa": "نقطه پایانی که پاسخ JSON برمی‌گرداند." },
+        { "part": "|", "role": "operator", "titleFa": "پایپ به jq", "explanationFa": "خروجی curl را مستقیم به ورودی jq می‌دهد." },
+        { "part": "jq", "role": "command", "titleFa": "پردازشگر JSON", "explanationFa": "ساختار JSON را پارس و فیلتر می‌کند." },
+        { "part": "-r", "role": "flag", "titleFa": "خروجی خام", "explanationFa": "کوتیشن‌های اطراف رشته خروجی را حذف می‌کند." },
+        { "part": "'.name'", "role": "argument", "titleFa": "فیلتر کلید", "explanationFa": "مقدار فیلد name را از آبجکت ریشه استخراج می‌کند." }
+      ]
+    },
+    {
+      "id": "jq-array-filter",
+      "titleFa": "فیلتر کردن آیتم‌های یک آرایه JSON",
+      "scenarioFa": "می‌خواهید از فایل users.json فقط ایمیل کاربران فعال را استخراج کنید.",
+      "code": "jq -r '.[] | select(.active == true) | .email' users.json",
+      "outputSample": "sara@example.com\nreza@example.com",
+      "tokens": [
+        { "part": "jq", "role": "command", "titleFa": "پردازشگر JSON", "explanationFa": "فایل JSON ورودی را پردازش می‌کند." },
+        { "part": "-r", "role": "flag", "titleFa": "خروجی خام", "explanationFa": "ایمیل‌ها را بدون کوتیشن چاپ می‌کند." },
+        { "part": "'.[] | select(.active == true) | .email'", "role": "argument", "titleFa": "فیلتر آرایه", "explanationFa": "آرایه را باز می‌کند، موارد فعال را انتخاب و فیلد email را برمی‌گرداند." },
+        { "part": "users.json", "role": "argument", "titleFa": "فایل ورودی", "explanationFa": "فایل JSON که داده‌های کاربران در آن است." }
+      ]
+    }
+  ],
+  "relatedCommands": ["curl", "grep", "awk", "sed"]
+}

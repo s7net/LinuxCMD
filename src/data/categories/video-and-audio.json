@@ -1,0 +1,289 @@
+{
+  "slug": "video-and-audio",
+  "titleFa": "ویدیو و صدا",
+  "titleEn": "Video & Audio",
+  "icon": "Video",
+  "order": 15,
+  "summaryFa": "اسکرین‌شات، ضبط صفحه‌نمایش و ترمینال، عکس از وب‌کم، پخش رسانه، کنترل صدا، ضبط میکروفون و تبدیل، برش و ویرایش ویدیو و تصویر با ffmpeg.",
+  "difficulty": "intermediate",
+  "sections": [
+    {
+      "headingFa": "گرفتن اسکرین‌شات",
+      "tipFa": "ابزارهای gnome-screenshot، spectacle و flameshot مخصوص محیط‌های دسکتاپ هستند؛ scrot و maim روی X11 و grim روی Wayland کار می‌کنند.",
+      "items": [
+        {
+          "titleFa": "گرفتن اسکرین‌شات و حاشیه‌نویسی با Flameshot",
+          "command": "flameshot gui",
+          "explanationFa": "رابط گرافیکی Flameshot را برای انتخاب ناحیه، رسم فلش و ویرایش فوری اسکرین‌شات باز می‌کند."
+        },
+        {
+          "titleFa": "گرفتن اسکرین‌شات در محیط GNOME",
+          "command": "gnome-screenshot",
+          "explanationFa": "ابزار پیش‌فرض اسکرین‌شات دسکتاپ گنوم را اجرا می‌کند."
+        },
+        {
+          "titleFa": "گرفتن اسکرین‌شات در محیط KDE",
+          "command": "spectacle",
+          "explanationFa": "ابزار رسمی اسکرین‌شات دسکتاپ KDE Plasma را باز می‌کند."
+        },
+        {
+          "titleFa": "گرفتن اسکرین‌شات فوری با scrot (X11)",
+          "command": "scrot",
+          "explanationFa": "از کل صفحه‌نمایش در محیط X11 عکس گرفته و با نام تاریخ‌دار ذخیره می‌کند."
+        },
+        {
+          "titleFa": "گرفتن اسکرین‌شات با maim (X11)",
+          "command": "maim [fileName].png",
+          "explanationFa": "تصویر صفحه را در محیط X11 گرفته و در فایل PNG مشخص‌شده ذخیره می‌کند."
+        },
+        {
+          "titleFa": "گرفتن اسکرین‌شات در Wayland با grim",
+          "command": "grim [fileName].png",
+          "explanationFa": "ابزار استاندارد خط فرمان برای گرفتن اسکرین‌شات در محیط‌های Wayland."
+        },
+        {
+          "titleFa": "گرفتن اسکرین‌شات با ابزار import (ImageMagick)",
+          "command": "import -window root [fileName].png",
+          "explanationFa": "از کل پنجره ریشه (صفحه‌نمایش کامل) در X11 با کمک مجموعه ImageMagick عکس می‌گیرد."
+        }
+      ]
+    },
+    {
+      "headingFa": "ضبط صفحه‌نمایش و نشست ترمینال",
+      "items": [
+        {
+          "titleFa": "ضبط صفحه‌نمایش در X11 با ffmpeg",
+          "command": "ffmpeg -f x11grab -i :0.0 recording.mp4",
+          "explanationFa": "تصویر نمایشگر :0.0 را از طریق X11 ضبط کرده و در فایل ویدیویی recording.mp4 ذخیره می‌کند."
+        },
+        {
+          "titleFa": "ضبط صفحه‌نمایش در Wayland با wf-recorder",
+          "command": "wf-recorder -f recording.mp4",
+          "explanationFa": "ابزار سبک و سریع برای ضبط ویدیو از صفحه‌نمایش در محیط‌های Wayland."
+        },
+        {
+          "titleFa": "ضبط دسکتاپ با recordmydesktop",
+          "command": "recordmydesktop",
+          "explanationFa": "ضبط ویدیو و صدای دسکتاپ را با ابزار کلاسیک recordmydesktop آغاز می‌کند."
+        },
+        {
+          "titleFa": "ضبط متنی نشست ترمینال با asciinema",
+          "command": "asciinema rec session.cast",
+          "explanationFa": "به‌جای ضبط پیکسل‌های ویدیو، خود متن ترمینال را با حجم بسیار کم و قابلیت کپی کردن ضبط می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "عکاسی با وب‌کم",
+      "items": [
+        {
+          "titleFa": "گرفتن عکس از وب‌کم با fswebcam",
+          "command": "fswebcam [fileName].jpg",
+          "explanationFa": "به‌سادگی یک فریم از وب‌کم پیش‌فرض گرفته و به‌صورت فایل JPG ذخیره می‌کند."
+        },
+        {
+          "titleFa": "گرفتن یک فریم از وب‌کم با ffmpeg",
+          "command": "ffmpeg -f v4l2 -i /dev/video0 -frames:v 1 [fileName].jpg",
+          "explanationFa": "از دستگاه ویدیویی /dev/video0 دقیقاً یک فریم می‌گیرد و در فایل تصویری ذخیره می‌کند."
+        },
+        {
+          "titleFa": "گرفتن عکس از وب‌کم با uvccapture",
+          "command": "uvccapture -d/dev/video0 -o[fileName].jpg",
+          "explanationFa": "با ابزار سبک uvccapture از دوربین USB روی /dev/video0 عکس می‌گیرد."
+        }
+      ]
+    },
+    {
+      "headingFa": "پخش فایل‌های صوتی و ویدیویی",
+      "items": [
+        {
+          "titleFa": "پخش رسانه با mpv",
+          "command": "mpv [file]",
+          "explanationFa": "پخش‌کننده قدرتمند، سریع و مینیمال که تقریباً هر فرمت صوتی و ویدیویی را پخش می‌کند."
+        },
+        {
+          "titleFa": "پخش رسانه با VLC",
+          "command": "vlc [file]",
+          "explanationFa": "فایل صوتی یا ویدیویی را در پخش‌کننده مشهور VLC باز و پخش می‌کند."
+        },
+        {
+          "titleFa": "پخش سریع با ffplay",
+          "command": "ffplay [file]",
+          "explanationFa": "پخش‌کننده ساده و داخلی مجموعه ffmpeg برای تست سریع فایل‌های رسانه‌ای."
+        },
+        {
+          "titleFa": "پخش فایل صوتی ساده با aplay (ALSA)",
+          "command": "aplay sound.wav",
+          "explanationFa": "فایل‌های صوتی بدون فشرده‌سازی مانند WAV را مستقیم از طریق سیستم صوتی ALSA پخش می‌کند."
+        },
+        {
+          "titleFa": "پخش فایل صوتی با play (SoX)",
+          "command": "play sound.wav",
+          "explanationFa": "فایل صوتی را با ابزار خط فرمانی play از مجموعه SoX پخش می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "کنترل صدا و میکسر",
+      "items": [
+        {
+          "titleFa": "باز کردن میکسر متنی ALSA",
+          "command": "alsamixer",
+          "explanationFa": "رابط متنی تعاملی برای تنظیم سطح صدای کانال‌های مختلف کارت صدا در ترمینال."
+        },
+        {
+          "titleFa": "باز کردن کنترلر گرافیکی صدا (pavucontrol)",
+          "command": "pavucontrol",
+          "explanationFa": "ابزار گرافیکی مدیریت خروجی‌ها، ورودی‌ها و صدای هر برنامه در PulseAudio و PipeWire."
+        },
+        {
+          "titleFa": "افزایش ۵ درصدی صدا با pactl",
+          "command": "pactl set-sink-volume @DEFAULT_SINK@ +5%",
+          "explanationFa": "صدای خروجی پیش‌فرض PulseAudio/PipeWire را ۵ درصد زیاد می‌کند (مناسب اسکریپت و میانبر)."
+        },
+        {
+          "titleFa": "قطع و وصل (Toggle Mute) صدای سیستم با pactl",
+          "command": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+          "explanationFa": "وضعیت بی‌صدا (Mute) بودن خروجی صوتی پیش‌فرض را تغییر می‌دهد."
+        },
+        {
+          "titleFa": "بی‌صدا کردن کانال اصلی با amixer",
+          "command": "amixer set Master mute",
+          "explanationFa": "صدای کانال اصلی (Master) را در سطح ALSA قطع می‌کند."
+        },
+        {
+          "titleFa": "وصل کردن مجدد کانال اصلی با amixer",
+          "command": "amixer set Master unmute",
+          "explanationFa": "حالت بی‌صدا را از کانال Master در ALSA برمی‌دارد."
+        }
+      ]
+    },
+    {
+      "headingFa": "ضبط صدا از میکروفون",
+      "items": [
+        {
+          "titleFa": "ضبط صدا با کیفیت سی‌دی توسط arecord",
+          "command": "arecord -f cd [fileName].wav",
+          "explanationFa": "صدا را از میکروفون پیش‌فرض با فرمت استاندارد سی‌دی (۱۶ بیت، ۴۴.۱ کیلوهرتز) در فایل WAV ضبط می‌کند."
+        },
+        {
+          "titleFa": "ضبط صدا از ورودی ALSA با ffmpeg",
+          "command": "ffmpeg -f alsa -i default [fileName].wav",
+          "explanationFa": "صدای ورودی میکروفون پیش‌فرض سیستم را با ffmpeg ضبط و ذخیره می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "تبدیل متن به گفتار و بوق سیستم",
+      "items": [
+        {
+          "titleFa": "خواندن متن با صدای مصنوعی (spd-say)",
+          "command": "spd-say \"I am a robot\"",
+          "explanationFa": "متن واردشده را از طریق سرویس Speech Dispatcher به‌صورت صوتی می‌خواند."
+        },
+        {
+          "titleFa": "تبدیل متن به گفتار با espeak",
+          "command": "espeak \"I am a robot\"",
+          "explanationFa": "متن را با موتور سبک و آفلاین espeak تلفظ می‌کند."
+        },
+        {
+          "titleFa": "پخش بوق کلاسیک اسپیکر سیستم",
+          "command": "beep",
+          "explanationFa": "صدای بوق کوتاه از اسپیکر داخلی رایانه پخش می‌کند (مناسب اعلان پایان کار اسکریپت‌ها)."
+        }
+      ]
+    },
+    {
+      "headingFa": "بررسی مشخصات فایل‌های رسانه‌ای",
+      "items": [
+        {
+          "titleFa": "نمایش اطلاعات فنی ویدیو و صدا با ffprobe",
+          "command": "ffprobe [file]",
+          "explanationFa": "کدک‌ها، وضوح تصویر، نرخ فریم، مدت زمان و بیت‌ریت فایل رسانه‌ای را گزارش می‌دهد."
+        },
+        {
+          "titleFa": "نمایش گزارش کامل مشخصات رسانه با mediainfo",
+          "command": "mediainfo [file]",
+          "explanationFa": "تمام جزئیات فنی فایل صوتی یا ویدیویی را در قالبی منظم و خوانا نمایش می‌دهد."
+        }
+      ]
+    },
+    {
+      "headingFa": "تبدیل فرمت و تغییر اندازه با ffmpeg",
+      "tipFa": "ابزار ffmpeg فرمت خروجی را به‌طور خودکار از پسوند فایل تشخیص می‌دهد. عدد -1 در فیلتر scale نسبت تصویر را حفظ می‌کند.",
+      "items": [
+        {
+          "titleFa": "تبدیل ویدیو از AVI به MP4",
+          "command": "ffmpeg -i input.avi output.mp4",
+          "explanationFa": "ویدیوی ورودی را بدون نیاز به فلگ اضافی به فرمت MP4 تبدیل می‌کند."
+        },
+        {
+          "titleFa": "تبدیل ویدیو از MP4 به WebM",
+          "command": "ffmpeg -i input.mp4 output.webm",
+          "explanationFa": "فایل MP4 را به فرمت وب‌محور WebM تبدیل می‌کند."
+        },
+        {
+          "titleFa": "استخراج صدا از ویدیو با بیت‌ریت ثابت MP3",
+          "command": "ffmpeg -i video.mp4 -vn -b:a 192k audio.mp3",
+          "explanationFa": "بخش تصویر را حذف کرده (-vn) و صدا را با بیت‌ریت 192kbps در فایل MP3 ذخیره می‌کند."
+        },
+        {
+          "titleFa": "استخراج صدا از ویدیو با بهترین کیفیت متغیر (VBR)",
+          "command": "ffmpeg -i video.mp4 -vn -q:a 0 audio.mp3",
+          "explanationFa": "صدا را بدون تصویر و با بالاترین کیفیت متغیر (-q:a 0) به MP3 تبدیل می‌کند."
+        },
+        {
+          "titleFa": "تغییر عرض ویدیو با حفظ نسبت تصویر",
+          "command": "ffmpeg -i input.mp4 -vf scale=1280:-1 output.mp4",
+          "explanationFa": "عرض ویدیو را به ۱۲۸۰ پیکسل تغییر داده و ارتفاع را متناسب با آن به‌طور خودکار محاسبه می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "برش دادن ویدیو",
+      "tipFa": "فلگ -ss زمان شروع و -t مدت زمان برش را مشخص می‌کند. گزینه -c copy بدون رمزگذاری مجدد (آنی و بدون افت کیفیت) برش می‌زند ولی دقتش تا نزدیک‌ترین keyframe است.",
+      "items": [
+        {
+          "titleFa": "برش سریع و بدون افت کیفیت ویدیو",
+          "command": "ffmpeg -ss 00:01:30 -i input.mp4 -t 00:00:20 -c copy clip.mp4",
+          "explanationFa": "از دقیقه ۱:۳۰ به مدت ۲۰ ثانیه را بدون کدگذاری مجدد و به‌صورت آنی جدا می‌کند."
+        },
+        {
+          "titleFa": "برش دقیق فریم‌به‌فریم با کدگذاری مجدد",
+          "command": "ffmpeg -ss 00:01:30 -i input.mp4 -t 00:00:20 clip.mp4",
+          "explanationFa": "از دقیقه ۱:۳۰ به مدت ۲۰ ثانیه را با کدگذاری مجدد و دقت زمانی کامل برش می‌زند."
+        }
+      ]
+    },
+    {
+      "headingFa": "تبدیل بین تصویر، ویدیو، GIF و WebP",
+      "items": [
+        {
+          "titleFa": "تبدیل دنباله تصاویر شماره‌گذاری‌شده به ویدیو",
+          "command": "ffmpeg -framerate 24 -i image%d.jpg video.mp4",
+          "explanationFa": "تصاویر image1.jpg، image2.jpg و... را با سرعت ۲۴ فریم بر ثانیه به یک ویدیو تبدیل می‌کند."
+        },
+        {
+          "titleFa": "استخراج تمام فریم‌های ویدیو به صورت تصویر",
+          "command": "ffmpeg -i video.mp4 image%d.jpg",
+          "explanationFa": "فریم‌های ویدیو را یکی‌یکی به‌صورت تصاویر JPG شماره‌گذاری‌شده ذخیره می‌کند."
+        },
+        {
+          "titleFa": "تبدیل ویدیو به انیمیشن GIF",
+          "command": "ffmpeg -i video.mp4 -vf \"fps=10,scale=480:-1\" animation.gif",
+          "explanationFa": "ویدیو را با نرخ ۱۰ فریم بر ثانیه و عرض ۴۸۰ پیکسل به فایل GIF تبدیل می‌کند."
+        },
+        {
+          "titleFa": "تبدیل GIF به فرمت کم‌حجم WebP",
+          "command": "gif2webp [inputFile] -o [outputFile]",
+          "explanationFa": "انیمیشن GIF را به فرمت مدرن و سبک‌تر WebP تبدیل می‌کند."
+        },
+        {
+          "titleFa": "تبدیل تصویر به فرمت WebP",
+          "command": "img2webp [inputFile] -o [outputFile]",
+          "explanationFa": "تصاویر ورودی را به فرمت بهینه WebP تبدیل می‌کند."
+        }
+      ]
+    }
+  ]
+}

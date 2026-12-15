@@ -1,0 +1,130 @@
+{
+  "name": "uniq",
+  "categorySlugs": ["text-processing"],
+  "tldrFa": "حذف یا شمارش خطوط تکراریِ پشت‌سرهم در متن و فایل‌های لاگ",
+  "descriptionFa": "دستور uniq خطوط تکراری مجاور (پشت‌سرهم) را فیلتر می‌کند یا تعداد تکرار هر خط را می‌شمارد. یک نکته کلیدی درباره uniq این است که فقط خطوط تکراریِ چسبیده به هم را تشخیص می‌دهد؛ به همین دلیل تقریباً همیشه ابتدا ورودی را با sort مرتب کرده و سپس با پایپ (|) به uniq می‌دهیم.",
+  "syntax": "uniq [OPTIONS] [INPUT [OUTPUT]]",
+  "dangerLevel": "safe",
+  "keywords": ["تکراری", "یکتا", "حذف تکرار", "شمارش", "فیلتر", "uniq", "unique", "duplicate", "count"],
+  "flags": [
+    {
+      "flag": "-c, --count",
+      "descriptionFa": "نمایش تعداد تکرار هر خط در ابتدای آن",
+      "isCommon": true
+    },
+    {
+      "flag": "-d, --repeated",
+      "descriptionFa": "نمایش فقط خطوطی که بیش از یک بار تکرار شده‌اند",
+      "isCommon": true
+    },
+    {
+      "flag": "-u, --unique",
+      "descriptionFa": "نمایش فقط خطوطی که دقیقاً یک بار آمده‌اند (بدون تکرار)",
+      "isCommon": true
+    },
+    {
+      "flag": "-i, --ignore-case",
+      "descriptionFa": "نادیده گرفتن تفاوت حروف بزرگ و کوچک هنگام مقایسه خطوط",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "uniq-sort-count",
+      "titleFa": "شمارش و رتبه‌بندی پرتکرارترین IPها در لاگ",
+      "scenarioFa": "فایلی از آدرس‌های IP دارید و می‌خواهید ببینید کدام IP بیشترین تعداد درخواست را ثبت کرده است.",
+      "code": "sort ips.txt | uniq -c | sort -nr",
+      "outputSample": "      5 192.168.1.10\n      3 10.0.0.4\n      1 172.16.0.2",
+      "tokens": [
+        {
+          "part": "sort",
+          "role": "command",
+          "titleFa": "مرتب‌سازی اولیه",
+          "explanationFa": "IPهای یکسان را کنار هم می‌آورد تا uniq بتواند آن‌ها را بشمارد."
+        },
+        {
+          "part": "ips.txt",
+          "role": "argument",
+          "titleFa": "فایل ورودی",
+          "explanationFa": "فایلی که لیست آدرس‌های IP در آن ذخیره شده است."
+        },
+        {
+          "part": "|",
+          "role": "operator",
+          "titleFa": "پایپ اول",
+          "explanationFa": "خروجی مرتب‌شده را به ورودی uniq منتقل می‌کند."
+        },
+        {
+          "part": "uniq",
+          "role": "command",
+          "titleFa": "ادغام خطوط تکراری",
+          "explanationFa": "خطوط یکسانِ پشت‌سرهم را یکی می‌کند."
+        },
+        {
+          "part": "-c",
+          "role": "flag",
+          "titleFa": "شمارش تکرارها",
+          "explanationFa": "تعداد دفعات تکرار هر IP را در ابتدای خط چاپ می‌کند."
+        },
+        {
+          "part": "|",
+          "role": "operator",
+          "titleFa": "پایپ دوم",
+          "explanationFa": "نتیجه شمارش‌شده را به دستور sort بعدی می‌فرستد."
+        },
+        {
+          "part": "sort",
+          "role": "command",
+          "titleFa": "مرتب‌سازی بر اساس تعداد",
+          "explanationFa": "خروجی را بر اساس عدد تکرارها مرتب می‌کند."
+        },
+        {
+          "part": "-nr",
+          "role": "flag",
+          "titleFa": "عددی و نزولی",
+          "explanationFa": "پرتکرارترین مورد را در بالاترین خط نمایش می‌دهد."
+        }
+      ]
+    },
+    {
+      "id": "uniq-duplicates-only",
+      "titleFa": "یافتن فقط موارد تکراری در یک لیست",
+      "scenarioFa": "می‌خواهید بفهمید کدام ایمیل‌ها بیشتر از یک بار در فایل ثبت شده‌اند.",
+      "code": "sort emails.txt | uniq -d",
+      "outputSample": "ali@example.com\nsara@example.com",
+      "tokens": [
+        {
+          "part": "sort",
+          "role": "command",
+          "titleFa": "مرتب‌سازی لیست",
+          "explanationFa": "ایمیل‌های تکراری را پشت‌سرهم قرار می‌دهد."
+        },
+        {
+          "part": "emails.txt",
+          "role": "argument",
+          "titleFa": "فایل ایمیل‌ها",
+          "explanationFa": "فایل متنی شامل لیست ایمیل‌ها."
+        },
+        {
+          "part": "|",
+          "role": "operator",
+          "titleFa": "پایپ (Pipe)",
+          "explanationFa": "خروجی sort را به uniq می‌دهد."
+        },
+        {
+          "part": "uniq",
+          "role": "command",
+          "titleFa": "فیلتر تکرارها",
+          "explanationFa": "خطوط تکراری مجاور را بررسی می‌کند."
+        },
+        {
+          "part": "-d",
+          "role": "flag",
+          "titleFa": "فقط خطوط تکراری",
+          "explanationFa": "مخفف Duplicates؛ تنها خطوطی را چاپ می‌کند که حداقل دو بار تکرار شده باشند."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["sort", "wc", "grep", "awk"]
+}

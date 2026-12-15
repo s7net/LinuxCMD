@@ -1,0 +1,94 @@
+{
+  "name": "gzip",
+  "categorySlugs": ["compression-and-archiving"],
+  "tldrFa": "فشرده‌سازی سریع تک‌فایل‌ها با فرمت .gz و باز کردن آن‌ها",
+  "descriptionFa": "دستور gzip یکی از سریع‌ترین و رایج‌ترین ابزارهای فشرده‌سازی در لینوکس است که روی تک‌فایل‌ها (به‌ویژه فایل‌های متنی و لاگ‌های حجیم) کار می‌کند. اگر قصد فشرده‌سازی یک پوشه کامل را دارید، معمولاً اول با tar آن را بایگانی کرده و سپس با gzip فشرده می‌کنند (یا مستقیماً از tar -czf استفاده می‌کنند).",
+  "syntax": "gzip [OPTIONS] [FILE...]",
+  "dangerLevel": "caution",
+  "dangerNoteFa": "به صورت پیش‌فرض، gzip پس از ساخت فایل .gz، فایل اصلی را حذف می‌کند. اگر می‌خواهید فایل اصلی هم باقی بماند، حتماً از فلگ -k استفاده کنید.",
+  "keywords": ["فشرده‌سازی", "جی‌زیپ", "لاگ", "حجم", "compress", "decompress", "gz", "gunzip"],
+  "flags": [
+    {
+      "flag": "-d, --decompress",
+      "descriptionFa": "خارج کردن فایل .gz از حالت فشرده (معادل دستور gunzip)",
+      "isCommon": true
+    },
+    {
+      "flag": "-k, --keep",
+      "descriptionFa": "نگه داشتن فایل اصلی پس از فشرده‌سازی یا استخراج (جلوگیری از حذف خودکار)",
+      "isCommon": true
+    },
+    {
+      "flag": "-v, --verbose",
+      "descriptionFa": "نمایش نام فایل و درصد کاهش حجم پس از فشرده‌سازی",
+      "isCommon": true
+    },
+    {
+      "flag": "-9, --best",
+      "descriptionFa": "اعمال بیشترین سطح فشرده‌سازی (کندتر ولی کم‌حجم‌تر)",
+      "isCommon": false
+    },
+    {
+      "flag": "-c, --stdout",
+      "descriptionFa": "ارسال خروجی به استاندارد خروجی (مناسب برای پایپ و تغییر مسیر بدون تغییر فایل اصلی)",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "gzip-keep-verbose",
+      "titleFa": "فشرده‌سازی یک فایل لاگ بدون حذف نسخه اصلی",
+      "scenarioFa": "فایل access.log حجم زیادی گرفته و می‌خواهید نسخه فشرده آن را بسازید اما فایل اصلی هم سر جایش بماند.",
+      "code": "gzip -kv access.log",
+      "outputSample": "access.log:\t 84.2% -- created access.log.gz",
+      "tokens": [
+        {
+          "part": "gzip",
+          "role": "command",
+          "titleFa": "فشرده‌ساز Gzip",
+          "explanationFa": "فایل ورودی را با الگوریتم gzip فشرده می‌کند."
+        },
+        {
+          "part": "-kv",
+          "role": "flag",
+          "titleFa": "نگه داشتن فایل اصلی + نمایش درصد فشرده‌سازی",
+          "explanationFa": "فلگ -k از پاک شدن فایل اصلی جلوگیری می‌کند و -v درصد کاهش حجم را چاپ می‌کند."
+        },
+        {
+          "part": "access.log",
+          "role": "argument",
+          "titleFa": "فایل هدف",
+          "explanationFa": "فایلی که قرار است نسخه access.log.gz از روی آن ساخته شود."
+        }
+      ]
+    },
+    {
+      "id": "gzip-decompress",
+      "titleFa": "باز کردن یک فایل فشرده .gz",
+      "scenarioFa": "فایل دیتابیس فشرده‌شده dump.sql.gz را می‌خواهید به حالت عادی برگردانید.",
+      "code": "gzip -d dump.sql.gz",
+      "outputSample": "",
+      "tokens": [
+        {
+          "part": "gzip",
+          "role": "command",
+          "titleFa": "ابزار Gzip",
+          "explanationFa": "روی فایل‌های فشرده با پسوند .gz عمل می‌کند."
+        },
+        {
+          "part": "-d",
+          "role": "flag",
+          "titleFa": "خارج کردن از حالت فشرده (Decompress)",
+          "explanationFa": "فایل dump.sql.gz را باز کرده و به dump.sql تبدیل می‌کند."
+        },
+        {
+          "part": "dump.sql.gz",
+          "role": "argument",
+          "titleFa": "فایل فشرده ورودی",
+          "explanationFa": "فایلی که می‌خواهید از حالت فشرده خارج شود."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["tar", "zip", "unzip"]
+}

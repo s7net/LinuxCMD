@@ -1,0 +1,291 @@
+{
+  "slug": "compression-and-archiving",
+  "titleFa": "فشرده‌سازی و آرشیو",
+  "titleEn": "Compression & Archiving",
+  "icon": "Archive",
+  "order": 18,
+  "summaryFa": "ساخت و استخراج آرشیوهای tar، zip، 7z، rar، cpio و ar، فشرده‌سازی تک‌فایل با gzip، bzip2، xz و zstd و خواندن مستقیم فایل‌های فشرده بدون باز کردن آن‌ها.",
+  "difficulty": "beginner",
+  "sections": [
+    {
+      "headingFa": "آرشیوهای Tar (ساخت، استخراج و مشاهده)",
+      "tipFa": "در لینوکس آرشیو کردن (tar) و فشرده‌سازی (gzip، xz، zstd) دو مرحله جدا هستند. فلگ‌های اصلی tar: c (ساخت)، x (استخراج)، t (لیست)، f (نام فایل)، v (جزئیات)، z (gzip)، j (bzip2)، J (xz) و --zstd. قبل از استخراج آرشیوهای ناشناس، با tar tf محتوای آن را بررسی کنید و اگر فایل‌ها پراکنده بودند با -C در پوشه جدید باز کنید.",
+      "items": [
+        {
+          "titleFa": "ساخت آرشیو فشرده tar.gz (gzip)",
+          "command": "tar czf archive.tar.gz [files]",
+          "explanationFa": "فایل‌ها یا پوشه‌ها را در یک آرشیو با فشرده‌سازی سریع و همه‌گیر gzip بسته‌بندی می‌کند."
+        },
+        {
+          "titleFa": "ساخت آرشیو با بیشترین فشرده‌سازی tar.xz",
+          "command": "tar cJf archive.tar.xz [files]",
+          "explanationFa": "آرشیوی با بالاترین نرخ فشرده‌سازی (xz) می‌سازد که برای انتشار نسخه‌ها رایج است."
+        },
+        {
+          "titleFa": "ساخت آرشیو مدرن و سریع tar.zst (zstd)",
+          "command": "tar --zstd -cf archive.tar.zst [files]",
+          "explanationFa": "از الگوریتم مدرن zstd استفاده می‌کند که هم بسیار سریع است و هم فشرده‌سازی بالایی دارد."
+        },
+        {
+          "titleFa": "ساخت آرشیو با مستثنی کردن فایل‌های مشخص",
+          "command": "tar czf backup.tar.gz --exclude=\"*.log\" [directory]",
+          "explanationFa": "پوشه را آرشیو و فشرده می‌کند ولی تمام فایل‌های با پسوند .log را نادیده می‌گیرد."
+        },
+        {
+          "titleFa": "استخراج خودکار هر نوع آرشیو tar",
+          "command": "tar xf archive.tar.gz",
+          "explanationFa": "نسخه‌های مدرن GNU tar نوع فشرده‌سازی را خودکار تشخیص می‌دهند؛ بنابراین xf برای همه فرمت‌ها کار می‌کند."
+        },
+        {
+          "titleFa": "استخراج آرشیو در یک پوشه مشخص",
+          "command": "tar xf archive.tar.zst -C [directory]",
+          "explanationFa": "ابتدا به پوشه مقصد (-C) می‌رود و محتوای آرشیو را داخل آن استخراج می‌کند."
+        },
+        {
+          "titleFa": "مشاهده لیست فایل‌های درون آرشیو بدون استخراج",
+          "command": "tar tf archive.tar.gz",
+          "explanationFa": "فهرست فایل‌ها و ساختار پوشه‌های داخل آرشیو را پیش از باز کردن نمایش می‌دهد."
+        },
+        {
+          "titleFa": "استخراج فقط یک فایل خاص از درون آرشیو",
+          "command": "tar xf archive.tar.gz path/inside/archive.txt",
+          "explanationFa": "به‌جای باز کردن کل آرشیو، فقط فایل نام‌برده را استخراج می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "فشرده‌سازی و باز کردن تک‌فایل‌ها",
+      "tipFa": "انتخاب فشرده‌ساز: zstd بهترین انتخاب مدرن و همه‌کاره، gzip سریع و همه‌جا پشتیبانی‌شده، xz بالاترین فشرده‌سازی (کندتر)، bzip2 قدیمی و lz4 فوق‌سریع برای پایپ‌های زنده است. این ابزارها فقط تک‌فایل را فشرده می‌کنند و فایل اصلی را جایگزین می‌کنند؛ فلگ -k فایل اصلی را حفظ می‌کند و -1 تا -9 سطح فشرده‌سازی است.",
+      "items": [
+        {
+          "titleFa": "فشرده‌سازی یک فایل با gzip",
+          "command": "gzip [file]",
+          "explanationFa": "فایل را با الگوریتم gzip فشرده کرده و با پسوند .gz جایگزین فایل اصلی می‌کند."
+        },
+        {
+          "titleFa": "فشرده‌سازی حداکثری با حفظ فایل اصلی (gzip)",
+          "command": "gzip -k -9 [file]",
+          "explanationFa": "با بالاترین سطح فشرده‌سازی (-9) فایل را فشرده می‌کند و نسخه اصلی را هم نگه می‌دارد (-k)."
+        },
+        {
+          "titleFa": "فشرده‌سازی فایل با bzip2",
+          "command": "bzip2 [file]",
+          "explanationFa": "فایل را با نرخ فشرده‌سازی بهتر از gzip (ولی کندتر) به فرمت .bz2 تبدیل می‌کند."
+        },
+        {
+          "titleFa": "فشرده‌سازی فایل با xz",
+          "command": "xz [file]",
+          "explanationFa": "فایل را با بالاترین نسبت فشرده‌سازی به فرمت .xz تبدیل می‌کند."
+        },
+        {
+          "titleFa": "فشرده‌سازی سریع و مدرن با zstd",
+          "command": "zstd [file]",
+          "explanationFa": "فایل را با سرعت بسیار بالا و نسبت فشرده‌سازی عالی به .zst تبدیل می‌کند."
+        },
+        {
+          "titleFa": "فشرده‌سازی سطح بالا با zstd",
+          "command": "zstd -19 [file]",
+          "explanationFa": "فایل را با سطح فشرده‌سازی ۱۹ (حداکثر سطح استاندارد zstd) فشرده می‌کند."
+        },
+        {
+          "titleFa": "باز کردن فایل فشرده .gz",
+          "command": "gunzip [file].gz",
+          "explanationFa": "فایل فشرده‌شده با gzip را به حالت اولیه برمی‌گرداند."
+        },
+        {
+          "titleFa": "باز کردن فایل فشرده .bz2",
+          "command": "bunzip2 [file].bz2",
+          "explanationFa": "فایل فشرده‌شده با bzip2 را از حالت فشرده خارج می‌کند."
+        },
+        {
+          "titleFa": "باز کردن فایل فشرده .xz",
+          "command": "unxz [file].xz",
+          "explanationFa": "فایل فشرده‌شده با xz را باز می‌کند."
+        },
+        {
+          "titleFa": "باز کردن فایل فشرده .zst",
+          "command": "unzstd [file].zst",
+          "explanationFa": "فایل فشرده‌شده با zstd را از حالت فشرده خارج می‌کند."
+        },
+        {
+          "titleFa": "فشرده‌سازی چندتردی با تمام هسته‌های CPU در xz",
+          "command": "xz -T0 [file]",
+          "explanationFa": "از همه هسته‌های پردازنده (-T0) برای تسریع قابل‌توجه فشرده‌سازی xz استفاده می‌کند."
+        },
+        {
+          "titleFa": "فشرده‌سازی موازی و سریع معادل gzip با pigz",
+          "command": "pigz [file]",
+          "explanationFa": "جایگزین چندتردی gzip که فایل‌های .gz سازگار را بسیار سریع‌تر تولید می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "خواندن و جستجو در فایل‌های فشرده بدون باز کردن",
+      "items": [
+        {
+          "titleFa": "چاپ مستقیم محتوای فایل .gz",
+          "command": "zcat [file].gz",
+          "explanationFa": "محتوای فایل متنی فشرده را بدون استخراج روی دیسک در خروجی چاپ می‌کند."
+        },
+        {
+          "titleFa": "مرور صفحه‌به‌صفحه فایل .gz با zless",
+          "command": "zless [file].gz",
+          "explanationFa": "فایل فشرده را مانند دستور less به‌صورت صفحه‌بندی‌شده و قابل جستجو باز می‌کند."
+        },
+        {
+          "titleFa": "جستجوی متنی درون فایل .gz بدون استخراج",
+          "command": "zgrep \"pattern\" [file].gz",
+          "explanationFa": "عبارت مورد نظر را مستقیم داخل فایل فشرده .gz جستجو می‌کند."
+        },
+        {
+          "titleFa": "مقایسه دو فایل فشرده .gz",
+          "command": "zdiff [file1].gz [file2].gz",
+          "explanationFa": "تفاوت محتوای دو فایل فشرده را بدون نیاز به باز کردن دستی آن‌ها نشان می‌دهد."
+        },
+        {
+          "titleFa": "چاپ مستقیم محتوای فایل .bz2",
+          "command": "bzcat [file].bz2",
+          "explanationFa": "محتوای فایل فشرده‌شده با bzip2 را مستقیم روی خروجی استاندارد می‌خواند."
+        },
+        {
+          "titleFa": "چاپ مستقیم محتوای فایل .xz",
+          "command": "xzcat [file].xz",
+          "explanationFa": "محتوای فایل فشرده‌شده با xz را بدون استخراج روی دیسک چاپ می‌کند."
+        },
+        {
+          "titleFa": "چاپ مستقیم محتوای فایل .zst",
+          "command": "zstdcat [file].zst",
+          "explanationFa": "محتوای فایل فشرده‌شده با zstd را مستقیم به خروجی استاندارد می‌فرستد."
+        }
+      ]
+    },
+    {
+      "headingFa": "آرشیوهای Zip",
+      "tipFa": "فرمت zip بهترین گزینه برای تبادل فایل با ویندوز و مک است، اما مالکیت و مجوزهای کامل یونیکس را حفظ نمی‌کند؛ برای بکاپ سیستمی از tar استفاده کنید.",
+      "items": [
+        {
+          "titleFa": "فشرده‌سازی یک پوشه به فرمت zip",
+          "command": "zip -r archive.zip [directory]",
+          "explanationFa": "پوشه و تمام زیرپوشه‌های آن را به‌صورت بازگشتی (-r) در فایل zip قرار می‌دهد."
+        },
+        {
+          "titleFa": "ساخت فایل zip رمزدار",
+          "command": "zip -e -r secret.zip [directory]",
+          "explanationFa": "با فلگ -e پسورد می‌پرسد و فایل zip رمزنگاری‌شده ایجاد می‌کند."
+        },
+        {
+          "titleFa": "استخراج فایل zip در پوشه فعلی",
+          "command": "unzip archive.zip",
+          "explanationFa": "تمام محتوای فایل zip را در مسیر فعلی استخراج می‌کند."
+        },
+        {
+          "titleFa": "استخراج فایل zip در پوشه مقصد مشخص",
+          "command": "unzip archive.zip -d [directory]",
+          "explanationFa": "فایل‌های داخل آرشیو zip را در پوشه مشخص‌شده (-d) باز می‌کند."
+        },
+        {
+          "titleFa": "مشاهده لیست فایل‌های داخل zip بدون استخراج",
+          "command": "unzip -l archive.zip",
+          "explanationFa": "فهرست فایل‌ها، اندازه و تاریخ آن‌ها را درون آرشیو zip نشان می‌دهد."
+        },
+        {
+          "titleFa": "بررسی جزئیات دقیق آرشیو zip با zipinfo",
+          "command": "zipinfo archive.zip",
+          "explanationFa": "اطلاعات کامل‌تر شامل نسبت فشرده‌سازی و مجوز فایل‌های داخل zip را نمایش می‌دهد."
+        }
+      ]
+    },
+    {
+      "headingFa": "آرشیوهای 7-Zip",
+      "tipFa": "برای استخراج همیشه از x استفاده کنید نه e؛ دستور e ساختار پوشه‌ها را از بین می‌برد و همه فایل‌ها را در پوشه فعلی می‌ریزد.",
+      "items": [
+        {
+          "titleFa": "ساخت آرشیو 7z با فشرده‌سازی بالا",
+          "command": "7z a archive.7z [files]",
+          "explanationFa": "فایل‌ها را با نرخ فشرده‌سازی بسیار بالا به آرشیو 7z اضافه می‌کند (a)."
+        },
+        {
+          "titleFa": "ساخت آرشیو 7z رمزنگاری‌شده با AES-256",
+          "command": "7z a -p archive.7z [files]",
+          "explanationFa": "با فلگ -p آرشیو 7z محافظت‌شده با رمز عبور و رمزنگاری قدرتمند می‌سازد."
+        },
+        {
+          "titleFa": "استخراج آرشیو 7z با حفظ ساختار پوشه‌ها",
+          "command": "7z x archive.7z",
+          "explanationFa": "فایل‌ها را همراه با مسیر کامل پوشه‌هایشان استخراج می‌کند."
+        },
+        {
+          "titleFa": "مشاهده محتوای آرشیو 7z",
+          "command": "7z l archive.7z",
+          "explanationFa": "لیست فایل‌ها و حجم آن‌ها را درون آرشیو 7z نمایش می‌دهد."
+        }
+      ]
+    },
+    {
+      "headingFa": "آرشیوهای RAR",
+      "items": [
+        {
+          "titleFa": "استخراج فایل RAR با حفظ مسیر پوشه‌ها",
+          "command": "unrar x archive.rar",
+          "explanationFa": "فایل اختصاصی RAR را با حفظ کامل ساختار دایرکتوری استخراج می‌کند."
+        },
+        {
+          "titleFa": "مشاهده محتوای فایل RAR",
+          "command": "unrar l archive.rar",
+          "explanationFa": "فهرست فایل‌های داخل آرشیو RAR را بدون استخراج نمایش می‌دهد."
+        }
+      ]
+    },
+    {
+      "headingFa": "استخراج‌کننده‌های همه‌کاره (Universal Extractors)",
+      "tipFa": "این ابزارها فرمت آرشیو را خودکار تشخیص می‌دهند تا نیازی به حفظ کردن فلگ‌های هر فرمت نداشته باشید.",
+      "items": [
+        {
+          "titleFa": "استخراج خودکار آرشیو با atool",
+          "command": "atool -x archive.tar.gz",
+          "explanationFa": "نوع آرشیو را تشخیص داده و در صورت نیاز درون یک پوشه مجزا استخراج می‌کند."
+        },
+        {
+          "titleFa": "استخراج آسان هر نوع آرشیو با unp",
+          "command": "unp archive.rar",
+          "explanationFa": "اسکریپت سبک و یکپارچه برای باز کردن انواع فرمت‌های فشرده با یک دستور واحد."
+        },
+        {
+          "titleFa": "استخراج هوشمند بدون شلوغ کردن پوشه با dtrx",
+          "command": "dtrx archive.zip",
+          "explanationFa": "آرشیو را با مجوزهای صحیح و به‌صورت مرتب (Do The Right Extraction) باز می‌کند."
+        },
+        {
+          "titleFa": "استخراج سریع و مدرن با ouch",
+          "command": "ouch decompress archive.tar.zst",
+          "explanationFa": "ابزار مدرن نوشته‌شده با Rust برای فشرده‌سازی و باز کردن تمام فرمت‌های رایج."
+        }
+      ]
+    },
+    {
+      "headingFa": "آرشیوهای سیستمی cpio و ar",
+      "items": [
+        {
+          "titleFa": "ساخت آرشیو cpio از لیست فایل‌های ورودی",
+          "command": "find . | cpio -o > archive.cpio",
+          "explanationFa": "لیست فایل‌ها را از ورودی استاندارد خوانده و آرشیو cpio (فرمت پایه initramfs و RPM) می‌سازد."
+        },
+        {
+          "titleFa": "استخراج آرشیو cpio همراه با ساخت پوشه‌ها",
+          "command": "cpio -id < archive.cpio",
+          "explanationFa": "آرشیو cpio را استخراج کرده (-i) و در صورت نیاز پوشه‌های مسیر را ایجاد می‌کند (-d)."
+        },
+        {
+          "titleFa": "ساخت کتابخانه استاتیک (.a) با ar",
+          "command": "ar rcs libfoo.a [object-files]",
+          "explanationFa": "فایل‌های آبجکت را در یک آرشیو کتابخانه استاتیک قرار داده و ایندکس آن را می‌سازد."
+        },
+        {
+          "titleFa": "مشاهده محتوای داخلی بسته .deb با ar",
+          "command": "ar t package.deb",
+          "explanationFa": "اعضای داخلی آرشیوهای ar (از جمله بسته‌های Debian .deb) را فهرست می‌کند."
+        }
+      ]
+    }
+  ]
+}

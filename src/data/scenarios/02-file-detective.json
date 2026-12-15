@@ -1,0 +1,128 @@
+{
+  "id": "02-file-detective",
+  "titleFa": "ماموریت ۲: کارآگاه فایل‌های لاگ",
+  "descriptionFa": "یک خطای مرموز در سرور رخ داده است! با کمک دستورات cat، grep و mkdir پوشه گزارش خود را بسازید و رمز خطای پنهان‌شده در لاگ‌ها را شکار کنید.",
+  "difficulty": "beginner",
+  "estimatedMinutes": 7,
+  "xpReward": 130,
+  "taughtCommands": ["cat", "grep", "mkdir"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "briefing.txt": {
+                "type": "file",
+                "permissions": "rw-r--r--",
+                "content": "گزارش حادثه:\nسرور ساعت ۰۳:۰۰ بامداد دچار خطای CRITICAL شد.\nلطفاً داخل پوشه logs دنبال کد خطا بگردید.\n"
+              },
+              "logs": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "server.log": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "2026-12-15 02:58:01 INFO Server health check passed\n2026-12-15 02:59:10 INFO Incoming request /api/users\n2026-12-15 03:00:04 WARN Memory usage at 81%\n2026-12-15 03:00:12 CRITICAL Code=ERR-9042 Database pool exhausted\n2026-12-15 03:01:00 INFO Auto-recovery triggered\n2026-12-15 03:01:15 INFO Server back online\n"
+                  },
+                  "access.log": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "192.168.1.10 GET / 200 OK\n192.168.1.14 POST /login 200 OK\n192.168.1.22 GET /dashboard 200 OK\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: خواندن گزارش اولیه حادثه",
+      "lessonFa": "برای خواندن سریع محتوای یک فایل متنی کوتاه، از دستور cat و سپس نام فایل استفاده می‌کنیم.",
+      "taskFa": "محتوای فایل briefing.txt را با دستور cat بخوانید.",
+      "hintsFa": [
+        "نام فایل briefing.txt است.",
+        "دستور cat briefing.txt را اجرا کنید."
+      ],
+      "solutionCommand": "cat briefing.txt",
+      "checks": [
+        {
+          "type": "stdout_contains",
+          "target": "CRITICAL"
+        }
+      ],
+      "successMessageFa": "عالی! متوجه شدیم باید دنبال کلمه CRITICAL داخل پوشه logs بگردیم."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: شکار خطای بحرانی با grep",
+      "lessonFa": "فایل‌های لاگ واقعی هزاران خط دارند و خواندن دستی آن‌ها غیرممکن است. دستور grep دقیقاً خطوطی را که شامل کلمه مورد نظر ما هستند فیلتر می‌کند.",
+      "taskFa": "کلمه CRITICAL را در فایل logs/server.log با دستور grep پیدا کنید.",
+      "hintsFa": [
+        "ساختار دستور این‌گونه است: grep کلمه مسیر_فایل",
+        "دستور grep \"CRITICAL\" logs/server.log را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"CRITICAL\" logs/server.log",
+      "checks": [
+        {
+          "type": "stdout_contains",
+          "target": "ERR-9042"
+        }
+      ],
+      "successMessageFa": "شکار عالی! کد خطا یعنی ERR-9042 دقیقاً در یک ثانیه پیدا شد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: ساخت پوشه برای ذخیره گزارش‌ها",
+      "lessonFa": "قبل از ذخیره گزارش حادثه، بهتر است یک پوشه مرتب برای آن بسازیم. دستور mkdir پوشه جدید ایجاد می‌کند.",
+      "taskFa": "یک پوشه جدید به نام reports در پوشه فعلی (/home/student) بسازید.",
+      "hintsFa": [
+        "از دستور mkdir به همراه نام پوشه reports استفاده کنید.",
+        "دستور mkdir reports را اجرا کنید."
+      ],
+      "solutionCommand": "mkdir reports",
+      "checks": [
+        {
+          "type": "path_exists",
+          "target": "/home/student/reports"
+        }
+      ],
+      "successMessageFa": "آفرین! پوشه reports ساخته شد (در درخت فایل کنار ترمینال هم ظاهر شده است)."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: ذخیره نتیجه جستجو در فایل گزارش",
+      "lessonFa": "با عملگر > (تغییر مسیر خروجی) می‌توانید خروجی هر دستوری را به جای نمایش روی صفحه، مستقیم درون یک فایل ذخیره کنید.",
+      "taskFa": "خروجی جستجوی CRITICAL در فایل logs/server.log را داخل فایل reports/incident.txt ذخیره کنید.",
+      "hintsFa": [
+        "از عملگر > در انتهای دستور grep استفاده کنید.",
+        "دستور grep \"CRITICAL\" logs/server.log > reports/incident.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"CRITICAL\" logs/server.log > reports/incident.txt",
+      "checks": [
+        {
+          "type": "path_exists",
+          "target": "/home/student/reports/incident.txt"
+        },
+        {
+          "type": "file_contains",
+          "target": "/home/student/reports/incident.txt",
+          "expectedValue": "ERR-9042"
+        }
+      ],
+      "successMessageFa": "تبریک کارآگاه! هم خطا را پیدا کردید و هم گزارش رسمی آن را مستقیماً از ترمینال ذخیره کردید."
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "id": "04-permissions-rescue",
+  "titleFa": "ماموریت ۴: نجات مجوزهای سرور (chmod)",
+  "descriptionFa": "اسکریپت دیپلوی اجرا نمی‌شود و سرویس SSH به خاطر باز بودن دسترسی کلید خصوصی اخطار داده است! با دستور ls -l و chmod مشکل مجوزها را حل کنید.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 6,
+  "xpReward": 160,
+  "taughtCommands": ["ls", "chmod"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "deploy.sh": {
+                "type": "file",
+                "permissions": "rw-r--r--",
+                "content": "#!/bin/bash\necho \"Deploying app...\"\n"
+              },
+              "secrets.key": {
+                "type": "file",
+                "permissions": "rw-rw-rw-",
+                "content": "PRIVATE-KEY-DO-NOT-SHARE\n"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: بررسی مجوز فعلی فایل‌ها",
+      "lessonFa": "اولین قدم در عیب‌یابی دسترسی‌ها، دیدن ستون مجوزها (rwx) با دستور ls -l است.",
+      "taskFa": "جزئیات و مجوزهای فایل‌های پوشه فعلی را با دستور ls -l نمایش دهید.",
+      "hintsFa": [
+        "فلگ -l قالب بلند (Long Format) را همراه با مجوز فایل‌ها نشان می‌دهد.",
+        "دستور ls -l را اجرا کنید."
+      ],
+      "solutionCommand": "ls -l",
+      "checks": [
+        {
+          "type": "stdout_contains",
+          "target": "deploy.sh"
+        },
+        {
+          "type": "stdout_contains",
+          "target": "-rw-r--r--"
+        }
+      ],
+      "successMessageFa": "دقیقاً! می‌بینید که deploy.sh حرف x (مجوز اجرا) ندارد و secrets.key برای همه قابل خواندن و نوشتن است!"
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: اجرایی کردن اسکریپت deploy.sh",
+      "lessonFa": "برای اینکه یک فایل متنی تبدیل به اسکریپت قابل اجرا شود، مجوز اجرا (+x) را با دستور chmod به آن اضافه می‌کنیم. دقت کنید در درخت فایل کنار ترمینال هم رنگ و آیکون فایل تغییر می‌کند!",
+      "taskFa": "مجوز اجرا (+x) را به فایل deploy.sh اضافه کنید.",
+      "hintsFa": [
+        "از دستور chmod +x همراه با نام فایل استفاده کنید.",
+        "دستور chmod +x deploy.sh را اجرا کنید."
+      ],
+      "solutionCommand": "chmod +x deploy.sh",
+      "checks": [
+        {
+          "type": "permission_equals",
+          "target": "/home/student/deploy.sh",
+          "expectedValue": "rwxr-xr-x"
+        }
+      ],
+      "successMessageFa": "عالی! حالا deploy.sh مجوز rwxr-xr-x (معادل 755) دارد و آماده اجراست."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: قفل کردن دسترسی کلید خصوصی با کد 600",
+      "lessonFa": "فایل secrets.key الان مجوز ناامن rw-rw-rw- (666) دارد! در سیستم عددی، کد 600 یعنی مالک حق خواندن و نوشتن (6=4+2) دارد و گروه و بقیه هیچ دسترسی (0) ندارند.",
+      "taskFa": "مجوز فایل secrets.key را با کد عددی 600 امن کنید.",
+      "hintsFa": [
+        "ساختار دستور: chmod 600 نام_فایل",
+        "دستور chmod 600 secrets.key را اجرا کنید."
+      ],
+      "solutionCommand": "chmod 600 secrets.key",
+      "checks": [
+        {
+          "type": "permission_equals",
+          "target": "/home/student/secrets.key",
+          "expectedValue": "rw-------"
+        }
+      ],
+      "successMessageFa": "تبریک! شما مثل یک مدیر سرور حرفه‌ای هم اسکریپت را اجرایی کردید و هم کلید خصوصی را قفل کردید."
+    }
+  ]
+}

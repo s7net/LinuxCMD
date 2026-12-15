@@ -1,0 +1,57 @@
+{
+  "name": "xargs",
+  "categorySlugs": ["one-liners", "text-processing", "shell-scripting"],
+  "tldrFa": "تبدیل خروجی استاندارد (ورودی پایپ) به آرگومان‌های یک دستور دیگر و اجرای دسته‌جمعی آن",
+  "descriptionFa": "بسیاری از دستورات لینوکس مثل rm یا cp ورودی را از پایپ (stdin) نمی‌خوانند و فقط آرگومان می‌گیرند. دستور xargs پل ارتباطی اینجاست: خطوط ورودی را می‌گیرد و آن‌ها را به عنوان آرگومان به دستور بعدی پاس می‌دهد؛ حتی می‌تواند کارها را به‌صورت موازی اجرا کند.",
+  "syntax": "COMMAND | xargs [OPTIONS] TARGET_COMMAND",
+  "dangerLevel": "caution",
+  "dangerNoteFa": "ترکیب xargs با دستورات مخرب مثل rm می‌تواند در لحظه هزاران فایل را حذف کند؛ برای فایل‌های دارای فاصله در نام حتماً از find -print0 همراه با xargs -0 استفاده کنید و اول با echo تست بگیرید.",
+  "keywords": ["پایپ", "آرگومان", "اجرای دسته‌جمعی", "موازی", "xargs", "pipe", "batch", "parallel"],
+  "flags": [
+    { "flag": "-0, --null", "descriptionFa": "جداسازی ورودی‌ها با کاراکتر Null (برای امنیت در برابر نام فایل‌های دارای فاصله)", "isCommon": true },
+    { "flag": "-I {}", "descriptionFa": "جایگزینی ورودی در محل دلخواه داخل دستور با نشانه {}", "isCommon": true },
+    { "flag": "-n", "descriptionFa": "تعیین حداکثر تعداد آرگومان در هر بار اجرای دستور هدف", "isCommon": true },
+    { "flag": "-P", "descriptionFa": "اجرای هم‌زمان (موازی) چند پروسه برای افزایش سرعت", "isCommon": true },
+    { "flag": "-p, --interactive", "descriptionFa": "پرسیدن تأییدیه (y/n) از کاربر پیش از اجرای هر دستور", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "xargs-find-delete",
+      "titleFa": "حذف ایمن تمام فایل‌های موقت با پشتیبانی از فاصله در نام فایل",
+      "scenarioFa": "می‌خواهید همه فایل‌های با پسوند .tmp را در پروژه پیدا کرده و یکجا پاک کنید.",
+      "code": "find . -name \"*.tmp\" -print0 | xargs -0 rm -f",
+      "outputSample": "",
+      "tokens": [
+        { "part": "find", "role": "command", "titleFa": "جستجوی فایل‌ها", "explanationFa": "فایل‌های منطبق با الگو را پیدا می‌کند." },
+        { "part": ".", "role": "argument", "titleFa": "مسیر فعلی", "explanationFa": "جستجو از پوشه فعلی شروع می‌شود." },
+        { "part": "-name", "role": "flag", "titleFa": "فیلتر نام فایل", "explanationFa": "فقط فایل‌هایی با نام منطبق را برمی‌گرداند." },
+        { "part": "\"*.tmp\"", "role": "argument", "titleFa": "الگوی پسوند", "explanationFa": "تمام فایل‌هایی که به .tmp ختم می‌شوند." },
+        { "part": "-print0", "role": "flag", "titleFa": "جداسازی با Null", "explanationFa": "نام فایل‌ها را با کاراکتر Null جدا می‌کند تا فاصله در نام فایل مشکلی نسازد." },
+        { "part": "|", "role": "operator", "titleFa": "پایپ به xargs", "explanationFa": "لیست فایل‌ها را به xargs می‌فرستد." },
+        { "part": "xargs", "role": "command", "titleFa": "تبدیل ورودی به آرگومان", "explanationFa": "فایل‌های دریافتی را به دستور rm پاس می‌دهد." },
+        { "part": "-0", "role": "flag", "titleFa": "خواندن جداکننده Null", "explanationFa": "همخوان با -print0 در دستور find." },
+        { "part": "rm", "role": "command", "titleFa": "حذف فایل", "explanationFa": "فایل‌های ارسال‌شده را پاک می‌کند." },
+        { "part": "-f", "role": "flag", "titleFa": "حذف بدون پرسش", "explanationFa": "بدون خطا یا سوال اضافه حذف را انجام می‌دهد." }
+      ]
+    },
+    {
+      "id": "xargs-placeholder",
+      "titleFa": "کپی تمام فایل‌های لاگ به یک پوشه بکاپ با -I",
+      "scenarioFa": "لیست چند فایل را از فایل targets.txt می‌خوانید و هرکدام را به پوشه backup/ کپی می‌کنید.",
+      "code": "cat targets.txt | xargs -I {} cp {} ./backup/",
+      "outputSample": "",
+      "tokens": [
+        { "part": "cat", "role": "command", "titleFa": "خواندن لیست فایل‌ها", "explanationFa": "محتوای فایل targets.txt را به خروجی می‌فرستد." },
+        { "part": "targets.txt", "role": "argument", "titleFa": "فایل لیست", "explanationFa": "فایلی که در هر خط آن نام یک فایل نوشته شده است." },
+        { "part": "|", "role": "operator", "titleFa": "پایپ", "explanationFa": "خروجی cat را به xargs می‌دهد." },
+        { "part": "xargs", "role": "command", "titleFa": "اجرای دسته‌جمعی", "explanationFa": "برای هر خط ورودی یک بار دستور cp را اجرا می‌کند." },
+        { "part": "-I", "role": "flag", "titleFa": "تعریف جایگزین", "explanationFa": "نشانه جایگذاری مقدار هر خط را تعیین می‌کند." },
+        { "part": "{}", "role": "argument", "titleFa": "نشانه جایگذاری", "explanationFa": "هرجا {} بیاید با نام فایل فعلی جایگزین می‌شود." },
+        { "part": "cp", "role": "command", "titleFa": "کپی فایل", "explanationFa": "فایل را کپی می‌کند." },
+        { "part": "{}", "role": "argument", "titleFa": "فایل مبدأ", "explanationFa": "مسیر فایلی که از ورودی خوانده شده است." },
+        { "part": "./backup/", "role": "argument", "titleFa": "پوشه مقصد", "explanationFa": "محلی که فایل‌ها در آن کپی می‌شوند." }
+      ]
+    }
+  ],
+  "relatedCommands": ["find", "grep", "awk", "rm"]
+}

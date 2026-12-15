@@ -1,0 +1,40 @@
+{
+  "name": "id",
+  "categorySlugs": ["users-and-groups", "system-information"],
+  "tldrFa": "نمایش شناسه عددی کاربر (UID)، گروه اصلی (GID) و فهرست تمام گروه‌های عضو",
+  "descriptionFa": "دستور id اطلاعات هویتی کامل یک کاربر را شامل شناسه عددی کاربر (UID)، شناسه گروه اصلی (GID) و تمام گروه‌های فرعی که کاربر در آن‌ها عضو است نمایش می‌دهد. برای عیب‌یابی مشکلات مجوز فایل‌ها و بررسی عضویت در گروه‌هایی مثل docker یا sudo بسیار کاربردی است.",
+  "syntax": "id [OPTIONS] [USERNAME]",
+  "dangerLevel": "safe",
+  "keywords": ["شناسه کاربر", "گروه", "مجوز", "id", "uid", "gid", "groups", "user"],
+  "flags": [
+    { "flag": "-u, --user", "descriptionFa": "نمایش فقط شناسه عددی کاربر (UID)", "isCommon": true },
+    { "flag": "-g, --group", "descriptionFa": "نمایش فقط شناسه گروه اصلی (GID)", "isCommon": true },
+    { "flag": "-G, --groups", "descriptionFa": "نمایش شناسه تمام گروه‌هایی که کاربر عضو آن‌هاست", "isCommon": true },
+    { "flag": "-n, --name", "descriptionFa": "نمایش نام کاربر یا گروه به‌جای عدد (همراه با -u، -g یا -G)", "isCommon": true }
+  ],
+  "examples": [
+    {
+      "id": "id-current",
+      "titleFa": "نمایش کامل شناسه و گروه‌های کاربر فعلی",
+      "scenarioFa": "می‌خواهید ببینید آیا کاربر فعلی در گروه sudo و docker عضو است یا نه.",
+      "code": "id",
+      "outputSample": "uid=1000(student) gid=1000(student) groups=1000(student),27(sudo),999(docker)",
+      "tokens": [
+        { "part": "id", "role": "command", "titleFa": "نمایش اطلاعات هویتی", "explanationFa": "UID، GID و لیست گروه‌های کاربر فعلی را نمایش می‌دهد." }
+      ]
+    },
+    {
+      "id": "id-group-names",
+      "titleFa": "نمایش فقط نام گروه‌های یک کاربر مشخص",
+      "scenarioFa": "می‌خواهید فهرست نام گروه‌های کاربر www-data را به‌صورت خوانا ببینید.",
+      "code": "id -Gn www-data",
+      "outputSample": "www-data",
+      "tokens": [
+        { "part": "id", "role": "command", "titleFa": "بررسی شناسه کاربر", "explanationFa": "اطلاعات کاربری و گروهی را برمی‌گرداند." },
+        { "part": "-Gn", "role": "flag", "titleFa": "نام همه گروه‌ها", "explanationFa": "ترکیب -G (همه گروه‌ها) و -n (چاپ نام به‌جای عدد)." },
+        { "part": "www-data", "role": "argument", "titleFa": "نام کاربر هدف", "explanationFa": "کاربری که گروه‌هایش بررسی می‌شود." }
+      ]
+    }
+  ],
+  "relatedCommands": ["whoami", "groups", "usermod", "chown"]
+}

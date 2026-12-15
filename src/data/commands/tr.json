@@ -1,0 +1,169 @@
+{
+  "name": "tr",
+  "categorySlugs": ["text-processing"],
+  "tldrFa": "جایگزینی، حذف یا فشرده‌سازی کاراکترها در جریان متن ورودی",
+  "descriptionFa": "دستور tr (مخفف translate) کاراکترهای ورودی استاندارد را یک‌به‌یک تبدیل، حذف یا تکراری‌های پشت‌سرهم را به یک کاراکتر فشرده می‌کند. توجه داشته باشید که tr مستقیم نام فایل نمی‌گیرد و همیشه از طریق پایپ (|) یا تغییرمسیر ورودی (<) تغذیه می‌شود.",
+  "syntax": "tr [OPTIONS] SET1 [SET2]",
+  "dangerLevel": "safe",
+  "keywords": ["تبدیل", "جایگزینی", "حذف کاراکتر", "حروف بزرگ", "فشرده‌سازی", "tr", "translate", "replace", "delete", "squeeze"],
+  "flags": [
+    {
+      "flag": "-d, --delete",
+      "descriptionFa": "حذف تمام کاراکترهای موجود در SET1 از متن ورودی",
+      "isCommon": true
+    },
+    {
+      "flag": "-s, --squeeze-repeats",
+      "descriptionFa": "تبدیل تکرارهای پشت‌سرهم یک کاراکتر (مثل فاصله‌های اضافه) به فقط یک نمونه",
+      "isCommon": true
+    },
+    {
+      "flag": "-c, --complement",
+      "descriptionFa": "اعمال عملیات روی تمام کاراکترها به‌جز مجموعه مشخص‌شده در SET1",
+      "isCommon": false
+    },
+    {
+      "flag": "-t, --truncate-set1",
+      "descriptionFa": "کوتاه کردن طول SET1 به اندازه طول SET2 پیش از انجام تبدیل",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "tr-uppercase",
+      "titleFa": "تبدیل تمام حروف کوچک انگلیسی به حروف بزرگ",
+      "scenarioFa": "می‌خواهید خروجی یک متن را به‌سرعت به حروف بزرگ (UPPERCASE) تبدیل کنید.",
+      "code": "echo \"hello linucmd\" | tr 'a-z' 'A-Z'",
+      "outputSample": "HELLO LINUCMD",
+      "tokens": [
+        {
+          "part": "echo",
+          "role": "command",
+          "titleFa": "چاپ متن",
+          "explanationFa": "رشته ورودی را به خروجی استاندارد می‌فرستد."
+        },
+        {
+          "part": "\"hello linucmd\"",
+          "role": "argument",
+          "titleFa": "متن ورودی",
+          "explanationFa": "رشته‌ای که قرار است حروفش بزرگ شود."
+        },
+        {
+          "part": "|",
+          "role": "operator",
+          "titleFa": "پایپ (Pipe)",
+          "explanationFa": "خروجی echo را به ورودی دستور tr هدایت می‌کند."
+        },
+        {
+          "part": "tr",
+          "role": "command",
+          "titleFa": "تبدیل‌کننده کاراکتر",
+          "explanationFa": "کاراکترهای مجموعه اول را به مجموعه دوم نگاشت می‌کند."
+        },
+        {
+          "part": "'a-z'",
+          "role": "argument",
+          "titleFa": "مجموعه مبدا",
+          "explanationFa": "بازه تمام حروف کوچک انگلیسی."
+        },
+        {
+          "part": "'A-Z'",
+          "role": "argument",
+          "titleFa": "مجموعه مقصد",
+          "explanationFa": "بازه تمام حروف بزرگ انگلیسی معادل مجموعه مبدا."
+        }
+      ]
+    },
+    {
+      "id": "tr-squeeze-spaces",
+      "titleFa": "حذف فاصله‌های اضافه و تبدیل آن‌ها به یک فاصله",
+      "scenarioFa": "فایلی دارید که بین کلماتش تعداد زیادی فاصله (Space) پراکنده شده و می‌خواهید مرتبش کنید.",
+      "code": "cat messy.txt | tr -s ' '",
+      "outputSample": "name role city\nali dev tehran",
+      "tokens": [
+        {
+          "part": "cat",
+          "role": "command",
+          "titleFa": "خواندن فایل",
+          "explanationFa": "محتوای فایل را به جریان خروجی می‌فرستد."
+        },
+        {
+          "part": "messy.txt",
+          "role": "argument",
+          "titleFa": "فایل ورودی",
+          "explanationFa": "فایل متنی با فاصله‌های اضافی."
+        },
+        {
+          "part": "|",
+          "role": "operator",
+          "titleFa": "پایپ (Pipe)",
+          "explanationFa": "متن فایل را به ورودی tr می‌فرستد."
+        },
+        {
+          "part": "tr",
+          "role": "command",
+          "titleFa": "پردازش کاراکتر",
+          "explanationFa": "روی کاراکترهای ورودی عملیات فشرده‌سازی انجام می‌دهد."
+        },
+        {
+          "part": "-s",
+          "role": "flag",
+          "titleFa": "فشرده‌سازی تکرارها",
+          "explanationFa": "مخفف Squeeze؛ هر چند فاصله پشت‌سرهم را به یک فاصله کاهش می‌دهد."
+        },
+        {
+          "part": "' '",
+          "role": "argument",
+          "titleFa": "کاراکتر فاصله",
+          "explanationFa": "کاراکتری که تکرارهای متوالی‌اش باید ادغام شود."
+        }
+      ]
+    },
+    {
+      "id": "tr-delete-digits",
+      "titleFa": "حذف تمام ارقام از یک رشته متنی",
+      "scenarioFa": "می‌خواهید از یک رشته ترکیبی، فقط حروف باقی بمانند و همه اعداد پاک شوند.",
+      "code": "echo \"Order #4821 Confirmed\" | tr -d '0-9'",
+      "outputSample": "Order # Confirmed",
+      "tokens": [
+        {
+          "part": "echo",
+          "role": "command",
+          "titleFa": "تولید متن",
+          "explanationFa": "رشته نمونه را چاپ می‌کند."
+        },
+        {
+          "part": "\"Order #4821 Confirmed\"",
+          "role": "argument",
+          "titleFa": "رشته ورودی",
+          "explanationFa": "متنی که شامل حروف و اعداد است."
+        },
+        {
+          "part": "|",
+          "role": "operator",
+          "titleFa": "پایپ (Pipe)",
+          "explanationFa": "متن را به tr می‌سپارد."
+        },
+        {
+          "part": "tr",
+          "role": "command",
+          "titleFa": "حذف کاراکتر",
+          "explanationFa": "کاراکترهای مشخص‌شده را از جریان متن پاک می‌کند."
+        },
+        {
+          "part": "-d",
+          "role": "flag",
+          "titleFa": "حالت حذف",
+          "explanationFa": "مخفف Delete؛ مجموعه داده‌شده را به‌طور کامل حذف می‌کند."
+        },
+        {
+          "part": "'0-9'",
+          "role": "argument",
+          "titleFa": "بازه ارقام",
+          "explanationFa": "تمام ارقام 0 تا 9 که باید حذف شوند."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["sed", "cut", "awk", "echo"]
+}

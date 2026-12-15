@@ -1,0 +1,41 @@
+{
+  "name": "uname",
+  "categorySlugs": ["system-information"],
+  "tldrFa": "نمایش اطلاعات کرنل لینوکس، معماری پردازنده و مشخصات سیستم‌عامل",
+  "descriptionFa": "دستور uname اطلاعات پایه‌ای درباره کرنل (Kernel) و سخت‌افزار سیستم مثل نام سیستم‌عامل، نسخه دقیق کرنل و معماری پردازنده (مثل x86_64 یا arm64) را نمایش می‌دهد. پیش از دانلود فایل‌های باینری یا درایورها معمولاً اولین دستوری است که اجرا می‌شود.",
+  "syntax": "uname [OPTIONS]",
+  "dangerLevel": "safe",
+  "keywords": ["کرنل", "اطلاعات سیستم", "معماری", "پردازنده", "uname", "kernel", "architecture", "system"],
+  "flags": [
+    { "flag": "-a, --all", "descriptionFa": "نمایش تمام اطلاعات سیستم به‌صورت یکجا", "isCommon": true },
+    { "flag": "-r, --kernel-release", "descriptionFa": "نمایش فقط نسخه دقیق کرنل لینوکس", "isCommon": true },
+    { "flag": "-m, --machine", "descriptionFa": "نمایش معماری سخت‌افزار (مثلاً x86_64 یا aarch64)", "isCommon": true },
+    { "flag": "-s, --kernel-name", "descriptionFa": "نمایش نام کرنل (معمولاً Linux)", "isCommon": false },
+    { "flag": "-n, --nodename", "descriptionFa": "نمایش نام میزبان (Hostname) سیستم در شبکه", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "uname-all",
+      "titleFa": "نمایش کامل اطلاعات کرنل و سیستم",
+      "scenarioFa": "می‌خواهید نسخه کرنل، تاریخ ساخت و معماری پردازنده را یکجا ببینید.",
+      "code": "uname -a",
+      "outputSample": "Linux ubuntu-srv 6.8.0-45-generic #45-Ubuntu SMP x86_64 GNU/Linux",
+      "tokens": [
+        { "part": "uname", "role": "command", "titleFa": "اطلاعات سیستم", "explanationFa": "اطلاعات هسته و سیستم‌عامل را چاپ می‌کند." },
+        { "part": "-a", "role": "flag", "titleFa": "همه جزئیات", "explanationFa": "مخفف All؛ نام کرنل، hostname، نسخه کرنل و معماری را با هم نشان می‌دهد." }
+      ]
+    },
+    {
+      "id": "uname-arch",
+      "titleFa": "بررسی معماری پردازنده",
+      "scenarioFa": "می‌خواهید بدانید نسخه amd64 را دانلود کنید یا arm64.",
+      "code": "uname -m",
+      "outputSample": "x86_64",
+      "tokens": [
+        { "part": "uname", "role": "command", "titleFa": "اطلاعات سیستم", "explanationFa": "اطلاعات پایه سیستم را برمی‌گرداند." },
+        { "part": "-m", "role": "flag", "titleFa": "معماری سخت‌افزار", "explanationFa": "معماری پردازنده (Machine) را نمایش می‌دهد." }
+      ]
+    }
+  ],
+  "relatedCommands": ["uptime", "free", "lsblk", "top"]
+}

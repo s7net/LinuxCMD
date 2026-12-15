@@ -1,0 +1,134 @@
+{
+  "id": "01-navigation-basics",
+  "titleFa": "ماموریت ۱: گشت‌وگذار در هزارتوی لینوکس",
+  "descriptionFa": "در این ماموریت داستانی، بدون ترس از ترمینال، یاد می‌گیرید چطور موقعیت خود را پیدا کنید، فایل‌های مخفی را کشف کنید و بین پوشه‌ها حرکت کنید.",
+  "difficulty": "beginner",
+  "estimatedMinutes": 5,
+  "xpReward": 100,
+  "taughtCommands": ["pwd", "ls", "cd"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "welcome.txt": {
+                "type": "file",
+                "permissions": "rw-r--r--",
+                "content": "به LinuCMD خوش آمدید! آماده ماجراجویی در ترمینال هستید؟\n"
+              },
+              ".secret_map": {
+                "type": "file",
+                "permissions": "rw-r--r--",
+                "content": "گنج واقعی داخل پوشه vault قرار دارد!\n"
+              },
+              "docs": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "guide.md": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "# راهنمای سریع\nاز دستور cd برای حرکت بین پوشه‌ها استفاده کنید.\n"
+                  }
+                }
+              },
+              "vault": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "treasure.txt": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "آفرین! شما با موفقیت به اتاق گنج رسیدید.\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: الان دقیقاً کجا هستیم؟",
+      "lessonFa": "وقتی وارد یک ترمینال لینوکس می‌شوید، اولین قانون حرفه‌ای‌ها این است که بفهمند در چه مسیری ایستاده‌اند. دستور pwd (مخفف Print Working Directory) آدرس کامل پوشه فعلی شما را نشان می‌دهد.",
+      "taskFa": "مسیر کامل پوشه فعلی خود را با دستور pwd چاپ کنید.",
+      "hintsFa": [
+        "نام دستور از سه حرف اول Print Working Directory ساخته شده است.",
+        "دقیقاً عبارت pwd را تایپ کرده و Enter بزنید."
+      ],
+      "solutionCommand": "pwd",
+      "checks": [
+        {
+          "type": "stdout_contains",
+          "target": "/home/student"
+        }
+      ],
+      "successMessageFa": "عالی! حالا می‌دانید که در پوشه خانگی خودتان (/home/student) قرار دارید."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: کشف فایل‌های مخفی!",
+      "lessonFa": "دستور ls فایل‌های معمولی را نشان می‌دهد، اما در لینوکس فایل‌هایی که با نقطه (.) شروع می‌شوند مخفی هستند. برای دیدن همه فایل‌ها (حتی مخفی‌ها) باید از فلگ -a یا ترکیب محبوب -la استفاده کنید.",
+      "taskFa": "تمام فایل‌های پوشه فعلی از جمله فایل مخفی را لیست کنید تا نام نقشه مخفی را ببینید.",
+      "hintsFa": [
+        "از دستور ls به همراه فلگ -a (یا -la) استفاده کنید.",
+        "دستور ls -la را اجرا کنید."
+      ],
+      "solutionCommand": "ls -la",
+      "checks": [
+        {
+          "type": "stdout_contains",
+          "target": ".secret_map"
+        }
+      ],
+      "successMessageFa": "چشم تیزبینی دارید! فایل مخفی .secret_map را کشف کردید."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: ورود به پوشه vault",
+      "lessonFa": "برای حرکت کردن بین پوشه‌ها از دستور cd (Change Directory) و سپس نام پوشه مقصد استفاده می‌کنیم. هم‌زمان به درخت فایل کنار ترمینال هم نگاه کنید تا حرکت خودتان را زنده ببینید!",
+      "taskFa": "وارد پوشه vault شوید.",
+      "hintsFa": [
+        "بعد از دستور cd یک فاصله بگذارید و نام پوشه را بنویسید.",
+        "دستور cd vault را اجرا کنید."
+      ],
+      "solutionCommand": "cd vault",
+      "checks": [
+        {
+          "type": "cwd_equals",
+          "target": "/home/student/vault"
+        }
+      ],
+      "successMessageFa": "آفرین! وارد پوشه vault شدید و حالا فایل treasure.txt روبه‌روی شماست."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: بازگشت یک پله به عقب",
+      "lessonFa": "هر وقت کارتان در یک زیرپوشه تمام شد، برای برگشت به پوشه والد (یک سطح بالاتر) از دو نقطه (..) استفاده می‌کنید.",
+      "taskFa": "با استفاده از cd .. به پوشه قبلی (/home/student) برگردید.",
+      "hintsFa": [
+        "دو نقطه (..) در لینوکس همیشه به معنی پوشه والد است.",
+        "دستور cd .. را تایپ و اجرا کنید."
+      ],
+      "solutionCommand": "cd ..",
+      "checks": [
+        {
+          "type": "cwd_equals",
+          "target": "/home/student"
+        }
+      ],
+      "successMessageFa": "ماموریت اول با موفقیت کامل شد! حالا پایه‌های ناوبری در ترمینال لینوکس را بلد هستید."
+    }
+  ]
+}

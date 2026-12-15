@@ -1,0 +1,39 @@
+{
+  "name": "file",
+  "categorySlugs": ["files-and-folders"],
+  "tldrFa": "تشخیص نوع واقعی یک فایل از روی محتوای باینری آن (بدون توجه به پسوند!)",
+  "descriptionFa": "در لینوکس پسوند فایل‌ها الزامی نیست؛ یک فایل می‌تواند هیچ پسوندی نداشته باشد یا پسوندش اشتباه باشد. دستور file با بررسی هدر داخلی (Magic Bytes) فایل به شما می‌گوید آن فایل دقیقاً چیست: متن UTF-8، تصویر PNG، آرشیو gzip یا فایل اجرایی ۶۴ بیتی لینوکس.",
+  "syntax": "file [OPTIONS] FILE...",
+  "dangerLevel": "safe",
+  "keywords": ["نوع فایل", "تشخیص فرمت", "پسوند", "file type", "mime"],
+  "flags": [
+    { "flag": "-i, --mime", "descriptionFa": "نمایش نوع استاندارد MIME (مثل text/plain; charset=utf-8)", "isCommon": true },
+    { "flag": "-b, --brief", "descriptionFa": "حذف نام فایل از ابتدای خروجی و نمایش فقط نوع فایل", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "file-basic",
+      "titleFa": "تشخیص نوع واقعی یک فایل بدون پسوند",
+      "scenarioFa": "یک فایل به نام mystery بدون پسوند دارید و قبل از باز کردنش می‌خواهید بفهمید متنی است یا باینری.",
+      "code": "file mystery",
+      "outputSample": "mystery: gzip compressed data, from Unix",
+      "tokens": [
+        { "part": "file", "role": "command", "titleFa": "تشخیص نوع فایل", "explanationFa": "محتوای داخلی فایل را بررسی کرده و فرمت واقعی‌اش را اعلام می‌کند." },
+        { "part": "mystery", "role": "argument", "titleFa": "فایل هدف", "explanationFa": "فایل ناشناخته." }
+      ]
+    },
+    {
+      "id": "file-mime",
+      "titleFa": "دریافت نوع MIME و انکودینگ فایل متنی",
+      "scenarioFa": "می‌خواهید مطمئن شوید فایل فارسی شما با انکودینگ UTF-8 ذخیره شده است.",
+      "code": "file -i notes.txt",
+      "outputSample": "notes.txt: text/plain; charset=utf-8",
+      "tokens": [
+        { "part": "file", "role": "command", "titleFa": "تشخیص نوع فایل", "explanationFa": "بررسی فرمت فایل." },
+        { "part": "-i", "role": "flag", "titleFa": "نمایش MIME و Charset", "explanationFa": "نوع اینترنتی فایل و رمزگذاری کاراکترها را نشان می‌دهد." },
+        { "part": "notes.txt", "role": "argument", "titleFa": "فایل متنی", "explanationFa": "فایل مورد بررسی." }
+      ]
+    }
+  ],
+  "relatedCommands": ["stat", "ls", "cat"]
+}

@@ -1,0 +1,117 @@
+{
+  "name": "cat",
+  "categorySlugs": ["files-and-folders"],
+  "tldrFa": "نمایش محتوای فایل‌های متنی یا ترکیب (چسباندن) چند فایل به هم",
+  "descriptionFa": "دستور cat (مخفف Concatenate) سریع‌ترین راه برای دیدن محتوای یک فایل متنی کوتاه در ترمینال است. علاوه بر خواندن فایل، می‌توانید چند فایل را به هم بچسبانید و در یک فایل جدید بریزید یا محتوای فایل را از طریق پایپ (|) به دستوراتی مثل grep تحویل دهید.",
+  "syntax": "cat [OPTIONS] [FILE...]",
+  "dangerLevel": "safe",
+  "keywords": ["خواندن فایل", "نمایش متن", "چسباندن فایل", "محتوا", "read file", "concatenate"],
+  "flags": [
+    {
+      "flag": "-n, --number",
+      "descriptionFa": "نمایش شماره خط در ابتدای تمام خطوط فایل",
+      "isCommon": true
+    },
+    {
+      "flag": "-b, --number-nonblank",
+      "descriptionFa": "شماره‌گذاری فقط برای خطوط غیرخالی",
+      "isCommon": false
+    },
+    {
+      "flag": "-s, --squeeze-blank",
+      "descriptionFa": "ادغام چند خط خالی پشت سر هم در یک خط خالی",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "cat-read",
+      "titleFa": "نمایش سریع محتوای یک فایل متنی",
+      "scenarioFa": "می‌خواهید متن فایل README.md را سریع داخل ترمینال بخوانید.",
+      "code": "cat README.md",
+      "outputSample": "# LinuCMD\nبه آزمایشگاه لینوکس خوش آمدید!",
+      "tokens": [
+        {
+          "part": "cat",
+          "role": "command",
+          "titleFa": "نمایش محتوای فایل",
+          "explanationFa": "کل محتوای فایل متنی را در خروجی استاندارد چاپ می‌کند."
+        },
+        {
+          "part": "README.md",
+          "role": "argument",
+          "titleFa": "نام فایل",
+          "explanationFa": "مسیر فایلی که می‌خواهید محتوایش نمایش داده شود."
+        }
+      ],
+      "tryInPlaygroundCmd": "cat README.md"
+    },
+    {
+      "id": "cat-numbered",
+      "titleFa": "نمایش فایل همراه با شماره خط",
+      "scenarioFa": "می‌خواهید فایل تنظیمات را بررسی کنید و دقیقاً بدانید هر تنظیم در کدام خط است.",
+      "code": "cat -n config.env",
+      "outputSample": "     1\tPORT=3000\n     2\tNODE_ENV=production\n     3\tDEBUG=false",
+      "tokens": [
+        {
+          "part": "cat",
+          "role": "command",
+          "titleFa": "نمایش محتوا",
+          "explanationFa": "فایل را خط‌به‌خط چاپ می‌کند."
+        },
+        {
+          "part": "-n",
+          "role": "flag",
+          "titleFa": "شماره‌گذاری خطوط",
+          "explanationFa": "مخفف Number؛ در ابتدای هر خط شماره آن را اضافه می‌کند."
+        },
+        {
+          "part": "config.env",
+          "role": "argument",
+          "titleFa": "فایل هدف",
+          "explanationFa": "فایل متغیرهای محیطی."
+        }
+      ],
+      "tryInPlaygroundCmd": "cat -n README.md"
+    },
+    {
+      "id": "cat-merge",
+      "titleFa": "ترکیب دو فایل و ذخیره در یک فایل جدید",
+      "scenarioFa": "دو فایل بخش اول و دوم گزارش دارید و می‌خواهید هر دو را پشت هم در یک فایل واحد بریزید.",
+      "code": "cat part1.txt part2.txt > full-report.txt",
+      "tokens": [
+        {
+          "part": "cat",
+          "role": "command",
+          "titleFa": "الحاق فایل‌ها",
+          "explanationFa": "محتوای فایل‌های ورودی را به ترتیب پشت سر هم می‌چسباند."
+        },
+        {
+          "part": "part1.txt",
+          "role": "argument",
+          "titleFa": "فایل اول",
+          "explanationFa": "ابتدا محتوای این فایل خوانده می‌شود."
+        },
+        {
+          "part": "part2.txt",
+          "role": "argument",
+          "titleFa": "فایل دوم",
+          "explanationFa": "بلافاصله بعد از فایل اول خوانده می‌شود."
+        },
+        {
+          "part": ">",
+          "role": "operator",
+          "titleFa": "تغییر مسیر به فایل",
+          "explanationFa": "خروجی ترکیب‌شده را به جای چاپ روی صفحه، درون فایل مقصد ذخیره می‌کند."
+        },
+        {
+          "part": "full-report.txt",
+          "role": "argument",
+          "titleFa": "فایل نهایی",
+          "explanationFa": "فایل جدیدی که شامل هر دو بخش است."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["grep", "ls", "find"]
+}

@@ -1,0 +1,41 @@
+{
+  "name": "crontab",
+  "categorySlugs": ["system-control", "shell-scripting"],
+  "tldrFa": "زمان‌بندی اجرای خودکار و دوره‌ای اسکریپت‌ها و دستورات (Cron Jobs)",
+  "descriptionFa": "دستور crontab جدول زمان‌بندی کارهای خودکار (Cron) کاربر را مدیریت می‌کند. با آن می‌توانید تنظیم کنید مثلاً هر شب ساعت ۲ بامداد بکاپ دیتابیس گرفته شود یا هر ۵ دقیقه سلامت سرویس بررسی شود.",
+  "syntax": "crontab [OPTIONS]",
+  "dangerLevel": "caution",
+  "dangerNoteFa": "دستور crontab -r بدون هیچ سوالی کل جدول زمان‌بندی شما را پاک می‌کند! دقت کنید کلید r کنار e روی کیبورد است؛ برای حذف ایمن همیشه از crontab -i -r استفاده کنید.",
+  "keywords": ["زمان‌بندی", "کرون", "اجرای خودکار", "بکاپ خودکار", "crontab", "cron", "schedule", "automation"],
+  "flags": [
+    { "flag": "-e", "descriptionFa": "باز کردن و ویرایش جدول زمان‌بندی کرون کاربر فعلی", "isCommon": true },
+    { "flag": "-l", "descriptionFa": "نمایش لیست تمام وظایف زمان‌بندی‌شده فعلی", "isCommon": true },
+    { "flag": "-r", "descriptionFa": "حذف کامل جدول کرون کاربر (بسیار احتیاط کنید!)", "isCommon": false },
+    { "flag": "-u", "descriptionFa": "مشاهده یا ویرایش crontab یک کاربر دیگر (همراه با sudo)", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "crontab-edit",
+      "titleFa": "ویرایش جدول زمان‌بندی کارهای خودکار",
+      "scenarioFa": "می‌خواهید یک اسکریپت بکاپ اضافه کنید که هر شب ساعت ۳ صبح اجرا شود.",
+      "code": "crontab -e",
+      "outputSample": "# m h  dom mon dow   command\n0 3 * * * /home/student/backup.sh >> /var/log/backup.log 2>&1",
+      "tokens": [
+        { "part": "crontab", "role": "command", "titleFa": "مدیریت زمان‌بندی کرون", "explanationFa": "جدول اجرای خودکار دستورات را مدیریت می‌کند." },
+        { "part": "-e", "role": "flag", "titleFa": "ویرایش (Edit)", "explanationFa": "جدول کرون را در ویرایشگر پیش‌فرض (مثل nano یا vim) باز می‌کند." }
+      ]
+    },
+    {
+      "id": "crontab-list",
+      "titleFa": "مشاهده لیست کرون‌جاب‌های فعال",
+      "scenarioFa": "می‌خواهید ببینید الان چه اسکریپت‌هایی به‌صورت خودکار روی سیستم اجرا می‌شوند.",
+      "code": "crontab -l",
+      "outputSample": "*/5 * * * * /usr/local/bin/check-health.sh\n0 3 * * * /home/student/backup.sh",
+      "tokens": [
+        { "part": "crontab", "role": "command", "titleFa": "مدیریت کرون", "explanationFa": "جدول کارهای زمان‌بندی‌شده را می‌خواند." },
+        { "part": "-l", "role": "flag", "titleFa": "نمایش فهرست (List)", "explanationFa": "تمام خطوط فعال crontab کاربر فعلی را چاپ می‌کند." }
+      ]
+    }
+  ],
+  "relatedCommands": ["systemctl", "journalctl", "rsync"]
+}

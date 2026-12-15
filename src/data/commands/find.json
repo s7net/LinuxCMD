@@ -1,0 +1,157 @@
+{
+  "name": "find",
+  "categorySlugs": ["search-and-find", "files-and-folders"],
+  "tldrFa": "جستجوی قدرتمند فایل‌ها و پوشه‌ها بر اساس نام، نوع، حجم یا تاریخ ویرایش",
+  "descriptionFa": "اگر grep داخل متن فایل‌ها می‌گردد، دستور find دنبال «خود فایل‌ها و پوشه‌ها» در درخت سیستم می‌گردد. می‌توانید دقیقاً مشخص کنید دنبال فایل‌های با پسوند خاص، پوشه‌های خالی، فایل‌های سنگین‌تر از ۵۰ مگابایت یا فایل‌هایی هستید که امروز تغییر کرده‌اند.",
+  "syntax": "find [PATH] [EXPRESSION]",
+  "dangerLevel": "safe",
+  "keywords": ["پیدا کردن فایل", "جستجوی فایل", "پسوند", "حجم فایل", "locate", "search files"],
+  "flags": [
+    {
+      "flag": "-name",
+      "argHint": "<PATTERN>",
+      "descriptionFa": "جستجو بر اساس نام فایل (حساس به حروف بزرگ و کوچک، با پشتیبانی از *)",
+      "isCommon": true
+    },
+    {
+      "flag": "-iname",
+      "argHint": "<PATTERN>",
+      "descriptionFa": "جستجو بر اساس نام فایل بدون حساسیت به حروف بزرگ و کوچک",
+      "isCommon": true
+    },
+    {
+      "flag": "-type",
+      "argHint": "<f|d>",
+      "descriptionFa": "محدود کردن نتیجه به فایل‌های عادی (f) یا فقط پوشه‌ها (d)",
+      "isCommon": true
+    },
+    {
+      "flag": "-size",
+      "argHint": "<SIZE>",
+      "descriptionFa": "فیلتر بر اساس اندازه فایل (مثلاً +50M برای بزرگ‌تر از ۵۰ مگابایت)",
+      "isCommon": false
+    },
+    {
+      "flag": "-maxdepth",
+      "argHint": "<N>",
+      "descriptionFa": "محدود کردن عمق جستجو در زیرپوشه‌ها",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "find-name",
+      "titleFa": "پیدا کردن تمام فایل‌های لاگ در پوشه فعلی و زیرپوشه‌ها",
+      "scenarioFa": "می‌خواهید ببینید در پروژه کجاها فایل .log تولید شده است.",
+      "code": "find . -name \"*.log\"",
+      "outputSample": "./logs/app.log\n./logs/archive/old.log",
+      "tokens": [
+        {
+          "part": "find",
+          "role": "command",
+          "titleFa": "جستجوگر فایل",
+          "explanationFa": "درخت پوشه‌ها را پیمایش می‌کند."
+        },
+        {
+          "part": ".",
+          "role": "argument",
+          "titleFa": "پوشه فعلی",
+          "explanationFa": "جستجو از همین دایرکتوری شروع می‌شود."
+        },
+        {
+          "part": "-name",
+          "role": "flag",
+          "titleFa": "فیلتر نام",
+          "explanationFa": "نام فایل‌ها را با الگوی بعدی تطبیق می‌دهد."
+        },
+        {
+          "part": "\"*.log\"",
+          "role": "argument",
+          "titleFa": "الگوی پسوند .log",
+          "explanationFa": "کاراکتر * به معنی هر رشته‌ای قبل از .log است."
+        }
+      ],
+      "tryInPlaygroundCmd": "find . -name \"*.txt\""
+    },
+    {
+      "id": "find-type-dir",
+      "titleFa": "پیدا کردن فقط پوشه‌ها در مسیر پروژه",
+      "scenarioFa": "می‌خواهید لیست تمام زیرپوشه‌های موجود را بدون نمایش فایل‌ها ببینید.",
+      "code": "find . -type d",
+      "outputSample": ".\n./docs\n./logs\n./scripts",
+      "tokens": [
+        {
+          "part": "find",
+          "role": "command",
+          "titleFa": "جستجوگر فایل و پوشه",
+          "explanationFa": "درخت مسیر را اسکن می‌کند."
+        },
+        {
+          "part": ".",
+          "role": "argument",
+          "titleFa": "مسیر شروع",
+          "explanationFa": "دایرکتوری جاری."
+        },
+        {
+          "part": "-type",
+          "role": "flag",
+          "titleFa": "فیلتر نوع",
+          "explanationFa": "تعیین نوع آیتم‌های مورد نظر."
+        },
+        {
+          "part": "d",
+          "role": "argument",
+          "titleFa": "فقط پوشه‌ها (Directory)",
+          "explanationFa": "فقط دایرکتوری‌ها در خروجی نمایش داده می‌شوند."
+        }
+      ],
+      "tryInPlaygroundCmd": "find . -type d"
+    },
+    {
+      "id": "find-size",
+      "titleFa": "شکار فایل‌های حجیم‌تر از ۵۰ مگابایت",
+      "scenarioFa": "دیسک سرور تقریباً پر شده و باید سریع بفهمید کدام فایل‌ها فضا را اشغال کرده‌اند.",
+      "code": "find /var/log -type f -size +50M",
+      "outputSample": "/var/log/nginx/access.log",
+      "tokens": [
+        {
+          "part": "find",
+          "role": "command",
+          "titleFa": "جستجوگر فایل",
+          "explanationFa": "جستجو در مسیر لاگ‌ها."
+        },
+        {
+          "part": "/var/log",
+          "role": "argument",
+          "titleFa": "پوشه لاگ‌های سیستم",
+          "explanationFa": "محدوده جستجو."
+        },
+        {
+          "part": "-type",
+          "role": "flag",
+          "titleFa": "فیلتر نوع",
+          "explanationFa": "محدود به فایل‌ها."
+        },
+        {
+          "part": "f",
+          "role": "argument",
+          "titleFa": "فایل عادی",
+          "explanationFa": "حرف f به معنی فایل است."
+        },
+        {
+          "part": "-size",
+          "role": "flag",
+          "titleFa": "فیلتر حجم",
+          "explanationFa": "بررسی اندازه فایل روی دیسک."
+        },
+        {
+          "part": "+50M",
+          "role": "argument",
+          "titleFa": "بزرگ‌تر از ۵۰ مگابایت",
+          "explanationFa": "علامت + یعنی بیشتر از ۵۰ مگابایت."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["grep", "ls", "pwd"]
+}

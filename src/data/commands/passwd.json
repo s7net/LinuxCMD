@@ -1,0 +1,43 @@
+{
+  "name": "passwd",
+  "categorySlugs": ["users-and-groups"],
+  "tldrFa": "تغییر رمز عبور کاربر فعلی یا سایر کاربران سیستم و مدیریت وضعیت قفل حساب",
+  "descriptionFa": "دستور passwd برای تغییر کلمه عبور حساب کاربری خودتان یا (با دسترسی sudo) تنظیم، منقضی کردن و قفل کردن رمز عبور سایر کاربران در لینوکس استفاده می‌شود.",
+  "syntax": "passwd [OPTIONS] [USERNAME]",
+  "dangerLevel": "caution",
+  "dangerNoteFa": "قفل کردن یا تغییر اشتباه رمز کاربر root می‌تواند باعث از دست رفتن دسترسی مدیریتی سیستم شود.",
+  "keywords": ["رمز عبور", "پسورد", "کاربر", "امنیت", "password", "passwd", "user", "lock"],
+  "flags": [
+    { "flag": "-l, --lock", "descriptionFa": "قفل کردن رمز عبور کاربر برای جلوگیری از ورود با پسورد", "isCommon": true },
+    { "flag": "-u, --unlock", "descriptionFa": "باز کردن قفل رمز عبور کاربر قفل‌شده", "isCommon": true },
+    { "flag": "-S, --status", "descriptionFa": "نمایش وضعیت فعلی رمز عبور کاربر (قفل، فعال، تاریخ تغییر)", "isCommon": true },
+    { "flag": "-e, --expire", "descriptionFa": "منقضی کردن فوری رمز تا کاربر در ورود بعدی مجبور به تغییر آن شود", "isCommon": false },
+    { "flag": "-d, --delete", "descriptionFa": "حذف رمز عبور کاربر (ورود بدون پسورد)", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "passwd-self",
+      "titleFa": "تغییر رمز عبور کاربر فعلی",
+      "scenarioFa": "می‌خواهید رمز عبور حساب کاربری خودتان را عوض کنید.",
+      "code": "passwd",
+      "outputSample": "Current password:\nNew password:\nRetype new password:\npasswd: password updated successfully",
+      "tokens": [
+        { "part": "passwd", "role": "command", "titleFa": "تغییر رمز عبور", "explanationFa": "بدون آرگومان، رمز عبور کاربری را که اکنون وارد سیستم شده تغییر می‌دهد." }
+      ]
+    },
+    {
+      "id": "passwd-lock-user",
+      "titleFa": "قفل کردن حساب کاربری دیگر با sudo",
+      "scenarioFa": "می‌خواهید موقتاً دسترسی ورود کاربر ali را با رمز عبور مسدود کنید.",
+      "code": "sudo passwd -l ali",
+      "outputSample": "passwd: password expiry information changed.",
+      "tokens": [
+        { "part": "sudo", "role": "sudo", "titleFa": "اجرا با دسترسی مدیر", "explanationFa": "تغییر وضعیت رمز کاربران دیگر نیازمند دسترسی root است." },
+        { "part": "passwd", "role": "command", "titleFa": "مدیریت رمز عبور", "explanationFa": "ابزار تغییر و مدیریت رمزهای کاربری." },
+        { "part": "-l", "role": "flag", "titleFa": "قفل کردن حساب", "explanationFa": "حساب کاربر را قفل می‌کند تا امکان ورود با رمز عبور وجود نداشته باشد." },
+        { "part": "ali", "role": "argument", "titleFa": "نام کاربر هدف", "explanationFa": "حساب کاربری که باید قفل شود." }
+      ]
+    }
+  ],
+  "relatedCommands": ["useradd", "usermod", "su", "sudo"]
+}

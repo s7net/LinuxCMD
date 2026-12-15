@@ -1,0 +1,94 @@
+{
+  "name": "curl",
+  "categorySlugs": ["network"],
+  "tldrFa": "ارسال درخواست HTTP و پروتکل‌های دیگر از ترمینال؛ دانلود فایل و تست API",
+  "descriptionFa": "دستور curl ابزاری همه‌کاره برای انتقال داده با URL است و از HTTP، HTTPS، FTP و پروتکل‌های دیگر پشتیبانی می‌کند. با آن می‌توانید هر نوع درخواستی (GET، POST، PUT، DELETE) با هدر و بدنه دلخواه بفرستید، پاسخ سرور را ببینید یا فایل دانلود کنید. برای برنامه‌نویس‌ها و مدیران سرور، curl ابزار اصلی تست API و عیب‌یابی وب‌سرور است.",
+  "syntax": "curl [OPTIONS] URL",
+  "dangerLevel": "safe",
+  "keywords": ["درخواست وب", "دانلود", "تست API", "هدر", "curl", "http", "https", "api", "rest", "request", "download"],
+  "flags": [
+    {
+      "flag": "-o, --output",
+      "argHint": "FILE",
+      "descriptionFa": "ذخیره پاسخ در فایلی با نام دلخواه به‌جای چاپ در ترمینال",
+      "isCommon": true
+    },
+    {
+      "flag": "-O, --remote-name",
+      "descriptionFa": "ذخیره فایل با همان نامی که در URL آمده است",
+      "isCommon": true
+    },
+    {
+      "flag": "-L, --location",
+      "descriptionFa": "دنبال کردن خودکار ریدایرکت‌ها (کدهای 301 و 302)",
+      "isCommon": true
+    },
+    {
+      "flag": "-I, --head",
+      "descriptionFa": "فقط هدرهای پاسخ را دریافت و نمایش می‌دهد",
+      "isCommon": true
+    },
+    {
+      "flag": "-X, --request",
+      "argHint": "METHOD",
+      "descriptionFa": "تعیین متد HTTP مثل POST، PUT یا DELETE",
+      "isCommon": true
+    },
+    {
+      "flag": "-H, --header",
+      "argHint": "HEADER",
+      "descriptionFa": "افزودن هدر دلخواه به درخواست (مثلاً Content-Type یا Authorization)",
+      "isCommon": true
+    },
+    {
+      "flag": "-d, --data",
+      "argHint": "DATA",
+      "descriptionFa": "ارسال داده در بدنه درخواست؛ به‌طور پیش‌فرض متد را POST می‌کند",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "curl-head",
+      "titleFa": "دیدن هدرهای پاسخ یک سایت",
+      "scenarioFa": "می‌خواهید بدانید سایت شما چه کد وضعیتی برمی‌گرداند و آیا به HTTPS ریدایرکت می‌شود یا نه.",
+      "code": "curl -I https://example.com",
+      "outputSample": "HTTP/2 200\ncontent-type: text/html; charset=UTF-8\ncontent-length: 1256\nserver: ECS (dce/2694)\ncache-control: max-age=604800",
+      "tokens": [
+        { "part": "curl", "role": "command", "titleFa": "کلاینت انتقال داده", "explanationFa": "یک درخواست به URL داده‌شده می‌فرستد." },
+        { "part": "-I", "role": "flag", "titleFa": "فقط هدرها", "explanationFa": "یک درخواست HEAD ارسال می‌کند و فقط هدرهای پاسخ را نشان می‌دهد، نه محتوای صفحه." },
+        { "part": "https://example.com", "role": "argument", "titleFa": "آدرس مقصد", "explanationFa": "URL سایتی که می‌خواهید بررسی کنید." }
+      ]
+    },
+    {
+      "id": "curl-download",
+      "titleFa": "دانلود فایل با دنبال کردن ریدایرکت",
+      "scenarioFa": "لینک دانلود یک فایل شما را به آدرس دیگری هدایت می‌کند و می‌خواهید فایل با همان نام اصلی ذخیره شود.",
+      "code": "curl -LO https://example.com/files/app.tar.gz",
+      "outputSample": "  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current\n                                 Dload  Upload   Total   Spent    Left  Speed\n100 12.4M  100 12.4M    0     0  5210k      0  0:00:02  0:00:02 --:--:-- 5212k",
+      "tokens": [
+        { "part": "curl", "role": "command", "titleFa": "کلاینت انتقال داده", "explanationFa": "فایل را از آدرس داده‌شده دریافت می‌کند." },
+        { "part": "-LO", "role": "flag", "titleFa": "ریدایرکت + نام اصلی", "explanationFa": "ترکیب -L (دنبال کردن ریدایرکت‌ها) و -O (ذخیره با نام فایل موجود در URL)." },
+        { "part": "https://example.com/files/app.tar.gz", "role": "argument", "titleFa": "لینک فایل", "explanationFa": "آدرس فایلی که دانلود می‌شود؛ نام app.tar.gz برای ذخیره استفاده می‌شود." }
+      ]
+    },
+    {
+      "id": "curl-post-json",
+      "titleFa": "ارسال درخواست POST با بدنه JSON به یک API",
+      "scenarioFa": "دارید یک API را تست می‌کنید و می‌خواهید یک کاربر جدید با داده JSON بسازید.",
+      "code": "curl -X POST -H \"Content-Type: application/json\" -d '{\"name\":\"ali\"}' https://api.example.com/users",
+      "outputSample": "{\"id\":42,\"name\":\"ali\",\"created\":true}",
+      "tokens": [
+        { "part": "curl", "role": "command", "titleFa": "کلاینت انتقال داده", "explanationFa": "درخواست HTTP را به API می‌فرستد." },
+        { "part": "-X", "role": "flag", "titleFa": "تعیین متد", "explanationFa": "متد HTTP درخواست را مشخص می‌کند." },
+        { "part": "POST", "role": "argument", "titleFa": "متد POST", "explanationFa": "متد مخصوص ایجاد یا ارسال داده جدید به سرور." },
+        { "part": "-H", "role": "flag", "titleFa": "افزودن هدر", "explanationFa": "یک هدر HTTP به درخواست اضافه می‌کند." },
+        { "part": "\"Content-Type: application/json\"", "role": "argument", "titleFa": "نوع محتوا", "explanationFa": "به سرور می‌گوید بدنه درخواست با فرمت JSON است." },
+        { "part": "-d", "role": "flag", "titleFa": "بدنه درخواست", "explanationFa": "داده‌ای که در بدنه درخواست ارسال می‌شود." },
+        { "part": "'{\"name\":\"ali\"}'", "role": "argument", "titleFa": "داده JSON", "explanationFa": "داخل کوتیشن تکی قرار گرفته تا شل علامت‌های داخلش را تفسیر نکند." },
+        { "part": "https://api.example.com/users", "role": "argument", "titleFa": "endpoint", "explanationFa": "آدرس API که درخواست به آن ارسال می‌شود." }
+      ]
+    }
+  ],
+  "relatedCommands": ["wget", "ping", "dig", "ssh"]
+}

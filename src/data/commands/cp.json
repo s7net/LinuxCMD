@@ -1,0 +1,44 @@
+{
+  "name": "cp",
+  "categorySlugs": ["files-and-folders"],
+  "tldrFa": "کپی کردن فایل‌ها و پوشه‌ها به مسیر یا نام جدید",
+  "descriptionFa": "دستور cp (مخفف Copy) برای گرفتن نسخه کپی از فایل‌ها و پوشه‌ها استفاده می‌شود. نکته کلیدی که تازه‌کارها اغلب فراموش می‌کنند این است که برای کپی کردن یک «پوشه» همراه با محتویاتش، حتماً باید فلگ -r (بازگشتی) را اضافه کنید.",
+  "syntax": "cp [OPTIONS] SOURCE DEST",
+  "dangerLevel": "caution",
+  "dangerNoteFa": "به صورت پیش‌فرض اگر فایلی با نام مقصد از قبل وجود داشته باشد، cp بدون هشدار روی آن بازنویسی می‌کند. برای ایمنی بیشتر می‌توانید از فلگ -i استفاده کنید.",
+  "keywords": ["کپی", "نسخه پشتیبان", "تکثیر فایل", "copy", "backup", "duplicate"],
+  "flags": [
+    { "flag": "-r, -R", "descriptionFa": "کپی بازگشتی پوشه و تمام فایل‌ها و زیرپوشه‌های داخل آن", "isCommon": true },
+    { "flag": "-i, --interactive", "descriptionFa": "پرسیدن تایید از کاربر پیش از بازنویسی روی فایل موجود", "isCommon": true },
+    { "flag": "-v, --verbose", "descriptionFa": "نمایش نام هر فایلی که در حال کپی شدن است", "isCommon": false },
+    { "flag": "-a, --archive", "descriptionFa": "کپی کامل با حفظ مجوزها، مالکیت، تاریخ و لینک‌های نمادین", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "cp-file",
+      "titleFa": "گرفتن کپی پشتیبان از یک فایل",
+      "scenarioFa": "قبل از ویرایش فایل تنظیمات، می‌خواهید یک نسخه پشتیبان کنار آن بسازید.",
+      "code": "cp config.env config.env.bak",
+      "tokens": [
+        { "part": "cp", "role": "command", "titleFa": "کپی فایل", "explanationFa": "نسخه‌ای جدید از فایل مبدا می‌سازد." },
+        { "part": "config.env", "role": "argument", "titleFa": "فایل مبدا", "explanationFa": "فایل اصلی." },
+        { "part": "config.env.bak", "role": "argument", "titleFa": "فایل مقصد", "explanationFa": "نام نسخه کپی‌شده." }
+      ],
+      "tryInPlaygroundCmd": "cp README.md README.bak"
+    },
+    {
+      "id": "cp-dir",
+      "titleFa": "کپی کردن کل یک پوشه با تمام زیرپوشه‌ها",
+      "scenarioFa": "می‌خواهید از کل پوشه docs یک کپی در docs-backup بگیرید.",
+      "code": "cp -r docs docs-backup",
+      "tokens": [
+        { "part": "cp", "role": "command", "titleFa": "کپی کردن", "explanationFa": "تکثیر فایل یا پوشه." },
+        { "part": "-r", "role": "flag", "titleFa": "کپی بازگشتی (Recursive)", "explanationFa": "برای کپی کردن پوشه‌ها و محتویاتشان ضروری است." },
+        { "part": "docs", "role": "argument", "titleFa": "پوشه مبدا", "explanationFa": "پوشه اصلی." },
+        { "part": "docs-backup", "role": "argument", "titleFa": "پوشه مقصد", "explanationFa": "نام پوشه کپی‌شده." }
+      ],
+      "tryInPlaygroundCmd": "cp -r docs docs-backup"
+    }
+  ],
+  "relatedCommands": ["mv", "rm", "mkdir", "ls"]
+}

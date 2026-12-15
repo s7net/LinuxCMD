@@ -1,0 +1,39 @@
+{
+  "name": "df",
+  "categorySlugs": ["system-information", "files-and-folders"],
+  "tldrFa": "نمایش فضای کل، مصرف‌شده و خالی تمام پارتیشن‌ها و هارددیسک‌ها",
+  "descriptionFa": "دستور df (مخفف Disk Free) تصویر کلان فضای هارد سرور را به شما نشان می‌دهد: هر پارتیشن چقدر ظرفیت دارد، چند درصدش پر شده و چقدر فضای آزاد باقی مانده است.",
+  "syntax": "df [OPTIONS] [PATH]",
+  "dangerLevel": "safe",
+  "keywords": ["فضای دیسک", "حجم هارد", "پر شدن سرور", "پارتیشن", "disk free", "storage"],
+  "flags": [
+    { "flag": "-h, --human-readable", "descriptionFa": "نمایش حجم‌ها با واحد گیگابایت (G) و مگابایت (M)", "isCommon": true },
+    { "flag": "-T, --print-type", "descriptionFa": "نمایش نوع سیستم فایل هر پارتیشن (مثل ext4، xfs، tmpfs)", "isCommon": true },
+    { "flag": "-i, --inodes", "descriptionFa": "بررسی تعداد Inodeهای خالی (بسیار مهم وقتی دیسک جا دارد ولی خطای No space left می‌گیرید!)", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "df-human",
+      "titleFa": "بررسی سریع فضای خالی تمام پارتیشن‌ها",
+      "scenarioFa": "می‌خواهید چک کنید چقدر فضای خالی روی دیسک اصلی سرور باقی مانده است.",
+      "code": "df -h",
+      "outputSample": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/nvme0n1p2  100G   42G   53G  45% /",
+      "tokens": [
+        { "part": "df", "role": "command", "titleFa": "فضای آزاد دیسک", "explanationFa": "گزارش ظرفیت و فضای خالی دیسک‌ها." },
+        { "part": "-h", "role": "flag", "titleFa": "واحد خوانا", "explanationFa": "نمایش اعداد به گیگابایت و مگابایت." }
+      ]
+    },
+    {
+      "id": "df-type",
+      "titleFa": "دیدن فضای خالی همراه با نوع فایل‌سیستم",
+      "scenarioFa": "می‌خواهید بدانید پارتیشن اصلی با ext4 فرمت شده یا xfs.",
+      "code": "df -hT /",
+      "tokens": [
+        { "part": "df", "role": "command", "titleFa": "فضای آزاد دیسک", "explanationFa": "بررسی پارتیشن." },
+        { "part": "-hT", "role": "flag", "titleFa": "خوانا + نوع فایل‌سیستم", "explanationFa": "ترکیب -h (حجم خوانا) و -T (چاپ نوع فایل‌سیستم)." },
+        { "part": "/", "role": "argument", "titleFa": "پارتیشن ریشه", "explanationFa": "گزارش فقط برای دیسکی که ریشه روی آن قرار دارد." }
+      ]
+    }
+  ],
+  "relatedCommands": ["du", "ls", "stat"]
+}

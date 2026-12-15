@@ -1,0 +1,44 @@
+{
+  "name": "ip",
+  "categorySlugs": ["network", "system-information"],
+  "tldrFa": "مشاهده و تنظیم آدرس‌های IP، کارت‌های شبکه و جدول مسیریابی (جایگزین مدرن ifconfig)",
+  "descriptionFa": "دستور ip ابزار استاندارد و کامل مدیریت شبکه در لینوکس مدرن است. با آن می‌توانید آدرس IP سیستم را ببینید، کارت شبکه را فعال یا غیرفعال کنید و مسیرهای شبکه (Routing Table) را بررسی یا ویرایش کنید.",
+  "syntax": "ip [OPTIONS] OBJECT COMMAND",
+  "dangerLevel": "caution",
+  "dangerNoteFa": "تغییر اشتباه آدرس IP یا خاموش کردن کارت شبکه روی سرور راه دور باعث قطع فوری اتصال SSH شما می‌شود.",
+  "keywords": ["آی‌پی", "کارت شبکه", "مسیریابی", "شبکه", "ip", "ifconfig", "network", "route"],
+  "flags": [
+    { "flag": "-c, -color", "descriptionFa": "نمایش خروجی به‌صورت رنگی برای خوانایی بهتر", "isCommon": true },
+    { "flag": "-br, -brief", "descriptionFa": "نمایش خلاصه و تک‌خطی برای هر کارت شبکه", "isCommon": true },
+    { "flag": "-4", "descriptionFa": "نمایش فقط آدرس‌های IPv4", "isCommon": true },
+    { "flag": "-6", "descriptionFa": "نمایش فقط آدرس‌های IPv6", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "ip-brief",
+      "titleFa": "مشاهده سریع و خلاصه آدرس IP کارت‌های شبکه",
+      "scenarioFa": "می‌خواهید بدون شلوغی اضافی، نام کارت‌های شبکه و آدرس IP هرکدام را ببینید.",
+      "code": "ip -br -c addr",
+      "outputSample": "lo               UNKNOWN        127.0.0.1/8 ::1/128\neth0             UP             192.168.1.42/24",
+      "tokens": [
+        { "part": "ip", "role": "command", "titleFa": "مدیریت شبکه لینوکس", "explanationFa": "اطلاعات و تنظیمات شبکه سیستم را مدیریت می‌کند." },
+        { "part": "-br", "role": "flag", "titleFa": "حالت خلاصه", "explanationFa": "هر کارت شبکه را فقط در یک خط منظم چاپ می‌کند." },
+        { "part": "-c", "role": "flag", "titleFa": "خروجی رنگی", "explanationFa": "وضعیت UP/DOWN و آدرس‌ها را رنگی نمایش می‌دهد." },
+        { "part": "addr", "role": "subcommand", "titleFa": "بخش آدرس‌ها", "explanationFa": "مخفف address؛ آدرس‌های IP اختصاص‌یافته را نشان می‌دهد." }
+      ]
+    },
+    {
+      "id": "ip-route",
+      "titleFa": "نمایش جدول مسیریابی و Gateway پیش‌فرض",
+      "scenarioFa": "می‌خواهید ببینید ترافیک اینترنت شما از کدام روتر (Gateway) خارج می‌شود.",
+      "code": "ip route show",
+      "outputSample": "default via 192.168.1.1 dev eth0 proto dhcp\n192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.42",
+      "tokens": [
+        { "part": "ip", "role": "command", "titleFa": "ابزار شبکه", "explanationFa": "جدول مسیریابی هسته را می‌خواند." },
+        { "part": "route", "role": "subcommand", "titleFa": "جدول مسیریابی", "explanationFa": "مسیرهای ارسال بسته‌های شبکه را مدیریت می‌کند." },
+        { "part": "show", "role": "subcommand", "titleFa": "نمایش مسیرها", "explanationFa": "فهرست کامل مسیرهای فعلی را چاپ می‌کند." }
+      ]
+    }
+  ],
+  "relatedCommands": ["ss", "ping", "dig", "ufw"]
+}

@@ -1,0 +1,111 @@
+{
+  "name": "mkdir",
+  "categorySlugs": ["files-and-folders"],
+  "tldrFa": "ساخت یک یا چند پوشه (دایرکتوری) جدید",
+  "descriptionFa": "دستور mkdir (مخفف Make Directory) برای ساختن پوشه‌های جدید به کار می‌رود. نکته حرفه‌ای آن فلگ -p است که اجازه می‌دهد چندین پوشه تودرتو (مثل src/components/ui) را یکجا و بدون خطا بسازید.",
+  "syntax": "mkdir [OPTIONS] DIRECTORY...",
+  "dangerLevel": "safe",
+  "keywords": ["ساخت پوشه", "دایرکتوری جدید", "ایجاد فولدر", "make directory", "folder"],
+  "flags": [
+    {
+      "flag": "-p, --parents",
+      "descriptionFa": "ساخت خودکار پوشه‌های والد در مسیر تودرتو و جلوگیری از خطا در صورت وجود قبلی پوشه",
+      "isCommon": true
+    },
+    {
+      "flag": "-v, --verbose",
+      "descriptionFa": "نمایش پیام تایید برای هر پوشه‌ای که ساخته می‌شود",
+      "isCommon": false
+    },
+    {
+      "flag": "-m, --mode",
+      "argHint": "<MODE>",
+      "descriptionFa": "تنظیم مستقیم مجوز دسترسی (مثل 755) در لحظه ساخت پوشه",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "mkdir-simple",
+      "titleFa": "ساخت یک پوشه ساده",
+      "scenarioFa": "می‌خواهید یک پوشه جدید به نام reports در مسیر فعلی بسازید.",
+      "code": "mkdir reports",
+      "tokens": [
+        {
+          "part": "mkdir",
+          "role": "command",
+          "titleFa": "ساخت دایرکتوری",
+          "explanationFa": "یک پوشه جدید ایجاد می‌کند."
+        },
+        {
+          "part": "reports",
+          "role": "argument",
+          "titleFa": "نام پوشه",
+          "explanationFa": "نام پوشه جدیدی که ساخته می‌شود."
+        }
+      ],
+      "tryInPlaygroundCmd": "mkdir reports"
+    },
+    {
+      "id": "mkdir-parents",
+      "titleFa": "ساخت چند پوشه تودرتو در یک دستور",
+      "scenarioFa": "می‌خواهید ساختار پوشه‌های یک پروژه جدید را یکجا بسازید بدون اینکه یکی‌یکی وارد هر پوشه شوید.",
+      "code": "mkdir -p app/src/components",
+      "tokens": [
+        {
+          "part": "mkdir",
+          "role": "command",
+          "titleFa": "ساخت دایرکتوری",
+          "explanationFa": "پوشه‌های جدید را ایجاد می‌کند."
+        },
+        {
+          "part": "-p",
+          "role": "flag",
+          "titleFa": "ساخت پوشه‌های والد (Parents)",
+          "explanationFa": "اگر پوشه‌های app یا src وجود نداشته باشند، آن‌ها را هم به‌ترتیب می‌سازد."
+        },
+        {
+          "part": "app/src/components",
+          "role": "argument",
+          "titleFa": "مسیر تودرتو",
+          "explanationFa": "زنجیره پوشه‌هایی که قرار است ساخته شوند."
+        }
+      ],
+      "tryInPlaygroundCmd": "mkdir -p app/src/components"
+    },
+    {
+      "id": "mkdir-multiple",
+      "titleFa": "ساخت هم‌زمان چند پوشه کنار هم",
+      "scenarioFa": "می‌خواهید سه پوشه جداگانه برای لاگ‌ها، بکاپ‌ها و فایل‌های موقت بسازید.",
+      "code": "mkdir logs backups tmp",
+      "tokens": [
+        {
+          "part": "mkdir",
+          "role": "command",
+          "titleFa": "ساخت دایرکتوری",
+          "explanationFa": "می‌تواند چندین نام پوشه را هم‌زمان دریافت کند."
+        },
+        {
+          "part": "logs",
+          "role": "argument",
+          "titleFa": "پوشه اول",
+          "explanationFa": "ایجاد پوشه logs."
+        },
+        {
+          "part": "backups",
+          "role": "argument",
+          "titleFa": "پوشه دوم",
+          "explanationFa": "ایجاد پوشه backups."
+        },
+        {
+          "part": "tmp",
+          "role": "argument",
+          "titleFa": "پوشه سوم",
+          "explanationFa": "ایجاد پوشه tmp."
+        }
+      ],
+      "tryInPlaygroundCmd": "mkdir logs backups tmp"
+    }
+  ],
+  "relatedCommands": ["cd", "ls", "chmod"]
+}

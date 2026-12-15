@@ -1,0 +1,116 @@
+{
+  "id": "05-log-hunter",
+  "titleFa": "ماموریت ۵: شکارچی خطا در لاگ‌ها",
+  "descriptionFa": "سرور وب از نیمه‌شب چند بار از دسترس خارج شده و مدیر فنی از شما خواسته علتش را از روی فایل لاگ پیدا کنید. با tail، grep، wc و پایپ (|) سرنخ‌ها را کنار هم بگذارید.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 7,
+  "xpReward": 180,
+  "taughtCommands": ["tail", "grep", "wc"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "logs": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "app.log": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "2026-12-15 00:01:12 INFO Server started on port 8080\n2026-12-15 00:05:40 INFO User login: sara\n2026-12-15 00:12:03 Warning Slow query detected (2.4s)\n2026-12-15 00:18:22 ERROR Database connection timeout\n2026-12-15 00:18:25 INFO Retrying database connection\n2026-12-15 00:30:51 ERROR Disk quota exceeded on /var/data\n2026-12-15 00:42:09 INFO User login: reza\n2026-12-15 00:55:17 warning Memory usage above 85%\n2026-12-15 01:03:44 ERROR Database connection timeout\n2026-12-15 01:04:02 INFO Server restarted by watchdog\n"
+                  },
+                  "access.log": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "GET /index.html 200\nGET /login 200\nPOST /api/order 500\nGET /about 200\n"
+                  }
+                }
+              },
+              "README.md": {
+                "type": "file",
+                "permissions": "rw-r--r--",
+                "content": "Log files are in ./logs\n"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: دیدن آخرین اتفاق‌های سرور",
+      "lessonFa": "فایل‌های لاگ معمولاً خیلی طولانی‌اند و تازه‌ترین رویدادها در انتهای فایل ثبت می‌شوند. دستور tail به‌صورت پیش‌فرض ۱۰ خط آخر فایل را نشان می‌دهد و با فلگ -n می‌توانید تعداد خطوط را خودتان تعیین کنید.",
+      "taskFa": "سه خط آخر فایل logs/app.log را نمایش دهید.",
+      "hintsFa": [
+        "از tail همراه با فلگ -n و عدد 3 استفاده کنید.",
+        "دستور tail -n 3 logs/app.log را اجرا کنید."
+      ],
+      "solutionCommand": "tail -n 3 logs/app.log",
+      "checks": [
+        { "type": "command_matches", "target": "^tail\\s" },
+        { "type": "stdout_contains", "target": "Server restarted by watchdog" }
+      ],
+      "successMessageFa": "عالی! می‌بینید که سرور ساعت 01:04 توسط watchdog ری‌استارت شده؛ پس قبلش حتماً مشکلی پیش آمده بود."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: فیلتر کردن خطاها با grep",
+      "lessonFa": "به‌جای خواندن خط‌به‌خط کل فایل، با grep فقط خطوطی را می‌بینیم که یک کلمه مشخص در آن‌ها هست. در لاگ‌ها کلمه ERROR معمولاً نشانه مشکلات جدی است.",
+      "taskFa": "همه خطوط شامل ERROR را از فایل logs/app.log پیدا کنید.",
+      "hintsFa": [
+        "ساختار دستور: grep \"الگو\" مسیر_فایل",
+        "دستور grep \"ERROR\" logs/app.log را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"ERROR\" logs/app.log",
+      "checks": [
+        { "type": "command_matches", "target": "^grep\\s" },
+        { "type": "stdout_contains", "target": "ERROR Disk quota exceeded" }
+      ],
+      "successMessageFa": "سرنخ پیدا شد! دو بار قطعی اتصال دیتابیس و یک بار پر شدن فضای دیسک ثبت شده است."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: شمردن خطاها با پایپ",
+      "lessonFa": "پایپ (|) خروجی یک دستور را مستقیم به ورودی دستور بعدی می‌فرستد. اگر خروجی grep را به wc -l بدهیم، به‌جای دیدن خطوط، فقط تعدادشان را می‌گیریم؛ همان چیزی که مدیر فنی برای گزارش لازم دارد.",
+      "taskFa": "تعداد خطوط شامل ERROR در logs/app.log را با ترکیب grep و wc -l بشمارید.",
+      "hintsFa": [
+        "خروجی grep را با علامت | به wc -l بدهید.",
+        "دستور grep \"ERROR\" logs/app.log | wc -l را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"ERROR\" logs/app.log | wc -l",
+      "checks": [
+        { "type": "command_matches", "target": "grep.*\\|\\s*wc\\s+-l" },
+        { "type": "stdout_contains", "target": "3" }
+      ],
+      "successMessageFa": "دقیقاً ۳ خطا! حالا یک عدد دقیق برای گزارش دارید."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: هشدارها با هر نوع نگارش",
+      "lessonFa": "بعضی برنامه‌ها کلمه warning را با حرف بزرگ و بعضی با حرف کوچک می‌نویسند. فلگ -i در grep تفاوت حروف بزرگ و کوچک را نادیده می‌گیرد تا هیچ هشداری از قلم نیفتد.",
+      "taskFa": "همه خطوط شامل warning را (بدون توجه به حروف بزرگ و کوچک) از logs/app.log پیدا کنید.",
+      "hintsFa": [
+        "فلگ -i را به grep اضافه کنید.",
+        "دستور grep -i \"warning\" logs/app.log را اجرا کنید."
+      ],
+      "solutionCommand": "grep -i \"warning\" logs/app.log",
+      "checks": [
+        { "type": "command_matches", "target": "grep\\s+-i" },
+        { "type": "stdout_contains", "target": "Warning Slow query" },
+        { "type": "stdout_contains", "target": "warning Memory usage" }
+      ],
+      "successMessageFa": "تبریک! شما مثل یک مهندس DevOps واقعی با چند دستور ساده علت قطعی سرور را پیدا کردید."
+    }
+  ]
+}

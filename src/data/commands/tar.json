@@ -1,0 +1,145 @@
+{
+  "name": "tar",
+  "categorySlugs": ["compression-and-archiving", "backup-and-imaging"],
+  "tldrFa": "بایگانی و فشرده‌سازی فایل‌ها و پوشه‌ها در قالب فایل‌های tar و tar.gz",
+  "descriptionFa": "دستور tar (مخفف Tape Archive) ابزار اصلی لینوکس برای جمع‌آوری چند فایل و پوشه در یک فایل واحد (آرشیو) و فشرده‌سازی آن‌هاست. برخلاف zip، ساختار مجوزها (permissions) و مالکیت فایل‌های لینوکسی را حفظ می‌کند و برای بکاپ‌گیری و انتقال پروژه‌ها روی سرور بی‌نظیر است.",
+  "syntax": "tar [OPTIONS] [ARCHIVE] [FILE...]",
+  "dangerLevel": "safe",
+  "keywords": ["فشرده‌سازی", "آرشیو", "بایگانی", "بکاپ", "استخراج", "archive", "compress", "extract", "tar.gz", "backup"],
+  "flags": [
+    {
+      "flag": "-c, --create",
+      "descriptionFa": "ساخت یک فایل آرشیو جدید از فایل‌ها و پوشه‌های مشخص‌شده",
+      "isCommon": true
+    },
+    {
+      "flag": "-x, --extract",
+      "descriptionFa": "استخراج و باز کردن محتویات یک فایل آرشیو",
+      "isCommon": true
+    },
+    {
+      "flag": "-z, --gzip",
+      "descriptionFa": "فشرده‌سازی یا باز کردن آرشیو با الگوریتم gzip (فایل‌های tar.gz)",
+      "isCommon": true
+    },
+    {
+      "flag": "-f, --file",
+      "argHint": "ARCHIVE",
+      "descriptionFa": "مشخص کردن نام فایل آرشیو (معمولاً آخرین فلگ قبل از نام فایل)",
+      "isCommon": true
+    },
+    {
+      "flag": "-v, --verbose",
+      "descriptionFa": "نمایش فهرست فایل‌هایی که در حال آرشیو یا استخراج شدن هستند",
+      "isCommon": true
+    },
+    {
+      "flag": "-C, --directory",
+      "argHint": "DIR",
+      "descriptionFa": "تغییر مسیر مقصد پیش از استخراج فایل‌ها (باز کردن در پوشه دلخواه)",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "tar-create-gz",
+      "titleFa": "ساخت بکاپ فشرده tar.gz از یک پوشه",
+      "scenarioFa": "می‌خواهید از کل پوشه پروژه یک نسخه بکاپ فشرده و کم‌حجم بسازید.",
+      "code": "tar -czvf project-backup.tar.gz ./project",
+      "outputSample": "./project/\n./project/package.json\n./project/src/\n./project/src/index.ts",
+      "tokens": [
+        {
+          "part": "tar",
+          "role": "command",
+          "titleFa": "ابزار آرشیو لینوکس",
+          "explanationFa": "فایل‌ها را در یک آرشیو واحد جمع‌آوری و مدیریت می‌کند."
+        },
+        {
+          "part": "-czvf",
+          "role": "flag",
+          "titleFa": "ساخت + فشرده‌سازی gzip + نمایش جزئیات + نام فایل",
+          "explanationFa": "ترکیب چهار فلگ پرکاربرد: -c برای ساخت، -z برای فشرده‌سازی gzip، -v برای نمایش روند کار و -f برای تعیین نام فایل خروجی."
+        },
+        {
+          "part": "project-backup.tar.gz",
+          "role": "argument",
+          "titleFa": "نام فایل آرشیو خروجی",
+          "explanationFa": "نام فایلی که بکاپ فشرده در آن ذخیره می‌شود."
+        },
+        {
+          "part": "./project",
+          "role": "argument",
+          "titleFa": "پوشه مبدا",
+          "explanationFa": "پوشه‌ای که تمام محتویات آن داخل آرشیو قرار می‌گیرد."
+        }
+      ]
+    },
+    {
+      "id": "tar-extract-dir",
+      "titleFa": "استخراج فایل tar.gz در یک پوشه مشخص",
+      "scenarioFa": "فایل آرشیو دانلودشده را می‌خواهید بدون شلوغ کردن پوشه فعلی داخل پوشه /tmp/restore باز کنید.",
+      "code": "tar -xzf project-backup.tar.gz -C /tmp/restore",
+      "outputSample": "",
+      "tokens": [
+        {
+          "part": "tar",
+          "role": "command",
+          "titleFa": "ابزار آرشیو لینوکس",
+          "explanationFa": "محتوای فایل آرشیو را استخراج می‌کند."
+        },
+        {
+          "part": "-xzf",
+          "role": "flag",
+          "titleFa": "استخراج + gzip + فایل ورودی",
+          "explanationFa": "ترکیب -x برای باز کردن، -z برای از حالت فشرده درآوردن gzip و -f برای اشاره به فایل آرشیو."
+        },
+        {
+          "part": "project-backup.tar.gz",
+          "role": "argument",
+          "titleFa": "فایل آرشیو ورودی",
+          "explanationFa": "فایل فشرده‌ای که قصد استخراج آن را دارید."
+        },
+        {
+          "part": "-C",
+          "role": "flag",
+          "titleFa": "تعیین پوشه مقصد",
+          "explanationFa": "مسیر خروجی را قبل از استخراج به دایرکتوری مشخص‌شده تغییر می‌دهد."
+        },
+        {
+          "part": "/tmp/restore",
+          "role": "argument",
+          "titleFa": "مسیر مقصد",
+          "explanationFa": "پوشه‌ای که فایل‌های استخراج‌شده درون آن قرار می‌گیرند."
+        }
+      ]
+    },
+    {
+      "id": "tar-list-contents",
+      "titleFa": "مشاهده فهرست فایل‌های داخل آرشیو بدون استخراج",
+      "scenarioFa": "قبل از باز کردن یک فایل آرشیو می‌خواهید ببینید دقیقاً چه فایل‌هایی داخل آن وجود دارد.",
+      "code": "tar -tzf project-backup.tar.gz",
+      "outputSample": "./project/\n./project/package.json\n./project/src/index.ts",
+      "tokens": [
+        {
+          "part": "tar",
+          "role": "command",
+          "titleFa": "ابزار آرشیو لینوکس",
+          "explanationFa": "اطلاعات آرشیو را می‌خواند."
+        },
+        {
+          "part": "-tzf",
+          "role": "flag",
+          "titleFa": "فهرست‌برداری + gzip + نام فایل",
+          "explanationFa": "فلگ -t به جای استخراج، فقط لیست فایل‌های درون آرشیو را چاپ می‌کند."
+        },
+        {
+          "part": "project-backup.tar.gz",
+          "role": "argument",
+          "titleFa": "فایل آرشیو",
+          "explanationFa": "آرشیوی که می‌خواهید محتویات آن را بررسی کنید."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["gzip", "zip", "unzip"]
+}

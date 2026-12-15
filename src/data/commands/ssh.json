@@ -1,0 +1,46 @@
+{
+  "name": "ssh",
+  "categorySlugs": ["ssh", "network"],
+  "tldrFa": "اتصال امن و رمزنگاری‌شده به ترمینال سرورهای لینوکسی از راه دور",
+  "descriptionFa": "دستور ssh (مخفف Secure Shell) استانداردترین راه برای اتصال به سرورهای لینوکس، اجرای دستور از راه دور و ساخت تونل‌های شبکه امن است. تمام ارتباطات بین سیستم شما و سرور به‌صورت رمزنگاری‌شده منتقل می‌شود.",
+  "syntax": "ssh [OPTIONS] [USER@]HOST [COMMAND]",
+  "dangerLevel": "safe",
+  "keywords": ["اتصال به سرور", "سرور", "ریموت", "کلید", "ssh", "remote", "server", "tunnel"],
+  "flags": [
+    { "flag": "-p", "descriptionFa": "مشخص کردن شماره پورت SSH سرور (پیش‌فرض پورت 22 است)", "isCommon": true },
+    { "flag": "-i", "descriptionFa": "معرفی مسیر فایل کلید خصوصی (Private Key) برای ورود بدون رمز", "isCommon": true },
+    { "flag": "-L", "descriptionFa": "ساخت پورت‌فورواردینگ محلی (Local Port Forwarding)", "isCommon": true },
+    { "flag": "-v", "descriptionFa": "نمایش جزئیات مرحله‌به‌مرحله اتصال برای عیب‌یابی خطاهای ورود", "isCommon": false },
+    { "flag": "-N", "descriptionFa": "عدم اجرای شل از راه دور (مناسب برای ساخت تونل SSH)", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "ssh-key-port",
+      "titleFa": "اتصال به سرور با کلید خصوصی و پورت سفارشی",
+      "scenarioFa": "سرور شما روی پورت 2222 است و با فایل کلید ~/.ssh/id_ed25519 به آن وصل می‌شوید.",
+      "code": "ssh -i ~/.ssh/id_ed25519 -p 2222 deploy@192.168.1.50",
+      "outputSample": "Welcome to Ubuntu 24.04 LTS\ndeploy@prod-srv:~$",
+      "tokens": [
+        { "part": "ssh", "role": "command", "titleFa": "اتصال امن SSH", "explanationFa": "یک نشست ترمینال رمزنگاری‌شده با سرور مقصد باز می‌کند." },
+        { "part": "-i", "role": "flag", "titleFa": "فایل کلید خصوصی", "explanationFa": "مسیر کلید احراز هویت را مشخص می‌کند." },
+        { "part": "~/.ssh/id_ed25519", "role": "argument", "titleFa": "مسیر کلید", "explanationFa": "فایل کلید خصوصی شما روی سیستم محلی." },
+        { "part": "-p", "role": "flag", "titleFa": "شماره پورت", "explanationFa": "پورت غیرپیش‌فرض سرویس SSH روی سرور را تعیین می‌کند." },
+        { "part": "2222", "role": "argument", "titleFa": "پورت مقصد", "explanationFa": "شماره پورتی که SSH روی آن گوش می‌دهد." },
+        { "part": "deploy@192.168.1.50", "role": "argument", "titleFa": "کاربر و آدرس سرور", "explanationFa": "نام کاربری deploy روی سرور با آدرس IP مشخص‌شده." }
+      ]
+    },
+    {
+      "id": "ssh-remote-cmd",
+      "titleFa": "اجرای یک دستور روی سرور بدون ورود کامل",
+      "scenarioFa": "می‌خواهید سریع وضعیت دیسک سرور را ببینید و همان لحظه برگردید.",
+      "code": "ssh admin@example.com \"df -h\"",
+      "outputSample": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/vda1        50G   18G   30G  38% /",
+      "tokens": [
+        { "part": "ssh", "role": "command", "titleFa": "اتصال SSH", "explanationFa": "دستور را روی سرور اجرا کرده و خروجی را برمی‌گرداند." },
+        { "part": "admin@example.com", "role": "argument", "titleFa": "مقصد اتصال", "explanationFa": "نام کاربری و دامنه سرور." },
+        { "part": "\"df -h\"", "role": "argument", "titleFa": "دستور از راه دور", "explanationFa": "دستوری که مستقیماً روی سرور اجرا می‌شود." }
+      ]
+    }
+  ],
+  "relatedCommands": ["scp", "rsync", "ss", "ufw"]
+}

@@ -1,0 +1,157 @@
+{
+  "name": "apt",
+  "categorySlugs": ["package-manager", "system-control"],
+  "tldrFa": "مدیریت، نصب، به‌روزرسانی و حذف بسته‌های نرم‌افزاری در اوبونتو و دبیان",
+  "descriptionFa": "دستور apt مدیر بسته مدرن توزیع‌های مبتنی بر دبیان (مثل Ubuntu و Debian) است. به کمک آن می‌توانید در عرض چند ثانیه نرم‌افزارهای جدید نصب کنید، بسته‌های سیستم را امن و به‌روز نگه دارید و وابستگی‌های بلااستفاده را پاکسازی کنید.",
+  "syntax": "sudo apt [OPTIONS] COMMAND [PACKAGE...]",
+  "dangerLevel": "caution",
+  "dangerNoteFa": "نصب، ارتقا یا حذف بسته‌ها (به‌ویژه با فلگ -y یا دستور purge) می‌تواند سرویس‌های فعال سرور را ری‌استارت کند یا وابستگی‌های حیاتی را پاک کند؛ همیشه پیش از تایید، فهرست بسته‌های تغییریافته را مرور کنید.",
+  "keywords": ["نصب", "بسته", "پکیج", "آپدیت", "اوبونتو", "دبیان", "package", "install", "update", "upgrade", "ubuntu", "debian"],
+  "flags": [
+    {
+      "flag": "-y, --yes",
+      "descriptionFa": "پاسخ مثبت خودکار به تمام پرسش‌های تایید هنگام نصب یا حذف",
+      "isCommon": true
+    },
+    {
+      "flag": "--no-install-recommends",
+      "descriptionFa": "نصب تنها وابستگی‌های ضروری و جلوگیری از نصب بسته‌های پیشنهادی اضافی",
+      "isCommon": false
+    },
+    {
+      "flag": "-s, --simulate",
+      "descriptionFa": "شبیه‌سازی اجرا برای دیدن تغییرات بدون اعمال واقعی روی سیستم",
+      "isCommon": false
+    },
+    {
+      "flag": "--purge",
+      "descriptionFa": "حذف کامل بسته به همراه فایل‌های پیکربندی (تنظیمات) آن",
+      "isCommon": true
+    },
+    {
+      "flag": "-q, --quiet",
+      "descriptionFa": "کاهش جزئیات خروجی، مناسب برای اسکریپت‌ها و لاگ‌گیری",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "apt-update-install",
+      "titleFa": "به‌روزرسانی لیست مخازن و نصب یک بسته جدید",
+      "scenarioFa": "می‌خواهید مطمئن شوید جدیدترین نسخه بسته‌ها را می‌بینید و سپس ابزار htop را نصب کنید.",
+      "code": "sudo apt update && sudo apt install -y htop",
+      "outputSample": "Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease\nReading package lists... Done\nSetting up htop (3.3.0-4build1) ...",
+      "tokens": [
+        {
+          "part": "sudo",
+          "role": "sudo",
+          "titleFa": "اجرا با دسترسی مدیر (Root)",
+          "explanationFa": "نصب و تغییر بسته‌های سیستمی نیازمند مجوز ادمین است."
+        },
+        {
+          "part": "apt",
+          "role": "command",
+          "titleFa": "مدیر بسته APT",
+          "explanationFa": "ابزار مدیریت نرم‌افزار در اوبونتو و دبیان."
+        },
+        {
+          "part": "update",
+          "role": "subcommand",
+          "titleFa": "به‌روزرسانی فهرست مخازن",
+          "explanationFa": "لیست آخرین نسخه‌های موجود در مخازن را دریافت می‌کند (هنوز چیزی نصب نمی‌کند)."
+        },
+        {
+          "part": "&&",
+          "role": "operator",
+          "titleFa": "عملگر اجرای شرطی (AND)",
+          "explanationFa": "فقط در صورتی دستور بعدی را اجرا می‌کند که apt update بدون خطا تمام شود."
+        },
+        {
+          "part": "sudo",
+          "role": "sudo",
+          "titleFa": "دسترسی مدیر",
+          "explanationFa": "برای مرحله نصب هم نیاز به دسترسی ریشه است."
+        },
+        {
+          "part": "apt",
+          "role": "command",
+          "titleFa": "مدیر بسته APT",
+          "explanationFa": "فراخوانی مجدد apt برای نصب."
+        },
+        {
+          "part": "install",
+          "role": "subcommand",
+          "titleFa": "زیرفرمان نصب",
+          "explanationFa": "بسته نام‌برده و تمام وابستگی‌های لازم آن را دانلود و نصب می‌کند."
+        },
+        {
+          "part": "-y",
+          "role": "flag",
+          "titleFa": "تایید خودکار",
+          "explanationFa": "بدون پرسیدن سوال Y/n مستقیماً عملیات نصب را ادامه می‌دهد."
+        },
+        {
+          "part": "htop",
+          "role": "argument",
+          "titleFa": "نام بسته",
+          "explanationFa": "نام نرم‌افزاری که می‌خواهید نصب شود."
+        }
+      ]
+    },
+    {
+      "id": "apt-search",
+      "titleFa": "جستجوی یک بسته در مخازن قبل از نصب",
+      "scenarioFa": "نام دقیق بسته پردازشگر JSON را نمی‌دانید و می‌خواهید در مخازن جستجو کنید.",
+      "code": "apt search jq",
+      "outputSample": "Sorting... Done\nFull Text Search... Done\njq/noble 1.7.1-3build1 amd64\n  lightweight and flexible command-line JSON processor",
+      "tokens": [
+        {
+          "part": "apt",
+          "role": "command",
+          "titleFa": "مدیر بسته APT",
+          "explanationFa": "برای جستجو نیازی به sudo ندارد."
+        },
+        {
+          "part": "search",
+          "role": "subcommand",
+          "titleFa": "زیرفرمان جستجو",
+          "explanationFa": "نام و توضیحات تمام بسته‌های مخزن را برای عبارت داده‌شده می‌گردد."
+        },
+        {
+          "part": "jq",
+          "role": "argument",
+          "titleFa": "کلمه کلیدی جستجو",
+          "explanationFa": "عبارتی که می‌خواهید در میان بسته‌ها پیدا کنید."
+        }
+      ]
+    },
+    {
+      "id": "apt-autoremove",
+      "titleFa": "پاکسازی وابستگی‌های اضافی و بلااستفاده",
+      "scenarioFa": "چند برنامه را حذف کرده‌اید و می‌خواهید کتابخانه‌هایی که دیگر هیچ برنامه‌ای به آن‌ها نیاز ندارد پاک شوند.",
+      "code": "sudo apt autoremove",
+      "outputSample": "The following packages will be REMOVED:\n  libfoo1 libbar-common\n0 upgraded, 0 newly installed, 2 to remove.\nAfter this operation, 14.2 MB disk space will be freed.",
+      "tokens": [
+        {
+          "part": "sudo",
+          "role": "sudo",
+          "titleFa": "دسترسی مدیر",
+          "explanationFa": "حذف بسته‌های سیستمی نیازمند مجوز ریشه است."
+        },
+        {
+          "part": "apt",
+          "role": "command",
+          "titleFa": "مدیر بسته APT",
+          "explanationFa": "مدیریت بسته‌های سیستم."
+        },
+        {
+          "part": "autoremove",
+          "role": "subcommand",
+          "titleFa": "حذف خودکار وابستگی‌های بی‌نیاز",
+          "explanationFa": "بسته‌هایی را که قبلاً به‌عنوان وابستگی نصب شده بودند ولی دیگر مورد استفاده نیستند پاک می‌کند."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["curl", "wget", "df"]
+}

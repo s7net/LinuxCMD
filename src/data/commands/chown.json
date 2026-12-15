@@ -1,0 +1,158 @@
+{
+  "name": "chown",
+  "categorySlugs": ["users-and-groups", "files-and-folders"],
+  "tldrFa": "تغییر مالک (User) و گروه (Group) فایل‌ها و پوشه‌ها در لینوکس",
+  "descriptionFa": "دستور chown (مخفف Change Owner) تعیین می‌کند چه کاربری و چه گروهی مالک یک فایل یا پوشه باشند. معمولاً پس از کپی کردن فایل‌ها با کاربر root یا هنگام راه‌اندازی سرویس‌های وب (مثل Nginx یا Apache) از این دستور استفاده می‌شود تا مالکیت فایل‌ها به کاربر مناسب واگذار شود.",
+  "syntax": "chown [OPTIONS] [OWNER][:[GROUP]] FILE...",
+  "dangerLevel": "caution",
+  "dangerNoteFa": "اجرای اشتباه chown -R روی مسیرهای سیستمی مثل / یا /etc می‌تواند باعث از کار افتادن سرویس‌ها و حتی بوت نشدن سیستم شود. پیش از اجرای بازگشتی حتماً مسیر را دوباره بررسی کنید.",
+  "keywords": ["مالکیت", "مالک فایل", "گروه", "کاربر", "تغییر مالک", "owner", "ownership", "group", "permissions"],
+  "flags": [
+    {
+      "flag": "-R, --recursive",
+      "descriptionFa": "تغییر مالکیت پوشه و تمام فایل‌ها و زیرپوشه‌های داخل آن به‌صورت بازگشتی",
+      "isCommon": true
+    },
+    {
+      "flag": "-v, --verbose",
+      "descriptionFa": "نمایش گزارش برای هر فایل یا پوشه‌ای که پردازش می‌شود",
+      "isCommon": true
+    },
+    {
+      "flag": "-c, --changes",
+      "descriptionFa": "شبیه فلگ -v اما فقط فایل‌هایی را چاپ می‌کند که مالکیتشان واقعاً تغییر کرده است",
+      "isCommon": false
+    },
+    {
+      "flag": "-h, --no-dereference",
+      "descriptionFa": "تغییر مالکیت خود لینک نمادین (Symlink) به جای فایلی که لینک به آن اشاره دارد",
+      "isCommon": false
+    },
+    {
+      "flag": "--reference",
+      "argHint": "RFILE",
+      "descriptionFa": "کپی کردن مالک و گروه از یک فایل مرجع و اعمال آن روی فایل‌های هدف",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "chown-user-group",
+      "titleFa": "تغییر هم‌زمان مالک و گروه یک پوشه وب‌سایت",
+      "scenarioFa": "فایل‌های سایت را در مسیر /var/www/site قرار داده‌اید و می‌خواهید وب‌سرور (کاربر و گروه www-data) مالک تمام پوشه باشد.",
+      "code": "sudo chown -R www-data:www-data /var/www/site",
+      "outputSample": "",
+      "tokens": [
+        {
+          "part": "sudo",
+          "role": "sudo",
+          "titleFa": "اجرا با دسترسی مدیر",
+          "explanationFa": "تغییر مالکیت فایل به کاربر دیگر معمولاً نیاز به دسترسی root دارد."
+        },
+        {
+          "part": "chown",
+          "role": "command",
+          "titleFa": "تغییر مالکیت",
+          "explanationFa": "مالک و گروه فایل یا پوشه هدف را تغییر می‌دهد."
+        },
+        {
+          "part": "-R",
+          "role": "flag",
+          "titleFa": "اعمال بازگشتی",
+          "explanationFa": "تغییر مالکیت را روی خود پوشه و تمام محتویات داخلی آن اعمال می‌کند."
+        },
+        {
+          "part": "www-data:www-data",
+          "role": "argument",
+          "titleFa": "مالک و گروه جدید",
+          "explanationFa": "بخش قبل از دونقطه نام کاربر (www-data) و بخش بعد از آن نام گروه (www-data) است."
+        },
+        {
+          "part": "/var/www/site",
+          "role": "argument",
+          "titleFa": "مسیر هدف",
+          "explanationFa": "پوشه‌ای که مالکیت آن و تمام زیرپوشه‌هایش تغییر می‌کند."
+        }
+      ]
+    },
+    {
+      "id": "chown-owner-only",
+      "titleFa": "تغییر مالک یک فایل با نمایش جزئیات",
+      "scenarioFa": "فایلی با کاربر root ساخته شده و می‌خواهید مالکیت آن را به کاربر ali بدهید و نتیجه را در خروجی ببینید.",
+      "code": "sudo chown -v ali report.txt",
+      "outputSample": "changed ownership of 'report.txt' from root to ali",
+      "tokens": [
+        {
+          "part": "sudo",
+          "role": "sudo",
+          "titleFa": "اجرا با دسترسی مدیر",
+          "explanationFa": "برای واگذاری فایل متعلق به root به کاربر دیگر ضروری است."
+        },
+        {
+          "part": "chown",
+          "role": "command",
+          "titleFa": "تغییر مالکیت",
+          "explanationFa": "مالک فایل را به‌روزرسانی می‌کند."
+        },
+        {
+          "part": "-v",
+          "role": "flag",
+          "titleFa": "نمایش گزارش (Verbose)",
+          "explanationFa": "پس از انجام کار پیام دقیق تغییر مالکیت را چاپ می‌کند."
+        },
+        {
+          "part": "ali",
+          "role": "argument",
+          "titleFa": "نام مالک جدید",
+          "explanationFa": "وقتی دونقطه و نام گروه ننویسید، فقط مالک فایل تغییر می‌کند."
+        },
+        {
+          "part": "report.txt",
+          "role": "argument",
+          "titleFa": "فایل هدف",
+          "explanationFa": "فایلی که مالکیت آن به کاربر ali منتقل می‌شود."
+        }
+      ]
+    },
+    {
+      "id": "chown-group-only",
+      "titleFa": "تغییر فقط گروه یک پوشه بدون دست زدن به مالک",
+      "scenarioFa": "می‌خواهید اعضای گروه developers به پوشه پروژه دسترسی گروهی داشته باشند اما مالک فعلی حفظ شود.",
+      "code": "sudo chown -c :developers /srv/project",
+      "outputSample": "changed ownership of '/srv/project' from ali:ali to ali:developers",
+      "tokens": [
+        {
+          "part": "sudo",
+          "role": "sudo",
+          "titleFa": "اجرا با دسترسی مدیر",
+          "explanationFa": "اجرای دستور با سطح دسترسی مدیریتی."
+        },
+        {
+          "part": "chown",
+          "role": "command",
+          "titleFa": "تغییر مالکیت",
+          "explanationFa": "گروه مالک پوشه را اصلاح می‌کند."
+        },
+        {
+          "part": "-c",
+          "role": "flag",
+          "titleFa": "گزارش تغییرات",
+          "explanationFa": "فقط در صورت ایجاد تغییر واقعی، خروجی چاپ می‌کند."
+        },
+        {
+          "part": ":developers",
+          "role": "argument",
+          "titleFa": "فقط گروه جدید",
+          "explanationFa": "خالی گذاشتن بخش قبل از دونقطه باعث می‌شود مالک تغییر نکند و فقط گروه عوض شود."
+        },
+        {
+          "part": "/srv/project",
+          "role": "argument",
+          "titleFa": "پوشه پروژه",
+          "explanationFa": "مسیر پوشه‌ای که گروه مالک آن تغییر می‌کند."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["chmod", "ls", "stat", "id", "groups"]
+}

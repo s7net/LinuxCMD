@@ -1,0 +1,40 @@
+{
+  "name": "rm",
+  "categorySlugs": ["files-and-folders"],
+  "tldrFa": "حذف دائمی فایل‌ها و پوشه‌ها (بدون رفتن به سطل زباله)",
+  "descriptionFa": "دستور rm (مخفف Remove) فایل‌ها و پوشه‌ها را به‌صورت مستقیم و دائمی از روی دیسک پاک می‌کند. برخلاف دسکتاپ، هیچ سطل زباله‌ای در کار نیست؛ بنابراین قبل از اجرای rm -rf همیشه مسیر را دوباره بررسی کنید.",
+  "syntax": "rm [OPTIONS] FILE...",
+  "dangerLevel": "dangerous",
+  "dangerNoteFa": "حذف با rm غیرقابل‌برگشت است! هرگز دستور rm -rf را روی مسیرهای نامطمئن یا با متغیرهای خالی اجرا نکنید.",
+  "keywords": ["حذف", "پاک کردن", "remove", "delete", "rm -rf"],
+  "flags": [
+    { "flag": "-r, -R", "descriptionFa": "حذف بازگشتی پوشه‌ها و کل محتویات داخل آن‌ها", "isCommon": true },
+    { "flag": "-f, --force", "descriptionFa": "حذف اجباری بدون پرسش تایید و بدون خطا در صورت نبود فایل", "isCommon": true },
+    { "flag": "-i", "descriptionFa": "پرسیدن تایید ایمنی قبل از حذف هر فایل", "isCommon": true },
+    { "flag": "-v, --verbose", "descriptionFa": "چاپ نام هر فایلی که پاک می‌شود", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "rm-file",
+      "titleFa": "حذف یک فایل عادی",
+      "scenarioFa": "فایل موقت temp.log دیگر لازم نیست و می‌خواهید پاکش کنید.",
+      "code": "rm temp.log",
+      "tokens": [
+        { "part": "rm", "role": "command", "titleFa": "حذف فایل", "explanationFa": "فایل را دائمی پاک می‌کند." },
+        { "part": "temp.log", "role": "argument", "titleFa": "نام فایل", "explanationFa": "فایل هدف حذف." }
+      ]
+    },
+    {
+      "id": "rm-dir-safe",
+      "titleFa": "حذف پوشه با تاییدیه ایمنی",
+      "scenarioFa": "می‌خواهید پوشه old-cache را پاک کنید ولی مطمئن شوید فایل مهمی داخلش نیست.",
+      "code": "rm -ri old-cache",
+      "tokens": [
+        { "part": "rm", "role": "command", "titleFa": "حذف", "explanationFa": "ابزار حذف فایل و پوشه." },
+        { "part": "-ri", "role": "flag", "titleFa": "بازگشتی + پرسش تایید", "explanationFa": "ترکیب -r (حذف پوشه و محتویاتش) و -i (پرسش تایید قبل از هر حذف)." },
+        { "part": "old-cache", "role": "argument", "titleFa": "پوشه هدف", "explanationFa": "پوشه‌ای که حذف می‌شود." }
+      ]
+    }
+  ],
+  "relatedCommands": ["mv", "cp", "mkdir", "ls"]
+}

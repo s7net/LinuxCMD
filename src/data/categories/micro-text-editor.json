@@ -1,0 +1,385 @@
+{
+  "slug": "micro-text-editor",
+  "titleFa": "ویرایشگر مدرن Micro",
+  "titleEn": "Micro Text Editor",
+  "icon": "FileText",
+  "order": 30,
+  "summaryFa": "راهنمای کامل ویرایشگر مدرن ترمینالی Micro با میانبرهای آشنا (Ctrl+S، Ctrl+C/V، Ctrl+Z)، چندمکان‌نمایی (Multiple Cursors)، تب‌ها و اسپلیت‌ها، پشتیبانی کامل ماوس و تنظیمات.",
+  "difficulty": "beginner",
+  "sections": [
+    {
+      "headingFa": "شروع به کار با Micro",
+      "tipFa": "Micro برای کسانی ساخته شده که می‌خواهند در ترمینال همان میانبرهای آشنای دسکتاپ (مثل Ctrl+S و Ctrl+Z) را بدون منحنی یادگیری سنگین داشته باشند.",
+      "items": [
+        {
+          "titleFa": "باز کردن فایل در Micro",
+          "command": "micro textfile.txt",
+          "explanationFa": "فایل متنی را با رنگ‌آمیزی نحو (Syntax Highlighting) در Micro باز می‌کند."
+        },
+        {
+          "titleFa": "خروج یا بستن تب/اسپلیت فعلی",
+          "command": "Ctrl+q",
+          "explanationFa": "تب یا پنجره فعلی را می‌بندد و اگر آخرین مورد باشد از Micro خارج می‌شود."
+        },
+        {
+          "titleFa": "ذخیره فایل فعلی",
+          "command": "Ctrl+s",
+          "explanationFa": "تغییرات فایل جاری را فوری روی دیسک ذخیره می‌کند."
+        },
+        {
+          "titleFa": "باز کردن فایل جدید",
+          "command": "Ctrl+o",
+          "explanationFa": "کادر باز کردن فایل از مسیر دیسک را نمایش می‌دهد."
+        },
+        {
+          "titleFa": "باز کردن منوی راهنما",
+          "command": "Ctrl+g",
+          "explanationFa": "صفحه راهنمای داخلی و میانبرهای اصلی Micro را باز می‌کند."
+        },
+        {
+          "titleFa": "باز کردن نوار فرمان (Command Bar)",
+          "command": "Ctrl+e",
+          "explanationFa": "خط فرمان پایین ویرایشگر را برای اجرای دستوراتی مثل goto، replace و set باز می‌کند."
+        },
+        {
+          "titleFa": "نمایش نوار راهنمای کلیدها در پایین صفحه",
+          "command": "Alt+g",
+          "explanationFa": "نوار میانبرها را در پایین صفحه روشن یا خاموش می‌کند تا عملکرد هر کلید دیده شود."
+        }
+      ]
+    },
+    {
+      "headingFa": "ناوبری در متن (Navigation)",
+      "tipFa": "کلیدهای جهت‌نما، Home، End، Page Up و Page Down دقیقاً مثل ویرایشگرهای مدرن دسکتاپ کار می‌کنند.",
+      "items": [
+        {
+          "titleFa": "حرکت به کلمه قبلی",
+          "command": "Ctrl+Left",
+          "explanationFa": "مکان‌نما را یک کلمه به سمت عقب می‌برد."
+        },
+        {
+          "titleFa": "حرکت به کلمه بعدی",
+          "command": "Ctrl+Right",
+          "explanationFa": "مکان‌نما را یک کلمه به سمت جلو می‌برد."
+        },
+        {
+          "titleFa": "حرکت به پاراگراف قبلی",
+          "command": "Alt+{",
+          "explanationFa": "به ابتدای پاراگراف قبلی می‌پرد."
+        },
+        {
+          "titleFa": "حرکت به پاراگراف بعدی",
+          "command": "Alt+}",
+          "explanationFa": "به ابتدای پاراگراف بعدی می‌پرد."
+        },
+        {
+          "titleFa": "رفتن به ابتدای خط",
+          "command": "Home",
+          "explanationFa": "مکان‌نما را به آغاز خط جاری می‌برد."
+        },
+        {
+          "titleFa": "رفتن به انتهای خط",
+          "command": "End",
+          "explanationFa": "مکان‌نما را به پایان خط جاری می‌برد."
+        },
+        {
+          "titleFa": "رفتن به ابتدای فایل",
+          "command": "Ctrl+Home",
+          "explanationFa": "به اولین خط و کاراکتر فایل می‌پرد."
+        },
+        {
+          "titleFa": "رفتن به انتهای فایل",
+          "command": "Ctrl+End",
+          "explanationFa": "به آخرین خط و کاراکتر فایل می‌پرد."
+        },
+        {
+          "titleFa": "پرش به شماره خط مشخص از نوار فرمان",
+          "command": "goto 42",
+          "explanationFa": "پس از زدن Ctrl+e این دستور را تایپ کنید تا مستقیم به خط ۴۲ بروید."
+        }
+      ]
+    },
+    {
+      "headingFa": "انتخاب متن (Selection)",
+      "tipFa": "کافی است کلید Shift را همراه با هر کلید حرکتی نگه دارید تا متن انتخاب شود.",
+      "items": [
+        {
+          "titleFa": "گسترش انتخاب با جهت‌نماها",
+          "command": "Shift+Arrow",
+          "explanationFa": "انتخاب متن را به اندازه یک کاراکتر یا یک خط گسترش می‌دهد."
+        },
+        {
+          "titleFa": "انتخاب تا کلمه قبلی",
+          "command": "Ctrl+Shift+Left",
+          "explanationFa": "متن را کلمه‌به‌کلمه به سمت عقب انتخاب می‌کند."
+        },
+        {
+          "titleFa": "انتخاب تا کلمه بعدی",
+          "command": "Ctrl+Shift+Right",
+          "explanationFa": "متن را کلمه‌به‌کلمه به سمت جلو انتخاب می‌کند."
+        },
+        {
+          "titleFa": "انتخاب تا ابتدای خط",
+          "command": "Shift+Home",
+          "explanationFa": "از موقعیت فعلی مکان‌نما تا آغاز خط را انتخاب می‌کند."
+        },
+        {
+          "titleFa": "انتخاب تا انتهای خط",
+          "command": "Shift+End",
+          "explanationFa": "از موقعیت فعلی مکان‌نما تا پایان خط را انتخاب می‌کند."
+        },
+        {
+          "titleFa": "انتخاب کل متن فایل",
+          "command": "Ctrl+a",
+          "explanationFa": "تمامی محتوای فایل باز را یکجا انتخاب می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "ویرایش متن و ماکرو (Editing)",
+      "tipFa": "کپی، برش، چسباندن و Undo دقیقاً از میانبرهای استاندارد سیستم‌عامل پیروی می‌کنند.",
+      "items": [
+        {
+          "titleFa": "واگرد (Undo)",
+          "command": "Ctrl+z",
+          "explanationFa": "آخرین تغییر انجام‌شده را برمی‌گرداند."
+        },
+        {
+          "titleFa": "از نو انجام دادن (Redo)",
+          "command": "Ctrl+y",
+          "explanationFa": "تغییری را که Undo کرده‌اید دوباره اعمال می‌کند."
+        },
+        {
+          "titleFa": "کپی متن انتخاب‌شده",
+          "command": "Ctrl+c",
+          "explanationFa": "متن انتخاب‌شده را در کلیپ‌بورد کپی می‌کند."
+        },
+        {
+          "titleFa": "برش متن انتخاب‌شده",
+          "command": "Ctrl+x",
+          "explanationFa": "متن انتخاب‌شده را برش داده و در کلیپ‌بورد می‌گذارد."
+        },
+        {
+          "titleFa": "چسباندن از کلیپ‌بورد",
+          "command": "Ctrl+v",
+          "explanationFa": "متن موجود در کلیپ‌بورد را در محل مکان‌نما جای‌گذاری می‌کند."
+        },
+        {
+          "titleFa": "برش کل خط فعلی",
+          "command": "Ctrl+k",
+          "explanationFa": "بدون نیاز به انتخاب، تمام خط جاری را برش می‌دهد."
+        },
+        {
+          "titleFa": "تکثیر (Duplicate) خط فعلی",
+          "command": "Ctrl+d",
+          "explanationFa": "یک کپی دقیق از خط جاری در خط بعدی ایجاد می‌کند."
+        },
+        {
+          "titleFa": "افزایش تورفتگی یا درج Tab",
+          "command": "Tab",
+          "explanationFa": "تورفتگی متن انتخاب‌شده را افزایش می‌دهد یا یک Tab درج می‌کند."
+        },
+        {
+          "titleFa": "کاهش تورفتگی انتخاب",
+          "command": "Shift+Tab",
+          "explanationFa": "تورفتگی خطوط انتخاب‌شده را یک سطح به عقب برمی‌گرداند."
+        },
+        {
+          "titleFa": "شروع یا توقف ضبط ماکرو",
+          "command": "Ctrl+u",
+          "explanationFa": "دنباله‌ای از کلیدها و ویرایش‌ها را برای تکرار بعدی ضبط می‌کند."
+        },
+        {
+          "titleFa": "اجرای ماکروی ضبط‌شده",
+          "command": "Ctrl+j",
+          "explanationFa": "عملیات ضبط‌شده در ماکرو را دوباره اجرا می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "جستجو و جایگزینی (Search & Replace)",
+      "tipFa": "جستجو در Micro افزایشی است و هنگام تایپ نتایج را هایلایت می‌کند. دستور replace از نوار فرمان (Ctrl+e) اجرا می‌شود.",
+      "items": [
+        {
+          "titleFa": "جستجو در فایل (Find)",
+          "command": "Ctrl+f",
+          "explanationFa": "کادر جستجو با پشتیبانی از Regex را باز می‌کند."
+        },
+        {
+          "titleFa": "رفتن به نتیجه بعدی",
+          "command": "Ctrl+n",
+          "explanationFa": "به تطابق بعدی عبارت جستجوشده می‌پرد."
+        },
+        {
+          "titleFa": "رفتن به نتیجه قبلی",
+          "command": "Ctrl+p",
+          "explanationFa": "به تطابق قبلی عبارت جستجوشده برمی‌گردد."
+        },
+        {
+          "titleFa": "جستجوی متن ساده (بدون Regex)",
+          "command": "Alt+F",
+          "explanationFa": "عبارت را دقیقاً به‌صورت متنی و بدون تفسیر کاراکترهای خاص Regex جستجو می‌کند."
+        },
+        {
+          "titleFa": "جایگزینی با تأیید در هر مورد",
+          "command": "replace \"search\" \"replacement\"",
+          "explanationFa": "در نوار فرمان (Ctrl+e) هر مورد را نشان داده و برای جایگزینی تأیید می‌پرسد."
+        },
+        {
+          "titleFa": "جایگزینی یکجای تمام موارد",
+          "command": "replace -a \"search\" \"replacement\"",
+          "explanationFa": "با فلگ -a تمام رخدادهای search را بدون پرسش با replacement جایگزین می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "چندمکان‌نمایی (Multiple Cursors)",
+      "tipFa": "با چند مکان‌نما می‌توانید چندین نقطه از فایل را هم‌زمان ویرایش کنید؛ پس از اتمام کار با Escape به یک مکان‌نما برگردید.",
+      "items": [
+        {
+          "titleFa": "افزودن مکان‌نما در نقطه دلخواه با ماوس",
+          "command": "Ctrl+Click",
+          "explanationFa": "یک مکان‌نمای اضافی در هر نقطه‌ای که کلیک کنید قرار می‌دهد."
+        },
+        {
+          "titleFa": "افزودن مکان‌نما روی تکرار بعدی کلمه فعلی",
+          "command": "Alt+n",
+          "explanationFa": "تکرار بعدی کلمه زیر مکان‌نما را انتخاب کرده و مکان‌نما اضافه می‌کند."
+        },
+        {
+          "titleFa": "رد شدن از تطابق فعلی",
+          "command": "Alt+x",
+          "explanationFa": "تطابق فعلی را نادیده می‌گیرد و به تکرار بعدی می‌رود."
+        },
+        {
+          "titleFa": "حذف آخرین مکان‌نمای اضافه‌شده",
+          "command": "Alt+p",
+          "explanationFa": "آخرین مکان‌نمایی را که اضافه کرده‌اید برمی‌دارد."
+        },
+        {
+          "titleFa": "حذف تمام مکان‌نماهای اضافی",
+          "command": "Alt+c",
+          "explanationFa": "همه مکان‌نماهای اضافی را پاک کرده و به حالت عادی برمی‌گردد."
+        },
+        {
+          "titleFa": "قرار دادن مکان‌نما روی تمام تطابق‌ها",
+          "command": "Alt+m",
+          "explanationFa": "به صورت یکجا روی تمام تکرارهای کلمه در فایل مکان‌نما ایجاد می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "تب‌ها و تقسیم صفحه (Tabs & Splits)",
+      "tipFa": "فایل‌ها را در تب‌های جداگانه یا کنار هم باز کنید؛ دستورات vsplit، hsplit و tab از نوار فرمان (Ctrl+e) اجرا می‌شوند.",
+      "items": [
+        {
+          "titleFa": "تقسیم عمودی و باز کردن فایل کنار فایل فعلی",
+          "command": "vsplit other.txt",
+          "explanationFa": "صفحه را عمودی تقسیم کرده و فایل other.txt را در کنار آن باز می‌کند."
+        },
+        {
+          "titleFa": "تقسیم افقی و باز کردن فایل زیر فایل فعلی",
+          "command": "hsplit notes.txt",
+          "explanationFa": "صفحه را افقی تقسیم کرده و فایل notes.txt را باز می‌کند."
+        },
+        {
+          "titleFa": "باز کردن فایل در یک تب جدید",
+          "command": "tab third.txt",
+          "explanationFa": "فایل third.txt را در تب جداگانه باز می‌کند."
+        },
+        {
+          "titleFa": "ایجاد تب جدید خالی",
+          "command": "Ctrl+t",
+          "explanationFa": "یک تب خالی جدید در Micro باز می‌کند."
+        },
+        {
+          "titleFa": "رفتن به تب قبلی",
+          "command": "Alt+,",
+          "explanationFa": "به تب سمت چپ (قبلی) جابه‌جا می‌شود."
+        },
+        {
+          "titleFa": "رفتن به تب بعدی",
+          "command": "Alt+.",
+          "explanationFa": "به تب سمت راست (بعدی) جابه‌جا می‌شود."
+        },
+        {
+          "titleFa": "جابه‌جایی به اسپلیت بعدی",
+          "command": "Ctrl+w",
+          "explanationFa": "فوکوس را بین پنجره‌های تقسیم‌شده جابه‌جا می‌کند."
+        },
+        {
+          "titleFa": "بستن اسپلیت یا تب فعلی",
+          "command": "Ctrl+q",
+          "explanationFa": "پنجره تقسیم‌شده یا تب جاری را می‌بندد."
+        }
+      ]
+    },
+    {
+      "headingFa": "دستورات و تنظیمات پرکاربرد",
+      "tipFa": "تنظیماتی که از طریق نوار فرمان (Ctrl+e) تغییر می‌دهید به‌صورت دائمی در فایل ~/.config/micro/settings.json ذخیره می‌شوند.",
+      "items": [
+        {
+          "titleFa": "تنظیم عرض Tab روی ۴ فاصله",
+          "command": "set tabsize 4",
+          "explanationFa": "اندازه هر تورفتگی Tab را روی ۴ کاراکتر تنظیم و ذخیره می‌کند."
+        },
+        {
+          "titleFa": "تبدیل Tab به Space",
+          "command": "set tabstospaces on",
+          "explanationFa": "به‌جای کاراکتر Tab از فاصله (Space) برای تورفتگی استفاده می‌کند."
+        },
+        {
+          "titleFa": "مخفی کردن شماره خطوط (Ruler)",
+          "command": "set ruler off",
+          "explanationFa": "ستون شماره خط کنار ویرایشگر را خاموش می‌کند."
+        },
+        {
+          "titleFa": "تغییر تم رنگی ویرایشگر",
+          "command": "set colorscheme monokai",
+          "explanationFa": "طرح رنگی ویرایشگر را به تم محبوب Monokai تغییر می‌دهد."
+        },
+        {
+          "titleFa": "مشاهده لیست کامل میانبرهای پیش‌فرض",
+          "command": "help defaultkeys",
+          "explanationFa": "مستندات کامل تمام کلیدهای میانبر پیش‌فرض Micro را باز می‌کند."
+        },
+        {
+          "titleFa": "تغییر وضعیت نمایش شماره خطوط",
+          "command": "Ctrl+r",
+          "explanationFa": "سریع ستون شماره خط (Ruler) را روشن یا خاموش می‌کند."
+        },
+        {
+          "titleFa": "اجرای دستور شل درون Micro",
+          "command": "Ctrl+b",
+          "explanationFa": "اجازه می‌دهد یک دستور ترمینال را مستقیم از داخل ویرایشگر اجرا کنید."
+        }
+      ]
+    },
+    {
+      "headingFa": "پشتیبانی داخلی از ماوس (Mouse)",
+      "tipFa": "Micro بدون نیاز به هیچ تنظیم اضافی به‌صورت پیش‌فرض از ماوس در ترمینال پشتیبانی می‌کند.",
+      "items": [
+        {
+          "titleFa": "قرار دادن مکان‌نما با کلیک",
+          "command": "Click",
+          "explanationFa": "با کلیک ساده روی هر نقطه از متن، مکان‌نما دقیقاً به همان‌جا منتقل می‌شود."
+        },
+        {
+          "titleFa": "انتخاب متن با کشیدن ماوس",
+          "command": "Drag",
+          "explanationFa": "با کلیک و کشیدن ماوس می‌توانید متن را دقیقاً مثل ویرایشگرهای گرافیکی انتخاب کنید."
+        },
+        {
+          "titleFa": "اسکرول صفحه با چرخ ماوس",
+          "command": "Scroll",
+          "explanationFa": "با چرخاندن اسکرول ماوس به‌نرمی در فایل بالا و پایین بروید."
+        },
+        {
+          "titleFa": "انتخاب سریع یک کلمه با دابل‌کلیک",
+          "command": "Double-click",
+          "explanationFa": "با دو بار کلیک روی هر کلمه، کل آن کلمه فوراً انتخاب می‌شود."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "name": "ufw",
+  "categorySlugs": ["network", "system-control"],
+  "tldrFa": "مدیریت ساده و خوانای فایروال لینوکس (Uncomplicated Firewall)",
+  "descriptionFa": "دستور ufw یک رابط ساده و بسیار خوانا روی فایروال پیچیده لینوکس (iptables/nftables) است. با چند دستور کوتاه می‌توانید پورت‌های وب و SSH را باز کنید و سایر ورودی‌های ناخواسته به سرور را ببندید.",
+  "syntax": "sudo ufw COMMAND [ARGS]",
+  "dangerLevel": "dangerous",
+  "dangerNoteFa": "پیش از فعال کردن فایروال (ufw enable) روی سرور راه دور، حتماً ابتدا پورت SSH (مثل ufw allow 22/tcp) را باز کنید وگرنه اتصال خودتان به سرور قطع می‌شود!",
+  "keywords": ["فایروال", "امنیت", "باز کردن پورت", "بستن پورت", "ufw", "firewall", "security", "port"],
+  "flags": [
+    { "flag": "status verbose", "descriptionFa": "نمایش وضعیت فعال/غیرفعال بودن فایروال و تمام قوانین فعلی", "isCommon": true },
+    { "flag": "allow", "descriptionFa": "اجازه دادن به ترافیک ورودی روی یک پورت یا سرویس", "isCommon": true },
+    { "flag": "deny", "descriptionFa": "مسدود کردن ترافیک روی یک پورت یا از یک IP مشخص", "isCommon": true },
+    { "flag": "enable", "descriptionFa": "فعال‌سازی فایروال و اجرای خودکار آن در بوت سیستم", "isCommon": true },
+    { "flag": "delete", "descriptionFa": "حذف یک قانون ثبت‌شده از فهرست قوانین فایروال", "isCommon": true }
+  ],
+  "examples": [
+    {
+      "id": "ufw-allow-ssh",
+      "titleFa": "باز کردن پورت SSH و HTTPS در فایروال",
+      "scenarioFa": "قبل از فعال کردن فایروال روی سرور جدید، پورت SSH را مجاز می‌کنید.",
+      "code": "sudo ufw allow 22/tcp",
+      "outputSample": "Rule added\nRule added (v6)",
+      "tokens": [
+        { "part": "sudo", "role": "sudo", "titleFa": "دسترسی مدیر", "explanationFa": "تغییر قوانین فایروال نیازمند دسترسی root است." },
+        { "part": "ufw", "role": "command", "titleFa": "فایروال ساده لینوکس", "explanationFa": "قوانین ورود و خروج ترافیک شبکه را کنترل می‌کند." },
+        { "part": "allow", "role": "subcommand", "titleFa": "اجازه دسترسی", "explanationFa": "ترافیک مطابق با قانون زیر را مجاز می‌کند." },
+        { "part": "22/tcp", "role": "argument", "titleFa": "پورت و پروتکل", "explanationFa": "پورت شماره 22 روی پروتکل TCP (پورت پیش‌فرض SSH)." }
+      ]
+    },
+    {
+      "id": "ufw-status",
+      "titleFa": "بررسی قوانین فایروال همراه با شماره ردیف",
+      "scenarioFa": "می‌خواهید لیست قوانین فعلی را با شماره ببینید تا در صورت نیاز یکی را حذف کنید.",
+      "code": "sudo ufw status numbered",
+      "outputSample": "Status: active\n\n     To                         Action      From\n     --                         ------      ----\n[ 1] 22/tcp                     ALLOW IN    Anywhere\n[ 2] 443/tcp                    ALLOW IN    Anywhere",
+      "tokens": [
+        { "part": "sudo", "role": "sudo", "titleFa": "دسترسی مدیر", "explanationFa": "مشاهده وضعیت فایروال نیاز به sudo دارد." },
+        { "part": "ufw", "role": "command", "titleFa": "فایروال لینوکس", "explanationFa": "ابزار مدیریت فایروال." },
+        { "part": "status", "role": "subcommand", "titleFa": "نمایش وضعیت", "explanationFa": "وضعیت فعلی و لیست قوانین را چاپ می‌کند." },
+        { "part": "numbered", "role": "argument", "titleFa": "شماره‌گذاری قوانین", "explanationFa": "کنار هر قانون شماره می‌گذارد تا با ufw delete <شماره> راحت حذف شود." }
+      ]
+    }
+  ],
+  "relatedCommands": ["ss", "ip", "ssh", "systemctl"]
+}

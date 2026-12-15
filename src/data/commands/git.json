@@ -1,0 +1,140 @@
+{
+  "name": "git",
+  "categorySlugs": ["git"],
+  "tldrFa": "سیستم کنترل نسخه توزیع‌شده برای مدیریت تاریخچه کد و همکاری تیمی",
+  "descriptionFa": "دستور git ستون فقرات توسعه نرم‌افزار مدرن است. با کمک آن می‌توانید تمام تغییرات کدتان را مرحله‌به‌مرحله ثبت (commit) کنید، شاخه‌های مجزا (branch) بسازید، به نسخه‌های قبلی برگردید و بدون تداخل با بقیه اعضای تیم روی یک پروژه کار کنید.",
+  "syntax": "git [OPTIONS] COMMAND [ARGS...]",
+  "dangerLevel": "safe",
+  "keywords": ["گیت", "کنترل نسخه", "کامیت", "برنچ", "مخزن", "git", "version control", "commit", "branch", "repo"],
+  "flags": [
+    {
+      "flag": "-m",
+      "argHint": "MSG",
+      "descriptionFa": "ثبت مستقیم پیام کامیت همراه با دستور git commit بدون باز کردن ادیتور",
+      "isCommon": true
+    },
+    {
+      "flag": "-b",
+      "argHint": "BRANCH",
+      "descriptionFa": "ساخت شاخه (branch) جدید و سوییچ فوری به آن در git checkout یا git switch -c",
+      "isCommon": true
+    },
+    {
+      "flag": "--oneline",
+      "descriptionFa": "نمایش خلاصه و تک‌خطی تاریخچه کامیت‌ها در git log",
+      "isCommon": true
+    },
+    {
+      "flag": "-s, --short",
+      "descriptionFa": "نمایش خلاصه و فشرده وضعیت فایل‌های تغییریافته در git status",
+      "isCommon": true
+    },
+    {
+      "flag": "--staged",
+      "descriptionFa": "مشاهده تغییرات فایل‌هایی که به بخش staging اضافه شده‌اند در git diff",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "git-status-short",
+      "titleFa": "بررسی سریع وضعیت فایل‌های تغییریافته مخزن",
+      "scenarioFa": "قبل از ثبت کامیت می‌خواهید ببینید کدام فایل‌ها ویرایش، اضافه یا حذف شده‌اند.",
+      "code": "git status -s",
+      "outputSample": " M src/app/page.tsx\n?? src/components/Banner.tsx",
+      "tokens": [
+        {
+          "part": "git",
+          "role": "command",
+          "titleFa": "ابزار کنترل نسخه Git",
+          "explanationFa": "عملیات مدیریت نسخه را روی مخزن فعلی انجام می‌دهد."
+        },
+        {
+          "part": "status",
+          "role": "subcommand",
+          "titleFa": "نمایش وضعیت مخزن",
+          "explanationFa": "وضعیت شاخه فعلی و فایل‌های تغییریافته یا ردیابی‌نشده را گزارش می‌دهد."
+        },
+        {
+          "part": "-s",
+          "role": "flag",
+          "titleFa": "خروجی خلاصه (Short)",
+          "explanationFa": "هر فایل را در یک خط کوتاه با کد وضعیت مثل M (ویرایش‌شده) یا ?? (جدید) نشان می‌دهد."
+        }
+      ]
+    },
+    {
+      "id": "git-commit-message",
+      "titleFa": "ثبت تغییرات استیج‌شده با یک پیام مشخص",
+      "scenarioFa": "فایل‌های آماده را با git add انتخاب کرده‌اید و حالا می‌خواهید یک کامیت جدید ثبت کنید.",
+      "code": "git commit -m \"feat: add dark mode toggle\"",
+      "outputSample": "[main 4a8f1c2] feat: add dark mode toggle\n 2 files changed, 38 insertions(+), 4 deletions(-)",
+      "tokens": [
+        {
+          "part": "git",
+          "role": "command",
+          "titleFa": "ابزار Git",
+          "explanationFa": "اجرای فرمان گیت."
+        },
+        {
+          "part": "commit",
+          "role": "subcommand",
+          "titleFa": "ثبت نسخه (Commit)",
+          "explanationFa": "از تغییرات بخش staging یک نقطه ثبت دائمی در تاریخچه می‌سازد."
+        },
+        {
+          "part": "-m",
+          "role": "flag",
+          "titleFa": "پیام کامیت",
+          "explanationFa": "اجازه می‌دهد توضیح کامیت را مستقیماً در خط فرمان بنویسید."
+        },
+        {
+          "part": "\"feat: add dark mode toggle\"",
+          "role": "argument",
+          "titleFa": "متن توضیح تغییر",
+          "explanationFa": "شرح کوتاهی از کاری که در این کامیت انجام شده است."
+        }
+      ]
+    },
+    {
+      "id": "git-log-oneline",
+      "titleFa": "مرور ۵ کامیت آخر به‌صورت تمیز و تک‌خطی",
+      "scenarioFa": "می‌خواهید یک نگاه سریع به آخرین تغییرات ثبت‌شده روی شاخه فعلی بیندازید.",
+      "code": "git log --oneline -n 5",
+      "outputSample": "4a8f1c2 feat: add dark mode toggle\n9c2d0b1 fix: resolve RTL badge alignment\n3e7a440 docs: update setup guide",
+      "tokens": [
+        {
+          "part": "git",
+          "role": "command",
+          "titleFa": "ابزار Git",
+          "explanationFa": "خواندن تاریخچه مخزن."
+        },
+        {
+          "part": "log",
+          "role": "subcommand",
+          "titleFa": "تاریخچه کامیت‌ها",
+          "explanationFa": "فهرست کامیت‌های ثبت‌شده را از جدیدترین به قدیمی‌ترین نمایش می‌دهد."
+        },
+        {
+          "part": "--oneline",
+          "role": "flag",
+          "titleFa": "قالب تک‌خطی",
+          "explanationFa": "هر کامیت را فقط با هش کوتاه و عنوان آن در یک خط چاپ می‌کند."
+        },
+        {
+          "part": "-n",
+          "role": "flag",
+          "titleFa": "محدودیت تعداد",
+          "explanationFa": "تعداد کامیت‌هایی که نمایش داده می‌شوند را محدود می‌کند."
+        },
+        {
+          "part": "5",
+          "role": "argument",
+          "titleFa": "تعداد کامیت",
+          "explanationFa": "فقط ۵ کامیت آخر را نشان می‌دهد."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["grep", "find", "cat"]
+}

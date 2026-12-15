@@ -1,0 +1,62 @@
+{
+  "name": "pwd",
+  "categorySlugs": ["files-and-folders"],
+  "tldrFa": "چاپ مسیر کامل پوشه‌ای که هم‌اکنون در آن قرار دارید",
+  "descriptionFa": "دستور pwd (مخفف Print Working Directory) مثل GPS ترمینال است. هر وقت وسط ده‌ها پوشه تودرتو گیج شدید که الان دقیقاً کجا هستید (مخصوصاً قبل از اجرای دستورات حساسی مثل rm)، یک بار pwd بزنید تا آدرس کاملتان از ریشه (/) نمایش داده شود.",
+  "syntax": "pwd [OPTIONS]",
+  "dangerLevel": "safe",
+  "keywords": ["مسیر فعلی", "کجا هستم", "آدرس پوشه", "working directory", "path"],
+  "flags": [
+    {
+      "flag": "-P",
+      "descriptionFa": "نمایش مسیر فیزیکی واقعی (با باز کردن لینک‌های نمادین / Symlinks)",
+      "isCommon": false
+    },
+    {
+      "flag": "-L",
+      "descriptionFa": "نمایش مسیر منطقی (حالت پیش‌فرض)",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "pwd-basic",
+      "titleFa": "دیدن مسیر کامل فعلی",
+      "scenarioFa": "می‌خواهید مطمئن شوید در پوشه پروژه درست قرار دارید.",
+      "code": "pwd",
+      "outputSample": "/home/student/projects/linucmd",
+      "tokens": [
+        {
+          "part": "pwd",
+          "role": "command",
+          "titleFa": "نمایش مسیر فعلی",
+          "explanationFa": "آدرس کامل دایرکتوری کاری فعلی را از ریشه (/) چاپ می‌کند."
+        }
+      ],
+      "tryInPlaygroundCmd": "pwd"
+    },
+    {
+      "id": "pwd-physical",
+      "titleFa": "نمایش مسیر فیزیکی واقعی بدون لینک نمادین",
+      "scenarioFa": "از طریق یک Symlink وارد پوشه‌ای شده‌اید و می‌خواهید مسیر واقعی آن روی دیسک را ببینید.",
+      "code": "pwd -P",
+      "outputSample": "/var/www/releases/v2.4",
+      "tokens": [
+        {
+          "part": "pwd",
+          "role": "command",
+          "titleFa": "نمایش مسیر فعلی",
+          "explanationFa": "مسیر پوشه فعلی را چاپ می‌کند."
+        },
+        {
+          "part": "-P",
+          "role": "flag",
+          "titleFa": "مسیر فیزیکی (Physical)",
+          "explanationFa": "تمام Symbolic Linkها را دنبال کرده و مسیر اصلی واقعی را برمی‌گرداند."
+        }
+      ],
+      "tryInPlaygroundCmd": "pwd"
+    }
+  ],
+  "relatedCommands": ["cd", "ls"]
+}

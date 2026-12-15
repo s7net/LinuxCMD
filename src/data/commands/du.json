@@ -1,0 +1,44 @@
+{
+  "name": "du",
+  "categorySlugs": ["files-and-folders", "system-information"],
+  "tldrFa": "اندازه‌گیری دقیق حجم فایل‌ها و پوشه‌ها روی دیسک",
+  "descriptionFa": "دستور du (مخفف Disk Usage) به شما می‌گوید کدام پوشه‌ها بیشترین فضا را روی هارد یا سرور شما اشغال کرده‌اند. همیشه کنار فلگ‌های -s (خلاصه جمع کل) و -h (واحد خوانا) استفاده می‌شود.",
+  "syntax": "du [OPTIONS] [PATH...]",
+  "dangerLevel": "safe",
+  "keywords": ["حجم پوشه", "اندازه فایل", "فضای مصرفی", "disk usage", "size"],
+  "flags": [
+    { "flag": "-s, --summarize", "descriptionFa": "نمایش فقط حجم کل هر پوشه به جای لیست کردن تک‌تک زیرفایل‌ها", "isCommon": true },
+    { "flag": "-h, --human-readable", "descriptionFa": "نمایش حجم با واحدهای خوانا (K، M، G)", "isCommon": true },
+    { "flag": "--max-depth=N", "descriptionFa": "محدود کردن عمق گزارش حجم زیرپوشه‌ها", "isCommon": true }
+  ],
+  "examples": [
+    {
+      "id": "du-folder",
+      "titleFa": "دیدن حجم کل یک پوشه",
+      "scenarioFa": "می‌خواهید ببینید پوشه node_modules چقدر فضا گرفته است.",
+      "code": "du -sh node_modules",
+      "outputSample": "412M\tnode_modules",
+      "tokens": [
+        { "part": "du", "role": "command", "titleFa": "محاسبه حجم پوشه", "explanationFa": "فضای اشغال‌شده توسط پوشه را حساب می‌کند." },
+        { "part": "-sh", "role": "flag", "titleFa": "جمع کل + حجم خوانا", "explanationFa": "فلگ -s فقط یک عدد نهایی می‌دهد و -h آن را به مگابایت/گیگابایت خوانا تبدیل می‌کند." },
+        { "part": "node_modules", "role": "argument", "titleFa": "پوشه هدف", "explanationFa": "پوشه‌ای که حجمش بررسی می‌شود." }
+      ]
+    },
+    {
+      "id": "du-top",
+      "titleFa": "پیدا کردن پرحجم‌ترین پوشه‌های مسیر فعلی",
+      "scenarioFa": "فضای سرور رو به اتمام است و می‌خواهید بزرگ‌ترین پوشه‌ها را به ترتیب ببینید.",
+      "code": "du -sh * | sort -hr",
+      "outputSample": "2.4G\tbackups\n412M\tnode_modules\n18M\tlogs",
+      "tokens": [
+        { "part": "du", "role": "command", "titleFa": "اندازه‌گیری حجم", "explanationFa": "حجم تک‌تک آیتم‌ها را می‌گیرد." },
+        { "part": "-sh", "role": "flag", "titleFa": "خلاصه و خوانا", "explanationFa": "نمایش حجم کل هر آیتم به شکل خوانا." },
+        { "part": "*", "role": "argument", "titleFa": "همه آیتم‌های پوشه فعلی", "explanationFa": "تمام فایل‌ها و پوشه‌ها." },
+        { "part": "|", "role": "operator", "titleFa": "پایپ", "explanationFa": "ارسال نتایج به دستور sort." },
+        { "part": "sort", "role": "command", "titleFa": "مرتب‌سازی", "explanationFa": "مرتب کردن بر اساس حجم." },
+        { "part": "-hr", "role": "flag", "titleFa": "واحد حجمی و نزولی", "explanationFa": "از بزرگ‌ترین حجم به کوچک‌ترین." }
+      ]
+    }
+  ],
+  "relatedCommands": ["df", "ls", "find", "tree"]
+}

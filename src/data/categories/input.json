@@ -1,0 +1,170 @@
+{
+  "slug": "input",
+  "titleFa": "ورودی و دستگاه‌ها",
+  "titleEn": "Input",
+  "icon": "Code2",
+  "order": 8,
+  "summaryFa": "کار با کلیپ‌بورد در X11 و Wayland و خودکارسازی حرکت ماوس، کلیک کردن، تایپ متن و فشردن کلیدهای صفحه‌کلید از طریق خط فرمان لینوکس.",
+  "difficulty": "intermediate",
+  "sections": [
+    {
+      "headingFa": "شروع کار و تشخیص سرور نمایش (X11 یا Wayland)",
+      "tipFa": "ابزارهای xclip، xsel و xdotool مخصوص X11 و wl-copy و wtype مخصوص Wayland هستند. ابزار ydotool در سطح کرنل کار می‌کند و روی هر دو جواب می‌دهد (نیازمند سرویس ydotoold و دسترسی root یا uinput).",
+      "items": [
+        {
+          "titleFa": "تشخیص نوع سرور نمایش فعال سیستم",
+          "command": "echo $XDG_SESSION_TYPE",
+          "explanationFa": "مشخص می‌کند نشست گرافیکی فعلی شما از x11 استفاده می‌کند یا wayland تا ابزار مناسب را انتخاب کنید."
+        }
+      ]
+    },
+    {
+      "headingFa": "کلیپ‌بورد در محیط X11",
+      "tipFa": "در X11 دو کلیپ‌بورد وجود دارد: کلیپ‌بورد اصلی (-sel clip که با Ctrl+V جای‌گذاری می‌شود) و انتخاب اولیه (Primary که با کلیک وسط ماوس جای‌گذاری می‌شود).",
+      "items": [
+        {
+          "titleFa": "کپی کردن محتوای یک فایل به کلیپ‌بورد با xclip",
+          "command": "xclip -sel clip [file]",
+          "explanationFa": "متن داخل فایل را مستقیم در کلیپ‌بورد سیستم (Ctrl+V) کپی می‌کند."
+        },
+        {
+          "titleFa": "کپی کردن خروجی یک دستور به کلیپ‌بورد با xclip",
+          "command": "uname -a | xclip -sel clip",
+          "explanationFa": "خروجی دستور uname -a (یا هر دستور دیگر) را از طریق پایپ وارد کلیپ‌بورد می‌کند."
+        },
+        {
+          "titleFa": "چاپ محتوای فعلی کلیپ‌بورد در ترمینال با xclip",
+          "command": "xclip -o -sel clip",
+          "explanationFa": "متن ذخیره‌شده در کلیپ‌بورد X11 را به خروجی استاندارد ترمینال برمی‌گرداند."
+        },
+        {
+          "titleFa": "کپی کردن محتوای فایل به کلیپ‌بورد با xsel",
+          "command": "xsel -b < [file]",
+          "explanationFa": "محتوای فایل را از طریق ابزار xsel وارد کلیپ‌بورد اصلی (-b) سیستم می‌کند."
+        },
+        {
+          "titleFa": "خواندن محتوای کلیپ‌بورد با xsel",
+          "command": "xsel -b",
+          "explanationFa": "متن فعلی موجود در کلیپ‌بورد اصلی X11 را در ترمینال چاپ می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "کلیپ‌بورد در محیط Wayland",
+      "items": [
+        {
+          "titleFa": "کپی کردن متن دلخواه به کلیپ‌بورد Wayland",
+          "command": "wl-copy \"Hello world\"",
+          "explanationFa": "رشته متنی مشخص‌شده را در محیط Wayland به کلیپ‌بورد کپی می‌کند."
+        },
+        {
+          "titleFa": "کپی کردن خروجی دستور به کلیپ‌بورد Wayland",
+          "command": "uname -a | wl-copy",
+          "explanationFa": "خروجی هر دستور خط فرمان را از طریق پایپ مستقیم در کلیپ‌بورد Wayland قرار می‌دهد."
+        },
+        {
+          "titleFa": "خواندن و چاپ محتوای کلیپ‌بورد Wayland",
+          "command": "wl-paste",
+          "explanationFa": "محتوای فعلی کلیپ‌بورد را در محیط Wayland به خروجی ترمینال چاپ می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "حرکت دادن نشانگر ماوس",
+      "items": [
+        {
+          "titleFa": "انتقال ماوس به مختصات دقیق صفحه (X11)",
+          "command": "xdotool mousemove [x] [y]",
+          "explanationFa": "نشانگر ماوس را مستقیماً به مختصات مطلق (x, y) روی صفحه نمایش می‌برد."
+        },
+        {
+          "titleFa": "حرکت نسبی ماوس نسبت به موقعیت فعلی (X11)",
+          "command": "xdotool mousemove_relative [x] [y]",
+          "explanationFa": "ماوس را به اندازه x پیکسل افقی و y پیکسل عمودی از جای فعلی‌اش جابه‌جا می‌کند."
+        },
+        {
+          "titleFa": "انتقال ماوس به مختصات مطلق (X11 و Wayland)",
+          "command": "ydotool mousemove --absolute [x] [y]",
+          "explanationFa": "در سطح کرنل نشانگر ماوس را به نقطه دقیق (x, y) صفحه منتقل می‌کند."
+        },
+        {
+          "titleFa": "حرکت نسبی ماوس با ydotool",
+          "command": "ydotool mousemove [x] [y]",
+          "explanationFa": "نشانگر ماوس را به‌صورت نسبی نسبت به موقعیت فعلی روی X11 و Wayland حرکت می‌دهد."
+        }
+      ]
+    },
+    {
+      "headingFa": "شبیه‌سازی کلیک ماوس",
+      "tipFa": "در xdotool دکمه‌ها با اعداد ۱ (کلیک چپ)، ۲ (کلیک وسط) و ۳ (کلیک راست) مشخص می‌شوند. در ydotool کدهای 0xC0 چپ، 0xC1 راست و 0xC2 وسط هستند.",
+      "items": [
+        {
+          "titleFa": "شبیه‌سازی کلیک چپ ماوس (X11)",
+          "command": "xdotool click 1",
+          "explanationFa": "یک کلیک چپ در موقعیت فعلی نشانگر ماوس در محیط X11 انجام می‌دهد."
+        },
+        {
+          "titleFa": "شبیه‌سازی کلیک راست ماوس (X11)",
+          "command": "xdotool click 3",
+          "explanationFa": "یک کلیک راست در موقعیت فعلی نشانگر ماوس در محیط X11 انجام می‌دهد."
+        },
+        {
+          "titleFa": "شبیه‌سازی کلیک چپ ماوس با ydotool",
+          "command": "ydotool click 0xC0",
+          "explanationFa": "رویداد کلیک چپ ماوس را در سطح کرنل (سازگار با X11 و Wayland) ارسال می‌کند."
+        },
+        {
+          "titleFa": "شبیه‌سازی کلیک راست ماوس با ydotool",
+          "command": "ydotool click 0xC1",
+          "explanationFa": "رویداد کلیک راست ماوس را در سطح کرنل ارسال می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "تایپ خودکار متن",
+      "items": [
+        {
+          "titleFa": "تایپ خودکار متن در محیط X11",
+          "command": "xdotool type \"Hello world\"",
+          "explanationFa": "متن مشخص‌شده را طوری که انگار با صفحه‌کلید تایپ شده، در پنجره فعال وارد می‌کند."
+        },
+        {
+          "titleFa": "تایپ خودکار متن در X11 و Wayland",
+          "command": "ydotool type \"Hello world\"",
+          "explanationFa": "متن را از طریق کرنل به‌صورت شبیه‌سازی تایپ کیبورد در هر محیط گرافیکی یا کنسول وارد می‌کند."
+        },
+        {
+          "titleFa": "تایپ خودکار متن در محیط Wayland",
+          "command": "wtype \"Hello world\"",
+          "explanationFa": "ابزار بومی Wayland برای شبیه‌سازی تایپ متن در پنجره فعال."
+        }
+      ]
+    },
+    {
+      "headingFa": "فشردن کلیدها و میانبرهای صفحه‌کلید",
+      "tipFa": "در ydotool از کدهای کلید لینوکس با پسوند :1 برای فشردن و :0 برای رها کردن استفاده می‌شود (مثلاً Escape کد 1 است). کد همه کلیدها در فایل /usr/include/linux/input-event-codes.h (مثل KEY_ENTER=28 و KEY_LEFTALT=56) قرار دارد.",
+      "items": [
+        {
+          "titleFa": "فشردن کلید Escape در X11",
+          "command": "xdotool key Escape",
+          "explanationFa": "رویداد فشردن و رها کردن کلید Escape را به پنجره فعال در X11 ارسال می‌کند."
+        },
+        {
+          "titleFa": "فشردن میانبر ترکیبی کلیدها در X11",
+          "command": "xdotool key ctrl+shift+t",
+          "explanationFa": "ترکیب کلیدهای Ctrl+Shift+T را به‌صورت هم‌زمان شبیه‌سازی می‌کند."
+        },
+        {
+          "titleFa": "فشردن کلید Escape در Wayland",
+          "command": "wtype -k Escape",
+          "explanationFa": "کلید نام‌گذاری‌شده Escape را در محیط Wayland شبیه‌سازی می‌کند."
+        },
+        {
+          "titleFa": "فشردن و رها کردن کلید با کد لینوکس در ydotool",
+          "command": "ydotool key 1:1 1:0",
+          "explanationFa": "کلید با کد 1 (Escape) را ابتدا فشار می‌دهد (1:1) و سپس رها می‌کند (1:0)."
+        }
+      ]
+    }
+  ]
+}

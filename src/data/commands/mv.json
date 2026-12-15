@@ -1,0 +1,40 @@
+{
+  "name": "mv",
+  "categorySlugs": ["files-and-folders"],
+  "tldrFa": "جابه‌جا کردن فایل/پوشه یا تغییر نام (Rename) آن",
+  "descriptionFa": "در لینوکس دستور جداگانه‌ای به نام rename برای کارهای روزمره لازم نیست؛ دستور mv (مخفف Move) هر دو کار را انجام می‌دهد! اگر مقصد یک پوشه موجود باشد فایل را داخل آن می‌برد، و اگر نام جدید در همان مسیر باشد نام فایل را تغییر می‌دهد.",
+  "syntax": "mv [OPTIONS] SOURCE DEST",
+  "dangerLevel": "caution",
+  "dangerNoteFa": "اگر در مسیر مقصد فایلی با همان نام وجود داشته باشد، mv بدون پرسش روی آن بازنویسی می‌کند (مگر اینکه از فلگ -i یا -n استفاده کنید).",
+  "keywords": ["جابه‌جایی", "تغییر نام", "انتقال فایل", "move", "rename"],
+  "flags": [
+    { "flag": "-i, --interactive", "descriptionFa": "پرسیدن تایید قبل از جایگزینی روی فایل موجود", "isCommon": true },
+    { "flag": "-n, --no-clobber", "descriptionFa": "جلوگیری از بازنویسی روی فایل‌هایی که از قبل وجود دارند", "isCommon": true },
+    { "flag": "-v, --verbose", "descriptionFa": "نمایش گزارش انتقال یا تغییر نام", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "mv-rename",
+      "titleFa": "تغییر نام یک فایل",
+      "scenarioFa": "می‌خواهید نام فایل draft.txt را به final.txt تغییر دهید.",
+      "code": "mv draft.txt final.txt",
+      "tokens": [
+        { "part": "mv", "role": "command", "titleFa": "جابه‌جایی / تغییر نام", "explanationFa": "نام یا مکان فایل را تغییر می‌دهد." },
+        { "part": "draft.txt", "role": "argument", "titleFa": "نام فعلی", "explanationFa": "فایل مبدا." },
+        { "part": "final.txt", "role": "argument", "titleFa": "نام جدید", "explanationFa": "نام جدید فایل در همین پوشه." }
+      ]
+    },
+    {
+      "id": "mv-move-dir",
+      "titleFa": "انتقال فایل به داخل یک پوشه دیگر",
+      "scenarioFa": "می‌خواهید فایل گزارش را به پوشه docs منتقل کنید.",
+      "code": "mv report.txt docs/",
+      "tokens": [
+        { "part": "mv", "role": "command", "titleFa": "انتقال فایل", "explanationFa": "فایل را به پوشه مقصد می‌برد." },
+        { "part": "report.txt", "role": "argument", "titleFa": "فایل مبدا", "explanationFa": "فایلی که منتقل می‌شود." },
+        { "part": "docs/", "role": "argument", "titleFa": "پوشه مقصد", "explanationFa": "پوشه‌ای که فایل داخل آن قرار می‌گیرد." }
+      ]
+    }
+  ],
+  "relatedCommands": ["cp", "rm", "ls"]
+}

@@ -1,0 +1,130 @@
+{
+  "name": "sed",
+  "categorySlugs": ["text-processing", "regular-expressions"],
+  "tldrFa": "ویرایشگر جریانی برای جستجو، جایگزینی و حذف خودکار متن بدون باز کردن فایل",
+  "descriptionFa": "دستور sed (مخفف Stream Editor) یکی از قدرتمندترین ابزارهای ویرایش خودکار متن در لینوکس است. با sed می‌توانید بدون باز کردن ویرایشگر، در چند میلی‌ثانیه عبارتی را در سراسر یک فایل جایگزین کنید، خطوط خاصی را حذف یا چاپ کنید و تغییرات را در اسکریپت‌ها خودکارسازی نمایید.",
+  "syntax": "sed [OPTIONS] 'SCRIPT' [FILE...]",
+  "dangerLevel": "caution",
+  "dangerNoteFa": "استفاده از فلگ -i فایل اصلی را مستقیماً و بدون بازگشت تغییر می‌دهد؛ همیشه ابتدا دستور را بدون -i تست کنید یا با -i.bak نسخه پشتیبان بگیرید.",
+  "keywords": ["جایگزینی", "ویرایش متن", "عبارت باقاعده", "حذف خط", "sed", "replace", "substitute", "regex", "stream"],
+  "flags": [
+    {
+      "flag": "-i, --in-place",
+      "argHint": "[SUFFIX]",
+      "descriptionFa": "ذخیره مستقیم تغییرات داخل فایل اصلی (با افزودن پسوند مثل -i.bak نسخه پشتیبان می‌سازد)",
+      "isCommon": true
+    },
+    {
+      "flag": "-n, --quiet",
+      "descriptionFa": "جلوگیری از چاپ خودکار همه خطوط؛ فقط خطوطی که دستور p دارند چاپ می‌شوند",
+      "isCommon": true
+    },
+    {
+      "flag": "-E, --regexp-extended",
+      "descriptionFa": "فعال‌سازی عبارات باقاعده توسعه‌یافته (Extended Regex) برای نوشتن الگوهای خواناتر",
+      "isCommon": true
+    },
+    {
+      "flag": "-e, --expression",
+      "argHint": "SCRIPT",
+      "descriptionFa": "اجرای چند دستور ویرایشی پشت‌سرهم در یک فراخوانی sed",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "sed-replace-global",
+      "titleFa": "جایگزینی تمام نمونه‌های یک عبارت در فایل (پیش‌نمایش ایمن)",
+      "scenarioFa": "می‌خواهید در فایل تنظیمات، همه عبارت‌های http:// را به https:// تبدیل کنید و قبل از ذخیره، نتیجه را ببینید.",
+      "code": "sed 's|http://|https://|g' config.env",
+      "outputSample": "API_URL=https://api.linucmd.ir\nCDN_URL=https://cdn.linucmd.ir",
+      "tokens": [
+        {
+          "part": "sed",
+          "role": "command",
+          "titleFa": "ویرایشگر جریانی",
+          "explanationFa": "متن فایل را خط‌به‌خط پردازش و ویرایش می‌کند."
+        },
+        {
+          "part": "'s|http://|https://|g'",
+          "role": "argument",
+          "titleFa": "الگوی جایگزینی سراسری",
+          "explanationFa": "دستور s برای جایگزینی، کاراکتر | به عنوان جداکننده (تا با / تداخل نکند) و g برای جایگزینی تمام تکرارها در هر خط."
+        },
+        {
+          "part": "config.env",
+          "role": "argument",
+          "titleFa": "فایل هدف",
+          "explanationFa": "فایلی که خوانده می‌شود (بدون فلگ -i تغییری در خود فایل ذخیره نمی‌شود)."
+        }
+      ]
+    },
+    {
+      "id": "sed-inplace-backup",
+      "titleFa": "ویرایش مستقیم فایل همراه با ساخت نسخه پشتیبان",
+      "scenarioFa": "از صحت جایگزینی مطمئن شده‌اید و می‌خواهید مقدار DEBUG را در فایل تنظیمات به false تغییر دهید و یک بکاپ هم داشته باشید.",
+      "code": "sed -i.bak 's/DEBUG=true/DEBUG=false/g' app.conf",
+      "outputSample": "",
+      "tokens": [
+        {
+          "part": "sed",
+          "role": "command",
+          "titleFa": "ویرایشگر متن",
+          "explanationFa": "تغییر را روی فایل اعمال می‌کند."
+        },
+        {
+          "part": "-i.bak",
+          "role": "flag",
+          "titleFa": "ویرایش درجا با پشتیبان",
+          "explanationFa": "ابتدا کپی فایل اصلی را در app.conf.bak ذخیره کرده و سپس فایل اصلی را ویرایش می‌کند."
+        },
+        {
+          "part": "'s/DEBUG=true/DEBUG=false/g'",
+          "role": "argument",
+          "titleFa": "عبارت جایگزینی",
+          "explanationFa": "هر جا DEBUG=true ببیند به DEBUG=false تغییر می‌دهد."
+        },
+        {
+          "part": "app.conf",
+          "role": "argument",
+          "titleFa": "فایل تنظیمات",
+          "explanationFa": "فایلی که به‌صورت مستقیم ویرایش می‌شود."
+        }
+      ]
+    },
+    {
+      "id": "sed-print-range",
+      "titleFa": "نمایش فقط بازه خطوط مشخص از یک فایل بزرگ",
+      "scenarioFa": "می‌خواهید دقیقاً خطوط 10 تا 15 یک فایل لاگ را بدون چاپ بقیه فایل ببینید.",
+      "code": "sed -n '10,15p' server.log",
+      "outputSample": "10: INFO Worker started\n11: INFO Listening on port 3000\n12: WARN High memory usage",
+      "tokens": [
+        {
+          "part": "sed",
+          "role": "command",
+          "titleFa": "پردازشگر خطوط",
+          "explanationFa": "خطوط فایل را فیلتر و انتخاب می‌کند."
+        },
+        {
+          "part": "-n",
+          "role": "flag",
+          "titleFa": "حالت بی‌صدا",
+          "explanationFa": "از چاپ پیش‌فرض تمام خطوط جلوگیری می‌کند تا فقط خطوط انتخاب‌شده چاپ شوند."
+        },
+        {
+          "part": "'10,15p'",
+          "role": "argument",
+          "titleFa": "چاپ خطوط 10 تا 15",
+          "explanationFa": "بازه 10,15 به همراه دستور p (Print) فقط همین شش خط را چاپ می‌کند."
+        },
+        {
+          "part": "server.log",
+          "role": "argument",
+          "titleFa": "فایل لاگ",
+          "explanationFa": "فایلی که بازه خطوط از آن استخراج می‌شود."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["awk", "grep", "tr", "cut"]
+}

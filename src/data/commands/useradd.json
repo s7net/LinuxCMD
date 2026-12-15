@@ -1,0 +1,196 @@
+{
+  "name": "useradd",
+  "categorySlugs": ["users-and-groups"],
+  "tldrFa": "ساخت حساب کاربری جدید در سیستم لینوکس با تنظیمات دقیق",
+  "descriptionFa": "دستور useradd ابزار استاندارد و سطح‌پایین لینوکس برای ایجاد حساب کاربری جدید است. این دستور ورودی کاربر را در فایل‌های سیستمی مانند /etc/passwd ثبت می‌کند و با فلگ‌های مناسب می‌تواند پوشه خانگی بسازد، شل پیش‌فرض را تعیین کند و کاربر را عضو گروه‌های دلخواه نماید. پس از ساخت کاربر، معمولاً باید با passwd برای او رمز عبور تعیین کنید.",
+  "syntax": "useradd [OPTIONS] USERNAME",
+  "dangerLevel": "caution",
+  "dangerNoteFa": "ساخت کاربر بدون تنظیم دقیق شل یا عضویت ناخواسته در گروه‌های حساس (مثل sudo یا wheel) می‌تواند ریسک امنیتی ایجاد کند. برای حساب‌های سرویس از فلگ -r و شل غیرفعال استفاده کنید.",
+  "keywords": ["ساخت کاربر", "کاربر جدید", "اکانت", "مدیریت کاربران", "create user", "new user", "add user", "account"],
+  "flags": [
+    {
+      "flag": "-m, --create-home",
+      "descriptionFa": "ساخت خودکار پوشه خانگی کاربر در مسیر /home/USERNAME و کپی فایل‌های پایه از /etc/skel",
+      "isCommon": true
+    },
+    {
+      "flag": "-s, --shell",
+      "argHint": "SHELL",
+      "descriptionFa": "تعیین شل پیش‌فرض کاربر هنگام ورود (مثلاً /bin/bash یا /usr/sbin/nologin)",
+      "isCommon": true
+    },
+    {
+      "flag": "-G, --groups",
+      "argHint": "GROUP1,GROUP2",
+      "descriptionFa": "افزودن کاربر به یک یا چند گروه فرعی (Supplementary Groups) هنگام ساخت",
+      "isCommon": true
+    },
+    {
+      "flag": "-c, --comment",
+      "argHint": "COMMENT",
+      "descriptionFa": "ثبت توضیح یا نام کامل کاربر در فیلد اطلاعات حساب (GECOS)",
+      "isCommon": false
+    },
+    {
+      "flag": "-r, --system",
+      "descriptionFa": "ایجاد کاربر سیستمی (System Account) برای اجرای سرویس‌ها بدون ساخت پوشه خانگی",
+      "isCommon": false
+    },
+    {
+      "flag": "-e, --expiredate",
+      "argHint": "YYYY-MM-DD",
+      "descriptionFa": "تعیین تاریخ انقضای خودکار برای غیرفعال شدن حساب کاربری",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "useradd-standard",
+      "titleFa": "ساخت کاربر جدید همراه با پوشه خانگی و شل Bash",
+      "scenarioFa": "می‌خواهید برای همکار جدیدتان به نام sara یک حساب کاربری عادی با پوشه خانگی و ترمینال bash بسازید.",
+      "code": "sudo useradd -m -s /bin/bash sara",
+      "outputSample": "",
+      "tokens": [
+        {
+          "part": "sudo",
+          "role": "sudo",
+          "titleFa": "اجرا با دسترسی مدیر",
+          "explanationFa": "ایجاد کاربر جدید در سیستم فقط با دسترسی root ممکن است."
+        },
+        {
+          "part": "useradd",
+          "role": "command",
+          "titleFa": "ساخت کاربر",
+          "explanationFa": "حساب کاربری جدید را در سیستم ثبت می‌کند."
+        },
+        {
+          "part": "-m",
+          "role": "flag",
+          "titleFa": "ساخت پوشه خانگی",
+          "explanationFa": "پوشه /home/sara را ایجاد کرده و فایل‌های پیکربندی اولیه را در آن کپی می‌کند."
+        },
+        {
+          "part": "-s",
+          "role": "flag",
+          "titleFa": "تعیین شل پیش‌فرض",
+          "explanationFa": "مشخص می‌کند کاربر پس از لاگین از چه شلی استفاده کند."
+        },
+        {
+          "part": "/bin/bash",
+          "role": "argument",
+          "titleFa": "مسیر شل Bash",
+          "explanationFa": "شل استاندارد و رایج لینوکس."
+        },
+        {
+          "part": "sara",
+          "role": "argument",
+          "titleFa": "نام کاربری جدید",
+          "explanationFa": "شناسه لاگین کاربری که قرار است ساخته شود."
+        }
+      ]
+    },
+    {
+      "id": "useradd-with-groups",
+      "titleFa": "ساخت کاربر همراه با عضویت در گروه‌های sudo و docker",
+      "scenarioFa": "می‌خواهید یک کاربر مهندس دواپس بسازید که از همان ابتدا دسترسی sudo و اجرای داکر داشته باشد.",
+      "code": "sudo useradd -m -s /bin/bash -G sudo,docker devops",
+      "outputSample": "",
+      "tokens": [
+        {
+          "part": "sudo",
+          "role": "sudo",
+          "titleFa": "دسترسی مدیر",
+          "explanationFa": "اجرای دستور ساخت کاربر با دسترسی root."
+        },
+        {
+          "part": "useradd",
+          "role": "command",
+          "titleFa": "ساخت کاربر",
+          "explanationFa": "ایجاد حساب کاربری جدید."
+        },
+        {
+          "part": "-m",
+          "role": "flag",
+          "titleFa": "ساخت پوشه خانگی",
+          "explanationFa": "پوشه /home/devops را ایجاد می‌کند."
+        },
+        {
+          "part": "-s",
+          "role": "flag",
+          "titleFa": "شل پیش‌فرض",
+          "explanationFa": "تنظیم شل ورود کاربر."
+        },
+        {
+          "part": "/bin/bash",
+          "role": "argument",
+          "titleFa": "مسیر شل",
+          "explanationFa": "استفاده از Bash به‌عنوان شل ورود."
+        },
+        {
+          "part": "-G",
+          "role": "flag",
+          "titleFa": "گروه‌های فرعی",
+          "explanationFa": "کاربر را به فهرست گروه‌های جداشده با کاما اضافه می‌کند."
+        },
+        {
+          "part": "sudo,docker",
+          "role": "argument",
+          "titleFa": "نام گروه‌ها",
+          "explanationFa": "دو گروه sudo و docker بدون فاصله بینشان."
+        },
+        {
+          "part": "devops",
+          "role": "argument",
+          "titleFa": "نام کاربر",
+          "explanationFa": "نام حساب کاربری جدید."
+        }
+      ]
+    },
+    {
+      "id": "useradd-system-service",
+      "titleFa": "ساخت کاربر سیستمی بدون امکان لاگین برای اجرای سرویس",
+      "scenarioFa": "برای اجرای یک اپلیکیشن بک‌اند نیاز به کاربر اختصاصی دارید که کسی نتواند با آن به SSH وارد شود.",
+      "code": "sudo useradd -r -s /usr/sbin/nologin appservice",
+      "outputSample": "",
+      "tokens": [
+        {
+          "part": "sudo",
+          "role": "sudo",
+          "titleFa": "دسترسی مدیر",
+          "explanationFa": "اجرا با سطح دسترسی root."
+        },
+        {
+          "part": "useradd",
+          "role": "command",
+          "titleFa": "ساخت کاربر",
+          "explanationFa": "حساب سرویس را ایجاد می‌کند."
+        },
+        {
+          "part": "-r",
+          "role": "flag",
+          "titleFa": "کاربر سیستمی",
+          "explanationFa": "شناسه UID را از بازه کاربران سیستمی انتخاب می‌کند و پوشه خانگی نمی‌سازد."
+        },
+        {
+          "part": "-s",
+          "role": "flag",
+          "titleFa": "تعیین شل",
+          "explanationFa": "شل ورود حساب را تنظیم می‌کند."
+        },
+        {
+          "part": "/usr/sbin/nologin",
+          "role": "argument",
+          "titleFa": "مسدود کردن لاگین تعاملی",
+          "explanationFa": "اجازه ورود مستقیم به شل را از این حساب می‌گیرد تا امنیت سرور حفظ شود."
+        },
+        {
+          "part": "appservice",
+          "role": "argument",
+          "titleFa": "نام کاربر سرویس",
+          "explanationFa": "نام حساب کاربری اختصاصی اپلیکیشن."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["usermod", "passwd", "id", "groups", "sudo"]
+}

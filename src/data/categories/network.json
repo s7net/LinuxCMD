@@ -1,0 +1,357 @@
+{
+  "slug": "network",
+  "titleFa": "شبکه و اینترنت",
+  "titleEn": "Network",
+  "icon": "Network",
+  "order": 11,
+  "summaryFa": "مدیریت کارت‌های شبکه، آدرس‌های IP، اتصال Wi-Fi، تست ارتباط، جستجوی DNS، دانلود فایل، بررسی پورت‌های باز و پایش پهنای باند در لینوکس.",
+  "difficulty": "intermediate",
+  "sections": [
+    {
+      "headingFa": "کارت‌های شبکه و آدرس‌های IP",
+      "tipFa": "دستور ip ابزار مدرن و استاندارد برای مدیریت کارت‌های شبکه است و جایگزین ابزار قدیمی ifconfig شده است. حرف a مخفف addr است.",
+      "items": [
+        {
+          "titleFa": "نمایش تمام کارت‌های شبکه و آدرس‌های IP",
+          "command": "ip a",
+          "explanationFa": "لیست رابط‌های شبکه به همراه آدرس‌های IPv4، IPv6 و مک‌آدرس آن‌ها را نمایش می‌دهد."
+        },
+        {
+          "titleFa": "نمایش وضعیت لایه لینک کارت‌های شبکه",
+          "command": "ip link show",
+          "explanationFa": "وضعیت بالا یا پایین بودن (UP/DOWN)، مقدار MTU و آدرس سخت‌افزاری کارت‌های شبکه را نشان می‌دهد."
+        },
+        {
+          "titleFa": "نمایش وضعیت دستگاه‌های شبکه در NetworkManager",
+          "command": "nmcli device status",
+          "explanationFa": "وضعیت اتصال تمام رابط‌های شبکه (سیمی، وای‌فای و...) تحت مدیریت NetworkManager را نشان می‌دهد."
+        },
+        {
+          "titleFa": "نمایش رابط‌های شبکه با ابزار قدیمی ifconfig",
+          "command": "ifconfig -a",
+          "explanationFa": "اطلاعات تمام کارت‌های شبکه فعال و غیرفعال را با ابزار کلاسیک ifconfig چاپ می‌کند."
+        },
+        {
+          "titleFa": "شناسایی سخت‌افزار کارت شبکه روی باس PCI",
+          "command": "lspci | grep -i 'network\\|ethernet'",
+          "explanationFa": "مدل و چیپست کارت‌های شبکه سیمی و بی‌سیم متصل به مادربرد را نمایش می‌دهد."
+        },
+        {
+          "titleFa": "گزارش دقیق سخت‌افزار و درایور شبکه",
+          "command": "lshw -class network",
+          "explanationFa": "جزئیات کامل سخت‌افزاری، درایور و قابلیت‌های کارت‌های شبکه سیستم را فهرست می‌کند."
+        },
+        {
+          "titleFa": "بررسی سرعت و تنظیمات کارت شبکه eth0",
+          "command": "ethtool eth0",
+          "explanationFa": "سرعت لینک، حالت Duplex و وضعیت اتصال فیزیکی کابل در رابط eth0 را نشان می‌دهد."
+        }
+      ]
+    },
+    {
+      "headingFa": "پیکربندی کارت‌های شبکه",
+      "tipFa": "تغییرات اعمال‌شده با دستور ip به دسترسی root نیاز دارند و پس از راه‌اندازی مجدد (reboot) پاک می‌شوند؛ برای تنظیمات دائمی از NetworkManager یا فایل‌های تنظیمات توزیع استفاده کنید.",
+      "items": [
+        {
+          "titleFa": "فعال کردن کارت شبکه",
+          "command": "ip link set eth0 up",
+          "explanationFa": "رابط شبکه eth0 را به حالت فعال (UP) درمی‌آورد."
+        },
+        {
+          "titleFa": "غیرفعال کردن کارت شبکه",
+          "command": "ip link set eth0 down",
+          "explanationFa": "رابط شبکه eth0 را به‌صورت موقت خاموش (DOWN) می‌کند."
+        },
+        {
+          "titleFa": "اختصاص دستی آدرس IP به کارت شبکه",
+          "command": "ip addr add 192.168.1.50/24 dev eth0",
+          "explanationFa": "آدرس IP استاتیک 192.168.1.50 با ماسک زیرشبکه /24 را به eth0 اضافه می‌کند."
+        },
+        {
+          "titleFa": "آزادسازی آدرس IP دریافتی از DHCP",
+          "command": "dhclient -r eth0",
+          "explanationFa": "اجاره (lease) فعلی DHCP روی کارت شبکه eth0 را آزاد می‌کند."
+        },
+        {
+          "titleFa": "درخواست آدرس IP جدید از سرور DHCP",
+          "command": "dhclient eth0",
+          "explanationFa": "آدرس IP و تنظیمات شبکه جدید را از سرور DHCP دریافت می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "اتصال و مدیریت Wi-Fi",
+      "tipFa": "در سیستم‌های مبتنی بر NetworkManager از nmcli و در سیستم‌های مجهز به iwd از iwctl استفاده می‌شود.",
+      "items": [
+        {
+          "titleFa": "اسکن و نمایش شبکه‌های Wi-Fi اطراف",
+          "command": "nmcli device wifi list",
+          "explanationFa": "لیست شبکه‌های بی‌سیم در دسترس، قدرت سیگنال و نوع رمزنگاری آن‌ها را نشان می‌دهد."
+        },
+        {
+          "titleFa": "اتصال به شبکه Wi-Fi با رمز عبور",
+          "command": "nmcli device wifi connect [SSID] password [password]",
+          "explanationFa": "به شبکه بی‌سیم مشخص‌شده با نام SSID و رمز عبور واردشده متصل می‌شود."
+        },
+        {
+          "titleFa": "نمایش رمز عبور شبکه Wi-Fi فعلی",
+          "command": "nmcli device wifi show-password",
+          "explanationFa": "رمز عبور و کد QR شبکه وای‌فای که هم‌اکنون به آن متصل هستید را نشان می‌دهد."
+        },
+        {
+          "titleFa": "مشاهده رمزهای Wi-Fi ذخیره‌شده در سیستم",
+          "command": "sudo grep -r \"psk=\" /etc/NetworkManager/system-connections/",
+          "explanationFa": "رمزهای وای‌فای ذخیره‌شده در فایل‌های پیکربندی NetworkManager را جستجو و نمایش می‌دهد (نیازمند sudo)."
+        },
+        {
+          "titleFa": "اسکن شبکه‌های Wi-Fi با iwctl",
+          "command": "iwctl station wlan0 get-networks",
+          "explanationFa": "لیست شبکه‌های بی‌سیم قابل دسترس را در سیستم‌های دارای سرویس iwd نمایش می‌دهد."
+        },
+        {
+          "titleFa": "اتصال به شبکه Wi-Fi با iwctl",
+          "command": "iwctl station wlan0 connect [SSID]",
+          "explanationFa": "کارت شبکه wlan0 را با استفاده از iwd به شبکه بی‌سیم مورد نظر متصل می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "یافتن آدرس IP عمومی (خارجی)",
+      "items": [
+        {
+          "titleFa": "دریافت IP عمومی از طریق HTTP",
+          "command": "curl ifconfig.me",
+          "explanationFa": "آدرس IP عمومی شما در اینترنت را از سرویس ifconfig.me دریافت و چاپ می‌کند."
+        },
+        {
+          "titleFa": "دریافت IP عمومی از طریق DNS",
+          "command": "dig +short myip.opendns.com @resolver1.opendns.com",
+          "explanationFa": "آدرس IP عمومی شما را با یک پرس‌وجوی سریع DNS از سرور OpenDNS برمی‌گرداند."
+        }
+      ]
+    },
+    {
+      "headingFa": "تست اتصال، مسیر و سرعت شبکه",
+      "tipFa": "ابزار ping پاسخ‌گویی میزبان را می‌سنجد، traceroute مسیر بسته‌ها را نشان می‌دهد و mtr ترکیب زنده هر دو است.",
+      "items": [
+        {
+          "titleFa": "تست پیوسته دسترسی به میزبان با ping",
+          "command": "ping [host]",
+          "explanationFa": "بسته‌های ICMP به میزبان مقصد می‌فرستد تا برقراری ارتباط و زمان تاخیر (latency) را بسنجد."
+        },
+        {
+          "titleFa": "ارسال تعداد مشخصی بسته ping",
+          "command": "ping -c 4 [host]",
+          "explanationFa": "دقیقاً ۴ بسته پینگ ارسال کرده و سپس آمار خلاصه را نمایش می‌دهد و متوقف می‌شود."
+        },
+        {
+          "titleFa": "ردیابی مسیر بسته‌ها تا مقصد (traceroute)",
+          "command": "traceroute [host]",
+          "explanationFa": "تمام روترها و گره‌های میانی که بسته‌ها برای رسیدن به مقصد طی می‌کنند را نشان می‌دهد."
+        },
+        {
+          "titleFa": "ردیابی مسیر بدون نیاز به دسترسی root",
+          "command": "tracepath [host]",
+          "explanationFa": "مشابه traceroute مسیر شبکه و مقدار MTU را بررسی می‌کند ولی به دسترسی ریشه نیاز ندارد."
+        },
+        {
+          "titleFa": "پایش زنده مسیر و اتلاف بسته با mtr",
+          "command": "mtr [host]",
+          "explanationFa": "ترکیبی زنده از ping و traceroute که افت بسته و تاخیر هر گره را لحظه‌ای گزارش می‌دهد."
+        },
+        {
+          "titleFa": "بررسی باز بودن یک پورت TCP با netcat",
+          "command": "nc -zv [host] [port]",
+          "explanationFa": "بدون ارسال داده (-z) بررسی می‌کند که آیا پورت مشخص‌شده روی میزبان مقصد قابل دسترسی است یا خیر."
+        },
+        {
+          "titleFa": "تست اتصال به پورت TCP با telnet",
+          "command": "telnet [host] [port]",
+          "explanationFa": "تلاش می‌کند یک اتصال TCP ساده به پورت مشخص‌شده برقرار کند."
+        },
+        {
+          "titleFa": "راه‌اندازی سرور تست پهنای باند با iperf3",
+          "command": "iperf3 -s",
+          "explanationFa": "سیستم فعلی را در حالت سرور (-s) برای اندازه‌گیری سرعت واقعی شبکه آماده می‌کند."
+        },
+        {
+          "titleFa": "اجرای تست پهنای باند به‌عنوان کلاینت iperf3",
+          "command": "iperf3 -c [serverIp]",
+          "explanationFa": "به سرور iperf3 متصل شده و حداکثر سرعت انتقال داده بین دو دستگاه را اندازه‌گیری می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "جستجوی DNS و اطلاعات دامنه",
+      "tipFa": "گزینه +short در dig فقط پاسخ نهایی را چاپ می‌کند و فلگ -x جستجوی معکوس (IP به نام دامنه) انجام می‌دهد.",
+      "items": [
+        {
+          "titleFa": "پرس‌وجوی کامل DNS یک دامنه",
+          "command": "dig [domain]",
+          "explanationFa": "رکوردهای DNS دامنه، سرور پاسخ‌گو و زمان پاسخ را با جزئیات کامل نمایش می‌دهد."
+        },
+        {
+          "titleFa": "دریافت خلاصه آدرس IP دامنه",
+          "command": "dig +short [domain]",
+          "explanationFa": "فقط آدرس IP متناظر با نام دامنه را بدون متن اضافی چاپ می‌کند."
+        },
+        {
+          "titleFa": "جستجوی معکوس DNS برای یک IP",
+          "command": "dig -x [ip]",
+          "explanationFa": "نام دامنه یا رکورد PTR مرتبط با یک آدرس IP را پیدا می‌کند."
+        },
+        {
+          "titleFa": "بررسی رکوردهای ایمیل (MX) دامنه",
+          "command": "dig MX [domain]",
+          "explanationFa": "سرورهای دریافت ایمیل ثبت‌شده برای دامنه را نمایش می‌دهد."
+        },
+        {
+          "titleFa": "جستجوی ساده DNS با دستور host",
+          "command": "host [domain]",
+          "explanationFa": "آدرس‌های IPv4، IPv6 و سرور ایمیل دامنه را در قالبی کوتاه و خوانا نشان می‌دهد."
+        },
+        {
+          "titleFa": "پرس‌وجوی DNS با nslookup",
+          "command": "nslookup [domain]",
+          "explanationFa": "ابزار کلاسیک برای تبدیل نام دامنه به IP و بررسی سرور DNS."
+        },
+        {
+          "titleFa": "پرس‌وجوی DNS از طریق systemd-resolved",
+          "command": "resolvectl query [domain]",
+          "explanationFa": "نام دامنه را از طریق سرویس حل‌کننده DNS داخلی systemd بررسی می‌کند."
+        },
+        {
+          "titleFa": "استعلام مالکیت دامنه یا بازه IP",
+          "command": "whois [domain]",
+          "explanationFa": "اطلاعات ثبت‌کننده، تاریخ انقضا و نیم‌سرورهای یک دامنه یا مالک بازه IP را نشان می‌دهد."
+        }
+      ]
+    },
+    {
+      "headingFa": "دانلود فایل از اینترنت",
+      "items": [
+        {
+          "titleFa": "دانلود مستقیم فایل با wget",
+          "command": "wget [url]",
+          "explanationFa": "فایل را از آدرس مشخص‌شده دانلود و در دایرکتوری فعلی ذخیره می‌کند."
+        },
+        {
+          "titleFa": "ادامه دانلود ناتمام با wget",
+          "command": "wget -c [url]",
+          "explanationFa": "دانلود نیمه‌کاره قبلی را از همان جایی که متوقف شده بود ادامه می‌دهد."
+        },
+        {
+          "titleFa": "دانلود فایل با curl و دنبال کردن ریدایرکت‌ها",
+          "command": "curl -LO [url]",
+          "explanationFa": "تغییرمسیرها را دنبال می‌کند (-L) و فایل را با نام اصلی آن روی سرور ذخیره می‌کند (-O)."
+        },
+        {
+          "titleFa": "دانلود چندنخی و پرسرعت با aria2c",
+          "command": "aria2c [url]",
+          "explanationFa": "فایل را با تقسیم به چند اتصال هم‌زمان و پشتیبانی از HTTP/Torrent دانلود می‌کند."
+        },
+        {
+          "titleFa": "دانلود موازی فایل با axel",
+          "command": "axel [url]",
+          "explanationFa": "شتاب‌دهنده دانلود سبک که با چند اتصال موازی سرعت دریافت فایل را بالا می‌برد."
+        }
+      ]
+    },
+    {
+      "headingFa": "پورت‌های باز و سوکت‌ها",
+      "tipFa": "دستور ss جایگزین مدرن netstat است: -t برای TCP، -u برای UDP، -l پورت‌های در حال شنود، -n نمایش عددی و -p نمایش فرایند مالک پورت (برای همه فرایندها sudo لازم است).",
+      "items": [
+        {
+          "titleFa": "نمایش تمام پورت‌های در حال شنود و فرایندهای آن‌ها (ss)",
+          "command": "ss -tulpn",
+          "explanationFa": "لیست پورت‌های باز TCP و UDP را با شماره عددی و نام برنامه‌ای که روی آن‌ها گوش می‌دهد نشان می‌دهد."
+        },
+        {
+          "titleFa": "نمایش پورت‌های باز با netstat",
+          "command": "netstat -tuln",
+          "explanationFa": "معادل قدیمی دستور ss برای دیدن پورت‌های در حال شنود TCP و UDP به‌صورت عددی."
+        },
+        {
+          "titleFa": "نمایش تمام اتصالات شبکه باز با lsof",
+          "command": "lsof -i",
+          "explanationFa": "تمام فایل‌ها و سوکت‌های شبکه باز روی سیستم و برنامه‌های استفاده‌کننده از آن‌ها را فهرست می‌کند."
+        },
+        {
+          "titleFa": "یافتن برنامه استفاده‌کننده از پورت ۸۰",
+          "command": "lsof -i :80",
+          "explanationFa": "مشخص می‌کند کدام فرایند هم‌اکنون پورت ۸۰ را اشغال کرده یا روی آن در حال گوش دادن است."
+        }
+      ]
+    },
+    {
+      "headingFa": "مسیریابی (Routing)",
+      "items": [
+        {
+          "titleFa": "نمایش جدول مسیریابی سیستم",
+          "command": "ip route",
+          "explanationFa": "مسیرهای شبکه و دروازه پیش‌فرض (Default Gateway) سیستم را نمایش می‌دهد."
+        },
+        {
+          "titleFa": "بررسی مسیر انتخابی برای یک مقصد خاص",
+          "command": "ip route get 1.1.1.1",
+          "explanationFa": "نشان می‌دهد سیستم برای رسیدن به آدرس 1.1.1.1 از کدام کارت شبکه، دروازه و IP مبدأ استفاده می‌کند."
+        },
+        {
+          "titleFa": "نمایش جدول مسیریابی به روش کلاسیک",
+          "command": "route -n",
+          "explanationFa": "جدول مسیریابی را با ابزار قدیمی route و با آدرس‌های عددی (-n) چاپ می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "پایش مصرف پهنای باند",
+      "items": [
+        {
+          "titleFa": "پایش زنده ترافیک به تفکیک اتصالات",
+          "command": "iftop",
+          "explanationFa": "مصرف لحظه‌ای پهنای باند را برای هر اتصال شبکه به‌صورت زنده نشان می‌دهد."
+        },
+        {
+          "titleFa": "پایش زنده مصرف اینترنت به تفکیک هر برنامه",
+          "command": "nethogs",
+          "explanationFa": "مشخص می‌کند هر فرایند (برنامه) دقیقاً چقدر پهنای باند آپلود و دانلود مصرف می‌کند."
+        },
+        {
+          "titleFa": "نمایش نمودار لحظه‌ای ترافیک کارت شبکه (nload)",
+          "command": "nload",
+          "explanationFa": "ترافیک ورودی و خروجی کارت شبکه را با نمودار متنی ساده در ترمینال نمایش می‌دهد."
+        },
+        {
+          "titleFa": "مانیتورینگ پهنای باند با bmon",
+          "command": "bmon",
+          "explanationFa": "آمار و نمودار زنده نرخ انتقال داده روی تمام کارت‌های شبکه را نمایش می‌دهد."
+        },
+        {
+          "titleFa": "گزارش آماری بلندمدت مصرف ترافیک",
+          "command": "vnstat",
+          "explanationFa": "حجم ترافیک مصرفی ساعتی، روزانه و ماهانه سیستم را از پایگاه‌داده پس‌زمینه گزارش می‌دهد."
+        }
+      ]
+    },
+    {
+      "headingFa": "نام میزبان (Hostname)",
+      "items": [
+        {
+          "titleFa": "نمایش نام میزبان فعلی سیستم",
+          "command": "hostname",
+          "explanationFa": "نام شبکه (hostname) دستگاه فعلی را چاپ می‌کند."
+        },
+        {
+          "titleFa": "نمایش اطلاعات کامل میزبان و سیستم‌عامل",
+          "command": "hostnamectl",
+          "explanationFa": "نام میزبان، شناسه دستگاه، نسخه کرنل و نوع سیستم‌عامل را نمایش می‌دهد."
+        },
+        {
+          "titleFa": "تغییر دائمی نام میزبان",
+          "command": "hostnamectl set-hostname [newName]",
+          "explanationFa": "نام میزبان سیستم را به‌صورت دائمی به مقدار جدید تغییر می‌دهد."
+        }
+      ]
+    }
+  ]
+}

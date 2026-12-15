@@ -1,0 +1,100 @@
+{
+  "name": "unzip",
+  "categorySlugs": ["compression-and-archiving"],
+  "tldrFa": "استخراج و بررسی محتویات فایل‌های فشرده با فرمت ZIP",
+  "descriptionFa": "دستور unzip مکمل دستور zip است و برای باز کردن فایل‌های .zip در ترمینال لینوکس استفاده می‌شود. با آن می‌توانید قبل از استخراج لیست فایل‌های داخل آرشیو را ببینید، سلامت آرشیو را تست کنید یا خروجی را دقیقاً در پوشه دلخواهتان استخراج کنید.",
+  "syntax": "unzip [OPTIONS] ARCHIVE.zip [-d DEST_DIR]",
+  "dangerLevel": "safe",
+  "keywords": ["استخراج", "باز کردن", "زیپ", "آرشیو", "unzip", "extract", "archive", "decompress"],
+  "flags": [
+    {
+      "flag": "-d",
+      "argHint": "DIR",
+      "descriptionFa": "استخراج فایل‌ها داخل یک پوشه مشخص به جای پوشه فعلی",
+      "isCommon": true
+    },
+    {
+      "flag": "-l",
+      "descriptionFa": "نمایش فهرست فایل‌های داخل آرشیو همراه با حجم و تاریخ بدون استخراج آن‌ها",
+      "isCommon": true
+    },
+    {
+      "flag": "-o",
+      "descriptionFa": "بازنویسی خودکار فایل‌های هم‌نام موجود بدون پرسیدن سوال تایید",
+      "isCommon": true
+    },
+    {
+      "flag": "-q",
+      "descriptionFa": "حالت بی‌صدا؛ عدم چاپ نام فایل‌ها هنگام استخراج",
+      "isCommon": false
+    },
+    {
+      "flag": "-t",
+      "descriptionFa": "آزمایش سلامت فایل zip و اطمینان از خراب نبودن داده‌ها",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "unzip-to-dir",
+      "titleFa": "استخراج فایل zip در یک پوشه مجزا",
+      "scenarioFa": "یک فایل zip دانلود کرده‌اید و می‌خواهید تمام فایل‌هایش مرتب داخل پوشه ./extracted باز شوند.",
+      "code": "unzip reports.zip -d ./extracted",
+      "outputSample": "Archive:  reports.zip\n  inflating: ./extracted/reports/q1.pdf\n  inflating: ./extracted/reports/summary.csv",
+      "tokens": [
+        {
+          "part": "unzip",
+          "role": "command",
+          "titleFa": "استخراج‌کننده ZIP",
+          "explanationFa": "فایل فشرده zip را باز و استخراج می‌کند."
+        },
+        {
+          "part": "reports.zip",
+          "role": "argument",
+          "titleFa": "فایل آرشیو",
+          "explanationFa": "فایل فشرده‌ای که می‌خواهید استخراج کنید."
+        },
+        {
+          "part": "-d",
+          "role": "flag",
+          "titleFa": "تعیین پوشه مقصد",
+          "explanationFa": "مسیر دلخواه برای قرارگیری فایل‌های استخراج‌شده را مشخص می‌کند (اگر پوشه نباشد، آن را می‌سازد)."
+        },
+        {
+          "part": "./extracted",
+          "role": "argument",
+          "titleFa": "پوشه مقصد",
+          "explanationFa": "دایرکتوری‌ای که محتویات آرشیو درون آن ریخته می‌شود."
+        }
+      ]
+    },
+    {
+      "id": "unzip-list",
+      "titleFa": "مشاهده لیست محتویات zip قبل از استخراج",
+      "scenarioFa": "می‌خواهید مطمئن شوید داخل فایل فشرده چه فایل‌هایی هست و چقدر حجم دارند.",
+      "code": "unzip -l reports.zip",
+      "outputSample": "Archive:  reports.zip\n  Length      Date    Time    Name\n---------  ---------- -----   ----\n   245120  2026-12-10 14:22   reports/q1.pdf\n     4180  2026-12-10 14:25   reports/summary.csv\n---------                     -------\n   249300                     2 files",
+      "tokens": [
+        {
+          "part": "unzip",
+          "role": "command",
+          "titleFa": "ابزار ZIP",
+          "explanationFa": "اطلاعات آرشیو zip را می‌خواند."
+        },
+        {
+          "part": "-l",
+          "role": "flag",
+          "titleFa": "فهرست کردن (List)",
+          "explanationFa": "بدون استخراج هیچ فایلی، جدول کامل نام، حجم و تاریخ فایل‌های داخل آرشیو را نمایش می‌دهد."
+        },
+        {
+          "part": "reports.zip",
+          "role": "argument",
+          "titleFa": "فایل آرشیو",
+          "explanationFa": "فایل zip مورد بررسی."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["zip", "tar", "gzip"]
+}

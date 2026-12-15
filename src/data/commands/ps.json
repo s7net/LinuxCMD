@@ -1,0 +1,182 @@
+{
+  "name": "ps",
+  "categorySlugs": ["system-control", "system-information"],
+  "tldrFa": "نمایش یک عکس لحظه‌ای از فرایندها (Processes) و برنامه‌های در حال اجرا روی سیستم",
+  "descriptionFa": "دستور ps (مخفف Process Status) گزارشی ایستا و لحظه‌ای از فرایندهای فعال لینوکس، شناسه آن‌ها (PID)، میزان مصرف CPU و حافظه RAM و کاربر اجراکننده ارائه می‌دهد. برخلاف top که مدام به‌روزرسانی می‌شود، ps خروجی را یک‌بار چاپ می‌کند و برای ترکیب با پایپ و grep در اسکریپت‌ها و عیب‌یابی عالی است.",
+  "syntax": "ps [OPTIONS]",
+  "dangerLevel": "safe",
+  "keywords": [
+    "فرایند",
+    "پروسس",
+    "برنامه",
+    "مانیتورینگ",
+    "شناسه",
+    "pid",
+    "process",
+    "status",
+    "aux",
+    "cpu",
+    "memory"
+  ],
+  "flags": [
+    {
+      "flag": "aux",
+      "descriptionFa": "نمایش کامل تمام فرایندهای همه کاربران (حتی فرایندهای بدون ترمینال) به همراه درصد مصرف CPU و حافظه (سبک BSD)",
+      "isCommon": true
+    },
+    {
+      "flag": "-ef",
+      "descriptionFa": "نمایش تمام فرایندها در قالب استاندارد کامل همراه با شناسه فرایند والد (PPID) و دستور کامل اجراشده",
+      "isCommon": true
+    },
+    {
+      "flag": "-u",
+      "argHint": "USER",
+      "descriptionFa": "فیلتر کردن و نمایش فقط فرایندهای متعلق به یک کاربر مشخص",
+      "isCommon": true
+    },
+    {
+      "flag": "-p",
+      "argHint": "PID",
+      "descriptionFa": "نمایش اطلاعات دقیق یک یا چند فرایند خاص با دادن شناسه PID آن‌ها",
+      "isCommon": false
+    },
+    {
+      "flag": "--sort",
+      "argHint": "KEY",
+      "descriptionFa": "مرتب‌سازی خروجی بر اساس معیار دلخواه مثل -%mem (رم) یا -%cpu (پردازنده)",
+      "isCommon": true
+    },
+    {
+      "flag": "--forest",
+      "descriptionFa": "نمایش ساختار درختی فرایندها برای دیدن رابطه بین فرایند والد و فرزندانش",
+      "isCommon": false
+    }
+  ],
+  "examples": [
+    {
+      "id": "ps-aux-grep",
+      "titleFa": "پیدا کردن شناسه (PID) یک برنامه در حال اجرا",
+      "scenarioFa": "می‌خواهید ببینید سرویس nginx در حال اجراست یا نه و شناسه فرایند آن چیست.",
+      "code": "ps aux | grep nginx",
+      "outputSample": "root       812  0.0  0.1  55420  1520 ?        Ss   09:10   0:00 nginx: master process\nwww-data   813  0.0  0.2  55980  3840 ?        S    09:10   0:01 nginx: worker process",
+      "tokens": [
+        {
+          "part": "ps",
+          "role": "command",
+          "titleFa": "گزارش فرایندها",
+          "explanationFa": "فهرست فرایندهای فعال سیستم را استخراج می‌کند."
+        },
+        {
+          "part": "aux",
+          "role": "flag",
+          "titleFa": "همه فرایندها با جزئیات کامل",
+          "explanationFa": "ترکیب سه فلگ بدون خط تیره: a (همه کاربران)، u (قالب کاربری با CPU و RAM) و x (شامل سرویس‌های پس‌زمینه)."
+        },
+        {
+          "part": "|",
+          "role": "operator",
+          "titleFa": "پایپ (Pipe)",
+          "explanationFa": "خروجی دستور ps را به عنوان ورودی به دستور grep منتقل می‌کند."
+        },
+        {
+          "part": "grep",
+          "role": "command",
+          "titleFa": "فیلتر متنی",
+          "explanationFa": "فقط خطوطی که شامل عبارت مورد نظر هستند را نمایش می‌دهد."
+        },
+        {
+          "part": "nginx",
+          "role": "argument",
+          "titleFa": "نام فرایند هدف",
+          "explanationFa": "کلمه‌ای که در فهرست فرایندها جستجو می‌شود."
+        }
+      ]
+    },
+    {
+      "id": "ps-sort-mem",
+      "titleFa": "پیدا کردن پرمصرف‌ترین برنامه‌ها از نظر حافظه رم",
+      "scenarioFa": "رم سرور پر شده و می‌خواهید ۵ فرایندی را که بیشترین حافظه را اشغال کرده‌اند ببینید.",
+      "code": "ps aux --sort=-%mem | head -n 6",
+      "outputSample": "USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\npostgres  1420  2.4 18.5 942100 756200 ?       Ss   08:00   4:12 /usr/lib/postgresql/bin/postgres\nnode      2315  5.1 11.2 812400 458100 ?       Sl   09:30   2:45 node server.js",
+      "tokens": [
+        {
+          "part": "ps",
+          "role": "command",
+          "titleFa": "گزارش فرایندها",
+          "explanationFa": "لیست فرایندهای جاری را می‌گیرد."
+        },
+        {
+          "part": "aux",
+          "role": "flag",
+          "titleFa": "همه فرایندها",
+          "explanationFa": "تمام فرایندهای سیستم را همراه با درصد مصرف منابع نمایش می‌دهد."
+        },
+        {
+          "part": "--sort=-%mem",
+          "role": "flag",
+          "titleFa": "مرتب‌سازی نزولی بر اساس رم",
+          "explanationFa": "علامت منفی (-) باعث مرتب‌سازی از بیشترین به کمترین میزان مصرف حافظه (%mem) می‌شود."
+        },
+        {
+          "part": "|",
+          "role": "operator",
+          "titleFa": "پایپ (Pipe)",
+          "explanationFa": "فهرست مرتب‌شده را به دستور head می‌فرستد."
+        },
+        {
+          "part": "head",
+          "role": "command",
+          "titleFa": "نمایش خطوط ابتدایی",
+          "explanationFa": "فقط چند خط اول خروجی را چاپ می‌کند."
+        },
+        {
+          "part": "-n",
+          "role": "flag",
+          "titleFa": "تعداد خطوط",
+          "explanationFa": "مشخص می‌کند چه تعداد خط از ابتدای خروجی نمایش داده شود."
+        },
+        {
+          "part": "6",
+          "role": "argument",
+          "titleFa": "۶ خط اول",
+          "explanationFa": "یک خط سرستون به اضافه ۵ فرایند پرمصرف."
+        }
+      ]
+    },
+    {
+      "id": "ps-user-forest",
+      "titleFa": "نمایش درختی فرایندهای یک کاربر خاص",
+      "scenarioFa": "می‌خواهید ببینید کاربر www-data دقیقاً چه فرایندهایی اجرا کرده و کدام‌یک فرزند دیگری است.",
+      "code": "ps -u www-data --forest",
+      "outputSample": "  PID TTY          TIME CMD\n  813 ?        00:00:01 nginx\n  814 ?        00:00:00  \\_ php-fpm\n  815 ?        00:00:00  \\_ php-fpm",
+      "tokens": [
+        {
+          "part": "ps",
+          "role": "command",
+          "titleFa": "گزارش فرایندها",
+          "explanationFa": "وضعیت فرایندها را نمایش می‌دهد."
+        },
+        {
+          "part": "-u",
+          "role": "flag",
+          "titleFa": "فیلتر بر اساس کاربر",
+          "explanationFa": "خروجی را محدود به فرایندهای یک کاربر مشخص می‌کند."
+        },
+        {
+          "part": "www-data",
+          "role": "argument",
+          "titleFa": "نام کاربر",
+          "explanationFa": "کاربری که می‌خواهید فرایندهایش را بررسی کنید."
+        },
+        {
+          "part": "--forest",
+          "role": "flag",
+          "titleFa": "نمای درختی",
+          "explanationFa": "فرایندهای فرزند را با خطوط گرافیکی زیر فرایند والد خود نمایش می‌دهد."
+        }
+      ]
+    }
+  ],
+  "relatedCommands": ["top", "htop", "kill", "pkill", "grep"]
+}

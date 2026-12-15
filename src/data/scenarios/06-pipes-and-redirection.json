@@ -1,0 +1,105 @@
+{
+  "id": "06-pipes-and-redirection",
+  "titleFa": "ماموریت ۶: گزارش‌ساز ترمینال (پایپ و ریدایرکت)",
+  "descriptionFa": "مدیر فنی یک گزارش متنی از وضعیت سرور می‌خواهد. یاد می‌گیرید با < و >> خروجی دستورات را داخل فایل ذخیره کنید و با پایپ (|) دستورها را به هم وصل کنید.",
+  "difficulty": "intermediate",
+  "estimatedMinutes": 8,
+  "xpReward": 200,
+  "taughtCommands": ["echo", "grep", "cat", "wc"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "logs": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "app.log": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "INFO Server started\nERROR Database connection timeout\nINFO User login: sara\nERROR Disk quota exceeded\nINFO Backup finished\nERROR Payment gateway unreachable\n"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: ساخت فایل گزارش با >",
+      "lessonFa": "علامت > خروجی یک دستور را به‌جای نمایش در ترمینال، داخل یک فایل می‌نویسد. اگر فایل وجود نداشته باشد ساخته می‌شود و اگر وجود داشته باشد محتوایش کامل جایگزین می‌شود؛ پس با احتیاط از آن استفاده کنید.",
+      "taskFa": "عبارت Server Report را با echo داخل فایل report.txt بنویسید.",
+      "hintsFa": [
+        "خروجی echo را با > به فایل report.txt بفرستید.",
+        "دستور echo \"Server Report\" > report.txt را اجرا کنید."
+      ],
+      "solutionCommand": "echo \"Server Report\" > report.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/report.txt" },
+        { "type": "file_contains", "target": "/home/student/report.txt", "expectedValue": "Server Report" }
+      ],
+      "successMessageFa": "فایل report.txt ساخته شد؛ آن را در درخت فایل کنار ترمینال هم می‌بینید."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: اضافه کردن خطاها با >>",
+      "lessonFa": "برخلاف >، علامت >> محتوای قبلی فایل را پاک نمی‌کند و خروجی جدید را به انتهای فایل اضافه می‌کند. این دقیقاً همان چیزی است که برای تکمیل گزارش لازم داریم.",
+      "taskFa": "خطوط شامل ERROR از logs/app.log را به انتهای report.txt اضافه کنید.",
+      "hintsFa": [
+        "خروجی grep را با >> به report.txt بفرستید.",
+        "دستور grep \"ERROR\" logs/app.log >> report.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"ERROR\" logs/app.log >> report.txt",
+      "checks": [
+        { "type": "file_contains", "target": "/home/student/report.txt", "expectedValue": "Server Report" },
+        { "type": "file_contains", "target": "/home/student/report.txt", "expectedValue": "ERROR Payment gateway unreachable" }
+      ],
+      "successMessageFa": "عالی! عنوان گزارش سر جایش ماند و خطاها به انتهای فایل اضافه شدند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: بررسی محتوای گزارش",
+      "lessonFa": "قبل از ارسال هر گزارش، بهتر است یک بار محتوایش را ببینید. دستور cat کل محتوای فایل را در ترمینال چاپ می‌کند.",
+      "taskFa": "محتوای فایل report.txt را نمایش دهید.",
+      "hintsFa": [
+        "از دستور cat همراه با نام فایل استفاده کنید.",
+        "دستور cat report.txt را اجرا کنید."
+      ],
+      "solutionCommand": "cat report.txt",
+      "checks": [
+        { "type": "command_matches", "target": "^cat\\s+report\\.txt" },
+        { "type": "stdout_contains", "target": "Server Report" }
+      ],
+      "successMessageFa": "گزارش کامل است: یک خط عنوان و سه خط خطا."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: شمردن خطوط گزارش با پایپ",
+      "lessonFa": "با پایپ (|) می‌توانید خروجی cat را مستقیم به wc -l بدهید تا تعداد خطوط گزارش را بشمارد. ترکیب دستورهای کوچک با پایپ، قدرت اصلی خط فرمان لینوکس است.",
+      "taskFa": "تعداد خطوط فایل report.txt را با ترکیب cat و wc -l بشمارید.",
+      "hintsFa": [
+        "خروجی cat را با | به wc -l بدهید.",
+        "دستور cat report.txt | wc -l را اجرا کنید."
+      ],
+      "solutionCommand": "cat report.txt | wc -l",
+      "checks": [
+        { "type": "command_matches", "target": "cat\\s+report\\.txt\\s*\\|\\s*wc\\s+-l" },
+        { "type": "stdout_contains", "target": "4" }
+      ],
+      "successMessageFa": "تبریک! حالا با >، >> و | مثل یک کاربر حرفه‌ای لینوکس گزارش می‌سازید."
+    }
+  ]
+}

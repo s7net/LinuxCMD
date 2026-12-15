@@ -1,0 +1,514 @@
+{
+  "slug": "backup-and-imaging",
+  "titleFa": "بکاپ و ایمیج دیسک",
+  "titleEn": "Backup & Imaging",
+  "icon": "HardDrive",
+  "order": 19,
+  "summaryFa": "استراتژی بکاپ ۳-۲-۱، همگام‌سازی هوشمند با rsync، ابزارهای نسخه‌بندی و حذف تکرار (borg و restic)، بکاپ دیتابیس، ایمیج دیسک با dd و ddrescue، اسنپ‌شات فایل‌سیستم و همگام‌سازی ابری با rclone.",
+  "difficulty": "intermediate",
+  "sections": [
+    {
+      "headingFa": "استراتژی بکاپ (قانون ۳-۲-۱)",
+      "tipFa": "قانون طلایی ۳-۲-۱: همیشه ۳ نسخه از داده‌ها روی ۲ نوع رسانه متفاوت داشته باشید و ۱ نسخه را خارج از محل (Offsite) نگهداری کنید. بازیابی (Restore) را به‌طور منظم تست کنید؛ بکاپی که هرگز تست نشده فقط یک امید است.",
+      "items": [
+        {
+          "titleFa": "همگام‌سازی فایل‌ها به دیسک دیگر",
+          "command": "rsync",
+          "explanationFa": "بهترین ابزار برای کپی و همگام‌سازی سریع فایل‌ها بین پوشه‌ها، دیسک‌ها و سرورها."
+        },
+        {
+          "titleFa": "بکاپ‌های نسخه‌بندی‌شده با حذف تکرار",
+          "command": "borg / restic",
+          "explanationFa": "ابزارهای تخصصی برای بکاپ رمزنگاری‌شده، فشرده و دارای Deduplication."
+        },
+        {
+          "titleFa": "کلون کردن کامل دیسک یا پارتیشن",
+          "command": "dd / partclone",
+          "explanationFa": "کپی سطح پایین بلوک‌به‌بلوک از کل دیسک یا فقط بلوک‌های استفاده‌شده پارتیشن."
+        },
+        {
+          "titleFa": "نجات داده‌ها از دیسک در حال خرابی",
+          "command": "ddrescue",
+          "explanationFa": "ایمیج‌گیری مقاوم در برابر بدسکتورها با قابلیت ادامه دادن عملیات در دفعات بعدی."
+        },
+        {
+          "titleFa": "ارسال بکاپ به فضای ابری",
+          "command": "rclone",
+          "explanationFa": "همگام‌سازی و انتقال فایل‌ها به سرویس‌های ابری مانند S3، Backblaze و Google Drive."
+        },
+        {
+          "titleFa": "اسنپ‌شات زنده از فایل‌سیستم",
+          "command": "lvm / btrfs / zfs",
+          "explanationFa": "گرفتن تصویر لحظه‌ای و سازگار از فایل‌سیستم در حال اجرا بدون توقف سرویس‌ها."
+        }
+      ]
+    },
+    {
+      "headingFa": "بکاپ فایل‌ها با rsync",
+      "tipFa": "اسلش انتهایی در مسیر مبدأ بسیار مهم است: src/ محتوای داخل پوشه را کپی می‌کند، اما src خود پوشه را کپی می‌کند. هنگام استفاده از --delete حتماً ابتدا با --dry-run تست بگیرید.",
+      "items": [
+        {
+          "titleFa": "بکاپ آرشیوی با حفظ مجوزها و زمان‌ها",
+          "command": "rsync -a /home/user/ /mnt/backup/user/",
+          "explanationFa": "فقط تغییرات را منتقل می‌کند و مجوزها، تاریخ‌ها، لینک‌های نمادین و مالکیت فایل‌ها را حفظ می‌کند."
+        },
+        {
+          "titleFa": "بکاپ با نمایش حجم خوانا و پیشرفت کلی",
+          "command": "rsync -ah --info=progress2 /data/ /mnt/backup/data/",
+          "explanationFa": "اندازه فایل‌ها را خوانا (KB/MB/GB) و پیشرفت کل انتقال را به‌صورت زنده نمایش می‌دهد."
+        },
+        {
+          "titleFa": "آینه‌سازی دقیق پوشه مبدأ در مقصد",
+          "command": "rsync -a --delete /data/ /mnt/backup/data/",
+          "explanationFa": "فایل‌هایی را که در مبدأ حذف شده‌اند از مقصد نیز پاک می‌کند تا دو پوشه کاملاً یکسان شوند."
+        },
+        {
+          "titleFa": "حالت آرشیو (Archive Mode)",
+          "command": "-a",
+          "explanationFa": "کپی بازگشتی پوشه‌ها همراه با حفظ تمام ابرداده‌ها (مجوز، مالکیت، زمان و لینک‌ها)."
+        },
+        {
+          "titleFa": "خروجی با جزئیات (Verbose)",
+          "command": "-v",
+          "explanationFa": "نام فایل‌هایی را که در حال انتقال هستند در ترمینال چاپ می‌کند."
+        },
+        {
+          "titleFa": "فشرده‌سازی حین انتقال",
+          "command": "-z",
+          "explanationFa": "داده‌ها را پیش از ارسال در شبکه فشرده می‌کند تا پهنای باند کمتری مصرف شود."
+        },
+        {
+          "titleFa": "نمایش خوانای حجم فایل‌ها",
+          "command": "-h",
+          "explanationFa": "حجم‌ها را به‌جای بایت به‌صورت خوانا (مثل K، M و G) نشان می‌دهد."
+        },
+        {
+          "titleFa": "حذف فایل‌های اضافی در مقصد",
+          "command": "--delete",
+          "explanationFa": "هر فایلی در مقصد که دیگر در مبدأ وجود ندارد پاک می‌کند."
+        },
+        {
+          "titleFa": "اجرای آزمایشی بدون تغییر واقعی",
+          "command": "-n / --dry-run",
+          "explanationFa": "نشان می‌دهد چه تغییراتی قرار است انجام شود بدون اینکه فایلی کپی یا حذف شود."
+        },
+        {
+          "titleFa": "استثنا کردن مسیرها یا الگوها",
+          "command": "--exclude",
+          "explanationFa": "فایل‌ها یا پوشه‌های منطبق با الگوی مشخص‌شده را از بکاپ کنار می‌گذارد."
+        },
+        {
+          "titleFa": "نمایش پیشرفت برای هر فایل",
+          "command": "--progress",
+          "explanationFa": "درصد و سرعت انتقال هر فایل را به‌صورت جداگانه نمایش می‌دهد."
+        }
+      ]
+    },
+    {
+      "headingFa": "بکاپ‌گیری روی شبکه با SSH",
+      "tipFa": "وقتی یکی از دو طرف دستور rsync به شکل user@host:path باشد، انتقال به‌صورت خودکار روی SSH انجام می‌شود. برای لینک‌های کند فلگ -z را اضافه کنید.",
+      "items": [
+        {
+          "titleFa": "ارسال بکاپ به سرور ریموت",
+          "command": "rsync -avz /data/ user@host:/backup/data/",
+          "explanationFa": "محتوای پوشه محلی را با فشرده‌سازی از طریق SSH روی سرور مقصد همگام‌سازی می‌کند."
+        },
+        {
+          "titleFa": "دریافت بکاپ از سرور ریموت",
+          "command": "rsync -avz user@host:/var/www/ /mnt/backup/www/",
+          "explanationFa": "فایل‌های وب‌سایت را از سرور ریموت روی دیسک بکاپ محلی کپی می‌کند."
+        },
+        {
+          "titleFa": "همگام‌سازی با پورت غیراستاندارد SSH",
+          "command": "rsync -avz -e \"ssh -p 2222\" /data/ user@host:/backup/data/",
+          "explanationFa": "با فلگ -e دستور SSH سفارشی (مثل پورت ۲۲۲۲) را به rsync معرفی می‌کند."
+        },
+        {
+          "titleFa": "کپی سریع یک فایل با scp",
+          "command": "scp backup.tar.gz user@host:/backup/",
+          "explanationFa": "برای انتقال یک‌باره یک فایل مشخص روی SSH، دستور scp ساده‌تر و سریع‌تر است."
+        }
+      ]
+    },
+    {
+      "headingFa": "اسنپ‌شات‌های افزایشی با Hard-Link",
+      "tipFa": "ابزار rsnapshot دقیقاً همین روش چرخش اسنپ‌شات با لینک سخت را به‌صورت خودکار با فایل پیکربندی و سیاست نگهداری مدیریت می‌کند.",
+      "items": [
+        {
+          "titleFa": "ساخت بکاپ تاریخ‌دار با لینک سخت به بکاپ قبلی",
+          "command": "rsync -a --delete --link-dest=/backup/prev /data/ /backup/2026-06-06/",
+          "explanationFa": "فایل‌های بدون تغییر را به نسخه قبلی Hard-link می‌کند؛ هر بکاپ کامل به نظر می‌رسد ولی فقط تغییرات فضای اضافه مصرف می‌کنند."
+        }
+      ]
+    },
+    {
+      "headingFa": "آرشیوسازی بکاپ‌ها با tar",
+      "tipFa": "برای بازیابی بکاپ افزایشی tar، ابتدا آرشیو کامل و سپس هر آرشیو افزایشی را به ترتیب زمان استخراج کنید.",
+      "items": [
+        {
+          "titleFa": "ساخت آرشیو فشرده gzip با تاریخ روز",
+          "command": "tar czf backup-$(date +%F).tar.gz /home/user",
+          "explanationFa": "از پوشه کاربر یک فایل آرشیو فشرده با تاریخ امروز (مثل 2026-06-06) در نام فایل می‌سازد."
+        },
+        {
+          "titleFa": "استخراج آرشیو tar.gz",
+          "command": "tar xzf backup-2026-06-06.tar.gz",
+          "explanationFa": "فایل‌های داخل آرشیو فشرده gzip را در مسیر فعلی استخراج می‌کند."
+        },
+        {
+          "titleFa": "ساخت آرشیو با فشرده‌سازی سریع zstd",
+          "command": "tar --zstd -cf backup.tar.zst /data",
+          "explanationFa": "برای داده‌های حجیم، zstd بسیار سریع‌تر از gzip و با نسبت فشرده‌سازی عالی عمل می‌کند."
+        },
+        {
+          "titleFa": "ساخت بکاپ کامل همراه با فایل اسنپ‌شات",
+          "command": "tar czf full.tar.gz -g backup.snar /data",
+          "explanationFa": "بکاپ کامل اول را می‌گیرد و فهرست وضعیت فایل‌ها را در backup.snar ثبت می‌کند."
+        },
+        {
+          "titleFa": "ساخت بکاپ افزایشی بعدی با همان snar",
+          "command": "tar czf incr1.tar.gz -g backup.snar /data",
+          "explanationFa": "با خواندن backup.snar فقط فایل‌هایی را که از دفعه قبل تغییر کرده‌اند در آرشیو جدید ذخیره می‌کند."
+        },
+        {
+          "titleFa": "استریم مستقیم آرشیو به سرور ریموت بدون فایل موقت",
+          "command": "tar czf - /data | ssh user@host \"cat > /backup/data.tar.gz\"",
+          "explanationFa": "خروجی tar را مستقیم از طریق پایپ و SSH روی سرور مقصد می‌نویسد تا فضای دیسک محلی اشغال نشود."
+        }
+      ]
+    },
+    {
+      "headingFa": "ابزارهای اسنپ‌شات و حذف تکرار (Dedup)",
+      "tipFa": "اگر مخزن بکاپ رمزنگاری شده است، امنیت و دسترسی به بکاپ کاملاً به کلید و رمز عبور آن وابسته است؛ حتماً از کلید خروجی بگیرید و در مکانی خارج از خود بکاپ نگه دارید.",
+      "items": [
+        {
+          "titleFa": "ابزار BorgBackup",
+          "command": "borg",
+          "explanationFa": "حذف تکرار بلوکی، فشرده‌سازی، رمزنگاری و قابلیت مانت کردن آرشیوها برای مرور مستقیم."
+        },
+        {
+          "titleFa": "ابزار Restic",
+          "command": "restic",
+          "explanationFa": "ساده، سریع و دارای پشتیبانی داخلی از ده‌ها فضای ذخیره‌سازی ابری و SFTP."
+        },
+        {
+          "titleFa": "ابزار Duplicity",
+          "command": "duplicity",
+          "explanationFa": "بکاپ‌های افزایشی رمزنگاری‌شده با استفاده از GPG."
+        },
+        {
+          "titleFa": "ابزار Bup",
+          "command": "bup",
+          "explanationFa": "حذف تکرار مبتنی بر معماری Git؛ مناسب برای فایل‌های بسیار حجیم."
+        },
+        {
+          "titleFa": "ابزار rsnapshot",
+          "command": "rsnapshot",
+          "explanationFa": "ترکیب rsync و چرخش لینک‌های سخت بدون نیاز به فرمت ذخیره‌سازی اختصاصی."
+        },
+        {
+          "titleFa": "مقداردهی اولیه مخزن رمزنگاری‌شده Borg",
+          "command": "borg init --encryption=repokey /mnt/backup/repo",
+          "explanationFa": "یک مخزن بکاپ جدید Borg با رمزنگاری repokey در مسیر مشخص‌شده ایجاد می‌کند."
+        },
+        {
+          "titleFa": "ایجاد آرشیو جدید در Borg با فشرده‌سازی zstd",
+          "command": "borg create --compression zstd /mnt/backup/repo::{now} /home/user",
+          "explanationFa": "یک نسخه بکاپ جدید با برچسب زمان فعلی و حذف تکرار در مخزن ذخیره می‌کند."
+        },
+        {
+          "titleFa": "مقداردهی اولیه مخزن Restic",
+          "command": "restic -r /mnt/backup/repo init",
+          "explanationFa": "مخزن جدید Restic را روی دیسک محلی (یا مسیر ابری/SFTP) آماده می‌کند."
+        },
+        {
+          "titleFa": "گرفتن بکاپ با Restic",
+          "command": "restic -r /mnt/backup/repo backup /home/user",
+          "explanationFa": "پوشه کاربر را به‌صورت رمزنگاری‌شده و بدون تکرار در مخزن Restic ذخیره می‌کند."
+        },
+        {
+          "titleFa": "پاکسازی نسخه‌های قدیمی Borg با سیاست نگهداری",
+          "command": "borg prune --keep-daily=7 --keep-weekly=4 /mnt/backup/repo",
+          "explanationFa": "فقط ۷ بکاپ روزانه و ۴ بکاپ هفتگی اخیر را نگه می‌دارد و بقیه را علامت حذف می‌زند."
+        },
+        {
+          "titleFa": "آزادسازی واقعی فضای دیسک در Borg",
+          "command": "borg compact /mnt/backup/repo",
+          "explanationFa": "پس از اجرای prune، بلوک‌های آزادشده را واقعاً از دیسک پاک می‌کند."
+        },
+        {
+          "titleFa": "پاکسازی و آزادسازی فضای نسخه‌های قدیمی در Restic",
+          "command": "restic -r /mnt/backup/repo forget --keep-daily 7 --keep-weekly 4 --prune",
+          "explanationFa": "نسخه‌های قدیمی‌تر از سیاست تعیین‌شده را فراموش کرده و هم‌زمان فضا را آزاد می‌کند."
+        },
+        {
+          "titleFa": "تست بازیابی آخرین اسنپ‌شات در Restic",
+          "command": "restic -r /mnt/backup/repo restore latest --target /tmp/restore-test",
+          "explanationFa": "آخرین بکاپ را در یک پوشه موقت استخراج می‌کند تا از سلامت آن مطمئن شوید."
+        },
+        {
+          "titleFa": "مانت کردن مخزن Borg برای مرور فایل‌ها",
+          "command": "borg mount /mnt/backup/repo /mnt/restore",
+          "explanationFa": "آرشیوهای بکاپ را مانند یک پوشه معمولی مانت می‌کند تا فایل‌های دلخواه را کپی کنید."
+        }
+      ]
+    },
+    {
+      "headingFa": "بکاپ دیتابیس‌ها و داده‌های زنده",
+      "tipFa": "کپی مستقیم فایل‌های دیتابیس در حال اجرا باعث خراب شدن بکاپ می‌شود. همیشه ابتدا Dump سازگار بگیرید یا از اسنپ‌شات فایل‌سیستم استفاده کنید.",
+      "items": [
+        {
+          "titleFa": "خروجی گرفتن از تمام دیتابیس‌های MySQL/MariaDB",
+          "command": "mysqldump --all-databases > mysql-backup.sql",
+          "explanationFa": "تمام دیتابیس‌های MySQL را در یک فایل SQL سازگار و قابل بازیابی ذخیره می‌کند."
+        },
+        {
+          "titleFa": "خروجی گرفتن از کل خوشه PostgreSQL",
+          "command": "pg_dumpall > postgres-backup.sql",
+          "explanationFa": "تمام دیتابیس‌ها، کاربران و نقش‌های PostgreSQL را در یک فایل SQL ذخیره می‌کند."
+        },
+        {
+          "titleFa": "بکاپ ایمن از دیتابیس SQLite",
+          "command": "sqlite3 app.db \".backup app-backup.db\"",
+          "explanationFa": "بدون تداخل با نوشتن‌های هم‌زمان، یک کپی کاملاً سالم از فایل SQLite می‌سازد."
+        },
+        {
+          "titleFa": "آزمون خودکار بازیابی PostgreSQL با restoredrill",
+          "command": "restoredrill --config restoredrill.yml --trigger manual",
+          "explanationFa": "فایل pg_dump را در یک کانتینر موقت بازیابی کرده، بررسی‌های تعریف‌شده را اجرا می‌کند و گزارش JSON می‌سازد."
+        }
+      ]
+    },
+    {
+      "headingFa": "ایمیج‌گیری از دیسک و پارتیشن با dd",
+      "tipFa": "هشدار جدی: دستور dd بدون هیچ پرسش تأییدی روی مقصد می‌نویسد و اشتباه در of= فوراً داده‌ها را نابود می‌کند! همیشه نام دیسک را دو بار با lsblk چک کنید و فقط از پارتیشن‌های Unmount شده ایمیج بگیرید.",
+      "items": [
+        {
+          "titleFa": "مشاهده لیست دیسک‌ها و پارتیشن‌ها",
+          "command": "lsblk",
+          "explanationFa": "پیش از اجرای dd، نام دقیق دستگاه مبدأ و مقصد را با این دستور بررسی کنید."
+        },
+        {
+          "titleFa": "کلون کامل یک دیسک روی دیسک دیگر",
+          "command": "dd if=/dev/sda of=/dev/sdb bs=4M status=progress",
+          "explanationFa": "کل دیسک sda را بلوک‌به‌بلوک با اندازه بلوک ۴ مگابایت روی sdb کپی می‌کند."
+        },
+        {
+          "titleFa": "ذخیره پارتیشن به‌صورت فایل ایمیج فشرده",
+          "command": "dd if=/dev/sda1 bs=4M status=progress | gzip > sda1.img.gz",
+          "explanationFa": "از پارتیشن sda1 ایمیج گرفته و هم‌زمان آن را با gzip فشرده می‌کند."
+        },
+        {
+          "titleFa": "بازیابی ایمیج فشرده روی پارتیشن",
+          "command": "gunzip -c sda1.img.gz | dd of=/dev/sda1 bs=4M status=progress",
+          "explanationFa": "ایمیج فشرده را از حالت فشرده خارج کرده و مستقیم روی پارتیشن sda1 بازمی‌گرداند."
+        },
+        {
+          "titleFa": "تعیین فایل یا دیسک ورودی",
+          "command": "if=",
+          "explanationFa": "مسیر فایل یا دستگاه مبدأ (Input File) برای خواندن داده."
+        },
+        {
+          "titleFa": "تعیین فایل یا دیسک خروجی",
+          "command": "of=",
+          "explanationFa": "مسیر فایل یا دستگاه مقصد (Output File) برای نوشتن داده."
+        },
+        {
+          "titleFa": "تنظیم اندازه بلوک انتقال",
+          "command": "bs=",
+          "explanationFa": "اندازه هر بلوک خواندن/نوشتن (مقدار 4M معمولاً بهترین تعادل سرعت است)."
+        },
+        {
+          "titleFa": "نمایش زنده پیشرفت انتقال",
+          "command": "status=progress",
+          "explanationFa": "مقدار داده کپی‌شده، زمان سپری‌شده و سرعت انتقال را زنده نمایش می‌دهد."
+        },
+        {
+          "titleFa": "ادامه کار در صورت خطای خواندن",
+          "command": "conv=noerror,sync",
+          "explanationFa": "در برخورد با خطای خواندن متوقف نمی‌شود و بلوک‌های ناقص را با صفر پر می‌کند."
+        },
+        {
+          "titleFa": "تخلیه کامل کش روی دیسک پیش از خروج",
+          "command": "conv=fsync",
+          "explanationFa": "تضمین می‌کند تمام داده‌ها پیش از پایان دستور واقعاً روی سخت‌افزار نوشته شوند."
+        },
+        {
+          "titleFa": "محدود کردن تعداد بلوک‌های کپی",
+          "command": "count=",
+          "explanationFa": "فقط تعداد مشخصی (N) بلوک را کپی می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "رایت ایمیج ISO روی فلش USB",
+      "tipFa": "برای ساخت فلش بوتیبل، ایمیج را روی کل دستگاه (مثلاً /dev/sdc) بنویسید نه روی پارتیشن (/dev/sdc1).",
+      "items": [
+        {
+          "titleFa": "رایت ISO روی فلش با dd و تخلیه ایمن کش",
+          "command": "dd if=distro.iso of=/dev/sdc bs=4M status=progress conv=fsync",
+          "explanationFa": "فایل نصاب لینوکس را مستقیم روی فلش USB می‌نویسد و پیش از خروج نوشتن را تکمیل می‌کند."
+        },
+        {
+          "titleFa": "رایت ISO با دستور ساده cp و sync",
+          "command": "cp distro.iso /dev/sdc && sync",
+          "explanationFa": "روش جایگزین و ساده برای استریم کردن فایل ISO روی فلش و همگام‌سازی کش دیسک."
+        },
+        {
+          "titleFa": "پاک کردن امضاهای فایل‌سیستم قدیمی فلش",
+          "command": "wipefs -a /dev/sdc",
+          "explanationFa": "جدول پارتیشن و امضاهای قدیمی دیسک را پیش از استفاده مجدد پاک می‌کند."
+        }
+      ]
+    },
+    {
+      "headingFa": "ایمیج‌گیری مقاوم و بازیابی دیسک خراب",
+      "tipFa": "برای تعمیر سیستم غیرقابل‌بوت یا بازیابی فایل‌های پاک‌شده با testdisk و photorec، بخش System Recovery را ببینید.",
+      "items": [
+        {
+          "titleFa": "نجات ایمیج از دیسک در حال خرابی (مرحله اول)",
+          "command": "ddrescue /dev/sda rescue.img rescue.map",
+          "explanationFa": "ابتدا بخش‌های سالم را سریع می‌خواند و وضعیت پیشرفت را در فایل نقشه rescue.map ذخیره می‌کند."
+        },
+        {
+          "titleFa": "تلاش مجدد روی بدسکتورها با ddrescue",
+          "command": "ddrescue -r3 /dev/sda rescue.img rescue.map",
+          "explanationFa": "با استفاده از فایل نقشه قبلی، تا ۳ بار روی بخش‌های مشکل‌دار تلاش مجدد می‌کند."
+        },
+        {
+          "titleFa": "ساخت ایمیج هوشمند فقط از بلوک‌های پر با partclone",
+          "command": "partclone.ext4 -c -s /dev/sda1 -o sda1.img",
+          "explanationFa": "فقط بلوک‌های استفاده‌شده پارتیشن ext4 را ایمیج می‌گیرد که بسیار سریع‌تر و کم‌حجم‌تر از dd است."
+        },
+        {
+          "titleFa": "بازیابی ایمیج partclone روی پارتیشن",
+          "command": "partclone.ext4 -r -s sda1.img -o /dev/sda1",
+          "explanationFa": "ایمیج ساخته‌شده با partclone را دوباره روی پارتیشن مقصد بازگردانی می‌کند."
+        },
+        {
+          "titleFa": "کلون‌گیری راهنما‌دار با Clonezilla",
+          "command": "clonezilla",
+          "explanationFa": "محیط تعاملی و هدایت‌شده برای کلون کردن کامل دیسک‌ها و بکاپ Bare-metal."
+        }
+      ]
+    },
+    {
+      "headingFa": "اسنپ‌شات در سطح فایل‌سیستم",
+      "tipFa": "اسنپ‌شات‌ها روی همان دیسک اصلی ذخیره می‌شوند و به تنهایی بکاپ محسوب نمی‌شوند؛ حتماً از آن‌ها روی دیسک یا سرور دیگری کپی بگیرید.",
+      "items": [
+        {
+          "titleFa": "ساخت سریع اسنپ‌شات LVM",
+          "command": "lvcreate -s -n snap -L 5G /dev/vg/lv",
+          "explanationFa": "یک اسنپ‌شات ۵ گیگابایتی از حجم منطقی LVM برای بکاپ‌گیری سازگار می‌سازد."
+        },
+        {
+          "titleFa": "ساخت اسنپ‌شات Btrfs",
+          "command": "btrfs subvolume snapshot / /snap",
+          "explanationFa": "یک اسنپ‌شات آنی از زیرحجم ریشه در فایل‌سیستم Btrfs ایجاد می‌کند."
+        },
+        {
+          "titleFa": "ساخت اسنپ‌شات ZFS",
+          "command": "zfs snapshot pool/data@backup",
+          "explanationFa": "یک اسنپ‌شات لحظه‌ای و بسیار کم‌هزینه در فایل‌سیستم ZFS ایجاد می‌کند."
+        },
+        {
+          "titleFa": "گام ۱ بکاپ زنده LVM: ساخت اسنپ‌شات ریشه",
+          "command": "lvcreate -s -n root_snap -L 5G /dev/vg0/root",
+          "explanationFa": "از پارتیشن ریشه در حال اجرا یک اسنپ‌شات ثابت می‌گیرد."
+        },
+        {
+          "titleFa": "گام ۲ بکاپ زنده LVM: مانت فقط‌خواندنی اسنپ‌شات",
+          "command": "mount -o ro /dev/vg0/root_snap /mnt/snap",
+          "explanationFa": "اسنپ‌شات را به‌صورت Read-Only مانت می‌کند تا داده‌ها حین کپی تغییر نکنند."
+        },
+        {
+          "titleFa": "گام ۳ بکاپ زنده LVM: کپی فایل‌ها با rsync",
+          "command": "rsync -a /mnt/snap/ /mnt/backup/root/",
+          "explanationFa": "فایل‌های اسنپ‌شات را بدون تداخل با سیستم در حال اجرا به دیسک بکاپ منتقل می‌کند."
+        },
+        {
+          "titleFa": "گام ۴ بکاپ زنده LVM: آنمانت و حذف اسنپ‌شات",
+          "command": "umount /mnt/snap && lvremove /dev/vg0/root_snap",
+          "explanationFa": "پس از پایان بکاپ، اسنپ‌شات را حذف می‌کند تا فضای اضافی مصرف نکند."
+        },
+        {
+          "titleFa": "ساخت اسنپ‌شات فقط‌خواندنی در Btrfs",
+          "command": "btrfs subvolume snapshot -r / /.snapshots/2026-06-06",
+          "explanationFa": "با فلگ -r اسنپ‌شات Read-Only می‌سازد تا مبدأ بکاپ قابل تغییر نباشد."
+        },
+        {
+          "titleFa": "ساخت اسنپ‌شات تاریخ‌دار در ZFS",
+          "command": "zfs snapshot tank/home@2026-06-06",
+          "explanationFa": "از دیتاست home در استخر tank یک اسنپ‌شات با تاریخ روز می‌گیرد."
+        },
+        {
+          "titleFa": "ساخت اسنپ‌شات مدیریت‌شده با Snapper",
+          "command": "snapper create --description \"before upgrade\"",
+          "explanationFa": "اسنپ‌شات‌های خودکار و زمان‌بندی‌شده Btrfs/LVM را همراه با توضیحات مدیریت می‌کند."
+        },
+        {
+          "titleFa": "ساخت نقطه بازیابی سیستم با Timeshift",
+          "command": "timeshift --create",
+          "explanationFa": "یک اسنپ‌شات جدید از فایل‌های سیستمی برای بازگردانی آسان در آینده می‌سازد."
+        }
+      ]
+    },
+    {
+      "headingFa": "همگام‌سازی ابری با rclone",
+      "tipFa": "هشدار: درست مثل rsync --delete، دستور rclone sync فایل‌های اضافی مقصد را حذف می‌کند. اگر فقط می‌خواهید فایل جدید اضافه کنید از rclone copy استفاده کنید.",
+      "items": [
+        {
+          "titleFa": "کپی فایل‌ها به فضای ابری بدون حذف در مقصد",
+          "command": "rclone copy /data remote:backup/data",
+          "explanationFa": "فایل‌های جدید و تغییریافته را به سرویس ابری تنظیم‌شده (از طریق rclone config) کپی می‌کند."
+        },
+        {
+          "titleFa": "همگام‌سازی کامل با فضای ابری و نمایش پیشرفت",
+          "command": "rclone sync /data remote:backup/data --progress",
+          "explanationFa": "پوشه ابری را دقیقاً مشابه پوشه محلی می‌کند و پیشرفت انتقال را نشان می‌دهد."
+        },
+        {
+          "titleFa": "تست آزمایشی همگام‌سازی ابری",
+          "command": "rclone sync /data remote:backup --dry-run",
+          "explanationFa": "بدون انتقال یا حذف واقعی، تغییرات احتمالی را گزارش می‌دهد."
+        },
+        {
+          "titleFa": "بررسی سلامت و تطابق فایل‌ها در فضای ابری",
+          "command": "rclone check /data remote:backup/data",
+          "explanationFa": "اندازه و هش فایل‌های محلی و ابری را مقایسه می‌کند تا از صحت بکاپ مطمئن شوید."
+        },
+        {
+          "titleFa": "مانت کردن فضای ابری به‌عنوان پوشه محلی",
+          "command": "rclone mount remote:backup /mnt/remote",
+          "explanationFa": "حافظه ابری را مانند یک درایو محلی در مسیر /mnt/remote در دسترس قرار می‌دهد."
+        }
+      ]
+    },
+    {
+      "headingFa": "اعتبارسنجی و زمان‌بندی خودکار",
+      "tipFa": "بکاپ‌گیری را خودکار کنید، اما بازیابی را طبق برنامه به‌صورت دستی تست کنید؛ تنها بکاپ مطمئن، بکاپی است که با موفقیت بازیابی شده باشد.",
+      "items": [
+        {
+          "titleFa": "ثبت هش SHA-256 برای بررسی سلامت فایل بکاپ",
+          "command": "sha256sum backup.tar.gz > backup.sha256",
+          "explanationFa": "اثر انگشت دیجیتال فایل بکاپ را تولید و ذخیره می‌کند تا بعدها دستکاری یا خرابی آن مشخص شود."
+        },
+        {
+          "titleFa": "اعتبارسنجی یکپارچگی فایل بکاپ",
+          "command": "sha256sum -c backup.sha256",
+          "explanationFa": "فایل بکاپ را با هش ذخیره‌شده تطبیق می‌دهد و سالم بودن آن را تأیید می‌کند."
+        },
+        {
+          "titleFa": "باز کردن جدول زمان‌بندی Cron",
+          "command": "crontab -e",
+          "explanationFa": "فایل زمان‌بندی کارهای خودکار کاربر را برای افزودن وظیفه بکاپ شبانه باز می‌کند."
+        },
+        {
+          "titleFa": "زمان‌بندی بکاپ شبانه ساعت ۲ بامداد در Cron",
+          "command": "0 2 * * * rsync -a --delete /data/ /mnt/backup/data/",
+          "explanationFa": "هر شب ساعت ۰۲:۰۰ دستور همگام‌سازی rsync را به‌صورت خودکار اجرا می‌کند."
+        }
+      ]
+    }
+  ]
+}

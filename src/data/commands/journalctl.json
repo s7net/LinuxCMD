@@ -1,0 +1,47 @@
+{
+  "name": "journalctl",
+  "categorySlugs": ["system-control", "system-information"],
+  "tldrFa": "مشاهده و فیلتر کردن لاگ‌های سیستم و سرویس‌های systemd",
+  "descriptionFa": "دستور journalctl ابزار اصلی بررسی لاگ‌ها در توزیع‌های مدرن لینوکس مجهز به systemd است. با آن می‌توانید لاگ یک سرویس خاص مثل nginx را ببینید، فقط خطاهای یک ساعت اخیر را فیلتر کنید یا لاگ‌ها را به‌صورت زنده دنبال کنید.",
+  "syntax": "journalctl [OPTIONS]",
+  "dangerLevel": "safe",
+  "keywords": ["لاگ", "سرویس", "خطایابی", "سیستم", "journalctl", "systemd", "logs", "debug"],
+  "flags": [
+    { "flag": "-u, --unit", "descriptionFa": "فیلتر کردن لاگ‌ها فقط برای یک سرویس مشخص (مثل nginx)", "isCommon": true },
+    { "flag": "-f, --follow", "descriptionFa": "نمایش زنده و لحظه‌ای لاگ‌های جدید (مشابه tail -f)", "isCommon": true },
+    { "flag": "-n, --lines", "descriptionFa": "نمایش تعداد مشخصی از آخرین خطوط لاگ", "isCommon": true },
+    { "flag": "-p, --priority", "descriptionFa": "فیلتر بر اساس سطح اهمیت (مثل err یا warning)", "isCommon": true },
+    { "flag": "--since", "descriptionFa": "نمایش لاگ‌ها از یک زمان مشخص به بعد (مثل \"1 hour ago\" یا \"today\")", "isCommon": true },
+    { "flag": "-b, --boot", "descriptionFa": "نمایش لاگ‌های مربوط به بوت فعلی سیستم", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "journalctl-service-follow",
+      "titleFa": "دنبال کردن زنده لاگ یک سرویس خاص",
+      "scenarioFa": "سرویس nginx خطا می‌دهد و می‌خواهید لاگ‌های جدیدش را هم‌زمان با تست ببینید.",
+      "code": "journalctl -u nginx -f",
+      "outputSample": "Dec 15 14:20:01 server nginx[1042]: worker process started\nDec 15 14:21:10 server nginx[1042]: 502 Bad Gateway",
+      "tokens": [
+        { "part": "journalctl", "role": "command", "titleFa": "نمایشگر لاگ systemd", "explanationFa": "لاگ‌های ثبت‌شده توسط systemd-journald را می‌خواند." },
+        { "part": "-u", "role": "flag", "titleFa": "انتخاب سرویس", "explanationFa": "خروجی را محدود به یک سرویس (Unit) خاص می‌کند." },
+        { "part": "nginx", "role": "argument", "titleFa": "نام سرویس", "explanationFa": "نام سرویسی که می‌خواهید لاگ‌هایش را ببینید." },
+        { "part": "-f", "role": "flag", "titleFa": "نمایش زنده", "explanationFa": "لاگ‌های تازه را به‌محض ثبت شدن در ترمینال چاپ می‌کند." }
+      ]
+    },
+    {
+      "id": "journalctl-errors-today",
+      "titleFa": "نمایش خطاهای امروز سیستم",
+      "scenarioFa": "می‌خواهید سریع ببینید امروز چه خطاهای مهمی در سیستم رخ داده است.",
+      "code": "journalctl -p err --since today",
+      "outputSample": "Dec 15 09:12:44 server kernel: Out of memory: Killed process 4210",
+      "tokens": [
+        { "part": "journalctl", "role": "command", "titleFa": "خواندن لاگ سیستم", "explanationFa": "لاگ‌های سیستمی را جستجو می‌کند." },
+        { "part": "-p", "role": "flag", "titleFa": "سطح اهمیت", "explanationFa": "فقط پیام‌هایی با سطح اولویت مشخص‌شده یا بحرانی‌تر را نشان می‌دهد." },
+        { "part": "err", "role": "argument", "titleFa": "سطح خطا", "explanationFa": "فقط خطاها (Error) و سطوح شدیدتر." },
+        { "part": "--since", "role": "flag", "titleFa": "از تاریخ/زمان", "explanationFa": "شروع بازه زمانی بررسی لاگ را مشخص می‌کند." },
+        { "part": "today", "role": "argument", "titleFa": "امروز", "explanationFa": "از ساعت 00:00 امروز تا لحظه فعلی." }
+      ]
+    }
+  ],
+  "relatedCommands": ["systemctl", "tail", "grep"]
+}
