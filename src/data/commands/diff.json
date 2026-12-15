@@ -1,0 +1,44 @@
+{
+  "name": "diff",
+  "categorySlugs": ["text-processing", "files-and-folders"],
+  "tldrFa": "مقایسه خط‌به‌خط دو فایل یا دو پوشه و نمایش دقیق تفاوت‌ها",
+  "descriptionFa": "دستور diff نشان می‌دهد بین دو فایل (مثلاً نسخه قدیم و جدید یک فایل تنظیمات) دقیقاً چه خطوطی اضافه، حذف یا تغییر کرده‌اند. فرمت Unified (-u) همان فرمت آشنای git diff است.",
+  "syntax": "diff [OPTIONS] FILE1 FILE2",
+  "dangerLevel": "safe",
+  "keywords": ["مقایسه", "تفاوت", "دیف", "فایل", "تنظیمات", "diff", "compare", "patch"],
+  "flags": [
+    { "flag": "-u, --unified", "descriptionFa": "نمایش تفاوت‌ها در فرمت خوانا و استاندارد (+ و -) مشابه git diff", "isCommon": true },
+    { "flag": "-r, --recursive", "descriptionFa": "مقایسه بازگشتی تمام فایل‌های داخل دو پوشه", "isCommon": true },
+    { "flag": "-y, --side-by-side", "descriptionFa": "نمایش دو فایل در دو ستون کنار هم", "isCommon": false },
+    { "flag": "-q, --brief", "descriptionFa": "فقط اعلام کند که آیا فایل‌ها متفاوت هستند یا نه (بدون نمایش جزئیات)", "isCommon": true }
+  ],
+  "examples": [
+    {
+      "id": "diff-unified",
+      "titleFa": "مقایسه خوانای نسخه قدیم و جدید تنظیمات",
+      "scenarioFa": "قبل از ری‌استارت سرویس می‌خواهید دقیقاً ببینید چه خطوطی در nginx.conf تغییر کرده است.",
+      "code": "diff -u nginx.conf.bak nginx.conf",
+      "outputSample": "--- nginx.conf.bak\n+++ nginx.conf\n@@ -12,3 +12,3 @@\n-  worker_connections 512;\n+  worker_connections 2048;",
+      "tokens": [
+        { "part": "diff", "role": "command", "titleFa": "مقایسه فایل", "explanationFa": "دو فایل را خط‌به‌خط مقایسه می‌کند." },
+        { "part": "-u", "role": "flag", "titleFa": "فرمت Unified", "explanationFa": "خطوط حذف‌شده را با - و خطوط اضافه‌شده را با + همراه با چند خط زمینه نمایش می‌دهد." },
+        { "part": "nginx.conf.bak", "role": "argument", "titleFa": "فایل مرجع (قدیمی)", "explanationFa": "نسخه قبلی که ملاک مقایسه است." },
+        { "part": "nginx.conf", "role": "argument", "titleFa": "فایل جدید", "explanationFa": "نسخه ویرایش‌شده فعلی." }
+      ]
+    },
+    {
+      "id": "diff-folders",
+      "titleFa": "پیدا کردن فایل‌های متفاوت بین دو پوشه",
+      "scenarioFa": "می‌خواهید سریع بفهمید کدام فایل‌ها بین پوشه prod و backup فرق دارند.",
+      "code": "diff -rq prod/ backup/",
+      "outputSample": "Files prod/app.env and backup/app.env differ",
+      "tokens": [
+        { "part": "diff", "role": "command", "titleFa": "مقایسه پوشه‌ها", "explanationFa": "محتوای دو پوشه را مقایسه می‌کند." },
+        { "part": "-rq", "role": "flag", "titleFa": "بازگشتی و خلاصه", "explanationFa": "فلگ -r زیرپوشه‌ها را هم بررسی می‌کند و -q فقط نام فایل‌های متفاوت را گزارش می‌دهد." },
+        { "part": "prod/", "role": "argument", "titleFa": "پوشه اول", "explanationFa": "پوشه اصلی پروژه." },
+        { "part": "backup/", "role": "argument", "titleFa": "پوشه دوم", "explanationFa": "پوشه نسخه پشتیبان." }
+      ]
+    }
+  ],
+  "relatedCommands": ["git", "grep", "sed", "cat"]
+}

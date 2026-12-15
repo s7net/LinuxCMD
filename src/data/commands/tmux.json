@@ -1,0 +1,44 @@
+{
+  "name": "tmux",
+  "categorySlugs": ["tmux", "ssh", "system-control"],
+  "tldrFa": "مدیریت چند ترمینال هم‌زمان و زنده نگه داشتن سشن‌ها پس از قطع ارتباط SSH",
+  "descriptionFa": "ابزار tmux یک مالتی‌پلکسر ترمینال است. بزرگ‌ترین مزیت آن روی سرورها این است که اگر وسط یک کار طولانی اینترنت یا SSH شما قطع شود، برنامه‌ها داخل سشن tmux همچنان زنده می‌مانند و بعداً دقیقاً به همان نقطه برمی‌گردید.",
+  "syntax": "tmux [COMMAND] [OPTIONS]",
+  "dangerLevel": "safe",
+  "keywords": ["تی‌ماکس", "سشن", "ترمینال", "سرور", "پنجره", "tmux", "session", "multiplexer", "pane"],
+  "flags": [
+    { "flag": "new -s <name>", "descriptionFa": "ساخت یک سشن جدید با نام مشخص برای شناسایی راحت‌تر", "isCommon": true },
+    { "flag": "ls", "descriptionFa": "نمایش لیست تمام سشن‌های فعال tmux", "isCommon": true },
+    { "flag": "attach -t <name>", "descriptionFa": "اتصال مجدد به یک سشن در حال اجرا", "isCommon": true },
+    { "flag": "kill-session -t <name>", "descriptionFa": "بستن کامل یک سشن مشخص و تمام پنجره‌های داخل آن", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "tmux-new-session",
+      "titleFa": "ساخت سشن نام‌گذاری‌شده برای کار روی سرور",
+      "scenarioFa": "قبل از اجرای یک اسکریپت بکاپ طولانی روی سرور، یک سشن جدا به نام deploy می‌سازید تا با قطع SSH متوقف نشود.",
+      "code": "tmux new -s deploy",
+      "outputSample": "[tmux session 'deploy' started — press Ctrl+b then d to detach]",
+      "tokens": [
+        { "part": "tmux", "role": "command", "titleFa": "مالتی‌پلکسر ترمینال", "explanationFa": "مدیریت سشن‌ها و پنجره‌های ترمینال را برعهده دارد." },
+        { "part": "new", "role": "argument", "titleFa": "سشن جدید", "explanationFa": "یک سشن جدید ایجاد و وارد آن می‌شود." },
+        { "part": "-s", "role": "flag", "titleFa": "تعیین نام سشن", "explanationFa": "به جای شماره پیش‌فرض ۰، یک نام خوانا روی سشن می‌گذارد." },
+        { "part": "deploy", "role": "argument", "titleFa": "نام سشن", "explanationFa": "نام انتخابی شما که بعداً با همین نام به آن وصل می‌شوید." }
+      ]
+    },
+    {
+      "id": "tmux-attach",
+      "titleFa": "بازگشت به سشن قبلی پس از اتصال مجدد SSH",
+      "scenarioFa": "دوباره به سرور SSH زده‌اید و می‌خواهید به همان سشن deploy برگردید.",
+      "code": "tmux attach -t deploy",
+      "outputSample": "[attached to session deploy]",
+      "tokens": [
+        { "part": "tmux", "role": "command", "titleFa": "مالتی‌پلکسر ترمینال", "explanationFa": "به سرور پس‌زمینه tmux متصل می‌شود." },
+        { "part": "attach", "role": "argument", "titleFa": "اتصال مجدد", "explanationFa": "صفحه ترمینال شما را به سشن زنده وصل می‌کند." },
+        { "part": "-t", "role": "flag", "titleFa": "سشن هدف (Target)", "explanationFa": "نام یا شماره سشن مورد نظر را مشخص می‌کند." },
+        { "part": "deploy", "role": "argument", "titleFa": "نام سشن", "explanationFa": "سشنی که قبلاً ساخته بودید." }
+      ]
+    }
+  ],
+  "relatedCommands": ["ssh", "nohup", "ps", "htop"]
+}

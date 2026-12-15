@@ -1,0 +1,44 @@
+{
+  "name": "tee",
+  "categorySlugs": ["text-processing", "shell-scripting", "one-liners"],
+  "tldrFa": "نمایش هم‌زمان خروجی یک دستور در ترمینال و ذخیره آن داخل فایل (مثل سه‌راهی لوله)",
+  "descriptionFa": "وقتی خروجی یک دستور را با > داخل فایل می‌فرستید، دیگر روی صفحه ترمینال دیده نمی‌شود. دستور tee دقیقاً مثل یک سه‌راهی T عمل می‌کند: خروجی را هم در ترمینال نشان می‌دهد و هم داخل یک یا چند فایل ذخیره می‌کند.",
+  "syntax": "COMMAND | tee [OPTIONS] FILE...",
+  "dangerLevel": "safe",
+  "keywords": ["تی", "ذخیره", "پایپ", "خروجی", "سه‌راهی", "tee", "pipe", "redirect", "log"],
+  "flags": [
+    { "flag": "-a, --append", "descriptionFa": "اضافه کردن خروجی به انتهای فایل بدون پاک کردن محتوای قبلی", "isCommon": true },
+    { "flag": "-i, --ignore-interrupts", "descriptionFa": "نادیده گرفتن سیگنال توقف (Ctrl+C) برای جلوگیری از قطع ناقص نوشتن", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "tee-log-and-view",
+      "titleFa": "دیدن زنده خروجی بیلد و ذخیره هم‌زمان در فایل لاگ",
+      "scenarioFa": "می‌خواهید خروجی اسکریپت deploy.sh را هم زنده روی صفحه ببینید و هم در build.log ذخیره کنید.",
+      "code": "./deploy.sh | tee build.log",
+      "outputSample": "Building app...\nDeploy complete!",
+      "tokens": [
+        { "part": "./deploy.sh", "role": "command", "titleFa": "اجرای اسکریپت", "explanationFa": "اسکریپت دیپلوی را اجرا می‌کند و خروجی آن را تولید می‌کند." },
+        { "part": "|", "role": "operator", "titleFa": "پایپ", "explanationFa": "خروجی استاندارد اسکریپت را به ورودی tee می‌فرستد." },
+        { "part": "tee", "role": "command", "titleFa": "سه‌راهی خروجی", "explanationFa": "ورودی را هم روی صفحه چاپ می‌کند و هم در فایل می‌نویسد." },
+        { "part": "build.log", "role": "argument", "titleFa": "فایل مقصد", "explanationFa": "فایلی که کپی خروجی داخل آن ذخیره می‌شود." }
+      ]
+    },
+    {
+      "id": "tee-sudo-append",
+      "titleFa": "اضافه کردن خط به فایل سیستمی با sudo و tee -a",
+      "scenarioFa": "دستور sudo echo ... >> /etc/hosts کار نمی‌کند چون >> با دسترسی عادی اجرا می‌شود؛ راه‌حل استاندارد ترکیب با sudo tee -a است.",
+      "code": "echo \"127.0.0.1 api.local\" | sudo tee -a /etc/hosts",
+      "outputSample": "127.0.0.1 api.local",
+      "tokens": [
+        { "part": "echo \"127.0.0.1 api.local\"", "role": "command", "titleFa": "تولید متن", "explanationFa": "خط جدید را تولید و به پایپ می‌فرستد." },
+        { "part": "|", "role": "operator", "titleFa": "پایپ", "explanationFa": "متن را به دستور sudo tee منتقل می‌کند." },
+        { "part": "sudo", "role": "command", "titleFa": "دسترسی روت", "explanationFa": "اجازه نوشتن در فایل /etc/hosts را به tee می‌دهد." },
+        { "part": "tee", "role": "command", "titleFa": "نوشتن در فایل", "explanationFa": "ورودی را با دسترسی روت در فایل مقصد می‌نویسد." },
+        { "part": "-a", "role": "flag", "titleFa": "حالت الحاق (Append)", "explanationFa": "خط جدید را به انتهای فایل اضافه می‌کند و محتوای قبلی را پاک نمی‌کند." },
+        { "part": "/etc/hosts", "role": "argument", "titleFa": "فایل سیستمی", "explanationFa": "فایل میزبان‌های سیستم." }
+      ]
+    }
+  ],
+  "relatedCommands": ["echo", "cat", "sudo", "tail"]
+}

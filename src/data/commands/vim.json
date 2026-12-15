@@ -1,0 +1,42 @@
+{
+  "name": "vim",
+  "categorySlugs": ["vim-text-editor", "text-processing"],
+  "tldrFa": "ویرایشگر متن سریع و قدرتمند ترمینالی که تقریباً روی همه سرورهای لینوکس نصب است",
+  "descriptionFa": "ویرایشگر vim بر پایه حالت‌های مختلف (Normal، Insert و Command) کار می‌کند. با زدن کلید i وارد حالت تایپ می‌شوید، با Esc به حالت عادی برمی‌گردید، و با :wq ذخیره و خارج می‌شوید (یا با :q! بدون ذخیره خارج می‌شوید).",
+  "syntax": "vim [OPTIONS] [FILE...]",
+  "dangerLevel": "safe",
+  "keywords": ["ویم", "ویرایشگر", "ادیتور", "متن", "ذخیره", "vim", "vi", "editor", "text"],
+  "flags": [
+    { "flag": "+<line>", "descriptionFa": "باز کردن فایل و رفتن مستقیم به شماره خط مشخص‌شده", "isCommon": true },
+    { "flag": "-R", "descriptionFa": "باز کردن فایل در حالت فقط‌خواندنی (Read-Only) برای جلوگیری از ویرایش اشتباه", "isCommon": true },
+    { "flag": "-d", "descriptionFa": "باز کردن دو فایل در کنار هم برای مقایسه تفاوت‌ها (vimdiff)", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "vim-open-line",
+      "titleFa": "باز کردن فایل تنظیمات دقیقاً روی خط خطا",
+      "scenarioFa": "Nginx گزارش داده در خط 42 فایل تنظیمات خطا وجود دارد و می‌خواهید مستقیم همان خط را باز کنید.",
+      "code": "sudo vim +42 /etc/nginx/nginx.conf",
+      "outputSample": "\"/etc/nginx/nginx.conf\" 120L, 3412B -- line 42",
+      "tokens": [
+        { "part": "sudo", "role": "command", "titleFa": "دسترسی مدیر", "explanationFa": "برای ویرایش فایل‌های سیستمی داخل /etc لازم است." },
+        { "part": "vim", "role": "command", "titleFa": "ویرایشگر Vim", "explanationFa": "فایل را داخل محیط ویرایشگر متنی باز می‌کند." },
+        { "part": "+42", "role": "flag", "titleFa": "پرش به خط ۴۲", "explanationFa": "نشانگر را بلافاصله روی خط ۴۲ قرار می‌دهد." },
+        { "part": "/etc/nginx/nginx.conf", "role": "argument", "titleFa": "مسیر فایل", "explanationFa": "فایل تنظیمات اصلی Nginx." }
+      ]
+    },
+    {
+      "id": "vim-readonly",
+      "titleFa": "مطالعه ایمن فایل حساس بدون خطر ویرایش تصادفی",
+      "scenarioFa": "می‌خواهید فایل /etc/passwd را با رنگ‌بندی Vim بخوانید اما مطمئن باشید تغییری ذخیره نمی‌شود.",
+      "code": "vim -R /etc/passwd",
+      "outputSample": "\"/etc/passwd\" [readonly] 42L, 2180B",
+      "tokens": [
+        { "part": "vim", "role": "command", "titleFa": "ویرایشگر Vim", "explanationFa": "فایل را باز می‌کند." },
+        { "part": "-R", "role": "flag", "titleFa": "حالت فقط‌خواندنی", "explanationFa": "از ذخیره تصادفی تغییرات جلوگیری می‌کند." },
+        { "part": "/etc/passwd", "role": "argument", "titleFa": "فایل هدف", "explanationFa": "فایل لیست کاربران سیستم." }
+      ]
+    }
+  ],
+  "relatedCommands": ["nano", "less", "cat", "sed"]
+}

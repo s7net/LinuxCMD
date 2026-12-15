@@ -1,0 +1,42 @@
+{
+  "name": "lsof",
+  "categorySlugs": ["network", "system-information", "system-control"],
+  "tldrFa": "لیست کردن فایل‌ها و پورت‌های شبکه‌ای که توسط پردازش‌ها باز شده‌اند",
+  "descriptionFa": "دستور lsof (مخفف List Open Files) چون در لینوکس همه‌چیز (حتی سوکت‌های شبکه و پورت‌ها) به چشم فایل دیده می‌شود، بهترین ابزار برای پاسخ به این سوال است: «الان کدام برنامه پورت 3000 را اشغال کرده است؟»",
+  "syntax": "lsof [OPTIONS] [NAMES]",
+  "dangerLevel": "safe",
+  "keywords": ["پورت", "اشغال", "پردازش", "فایل باز", "شبکه", "lsof", "port", "process", "socket"],
+  "flags": [
+    { "flag": "-i :<port>", "descriptionFa": "نمایش دقیق پردازشی که روی یک پورت خاص (مثل :3000 یا :80) در حال شنود است", "isCommon": true },
+    { "flag": "-u <user>", "descriptionFa": "نمایش تمام فایل‌ها و پورت‌های بازشده توسط یک کاربر مشخص", "isCommon": true },
+    { "flag": "-p <pid>", "descriptionFa": "نمایش تمام فایل‌ها و اتصالاتی که یک پردازش با PID مشخص باز کرده است", "isCommon": false },
+    { "flag": "-nP", "descriptionFa": "عدم تبدیل IP و شماره پورت به نام (باعث سرعت بسیار بالاتر خروجی می‌شود)", "isCommon": true }
+  ],
+  "examples": [
+    {
+      "id": "lsof-port",
+      "titleFa": "پیدا کردن برنامه‌ای که پورت 3000 را اشغال کرده است",
+      "scenarioFa": "هنگام اجرای پروژه خطای EADDRINUSE: port 3000 already in use می‌گیرید و می‌خواهید PID آن برنامه را پیدا کنید.",
+      "code": "sudo lsof -nP -i :3000",
+      "outputSample": "COMMAND   PID   USER   FD   TYPE DEVICE SIZE/OFF NODE NAME\nnode    14820 student  21u  IPv6  98211      0t0  TCP *:3000 (LISTEN)",
+      "tokens": [
+        { "part": "sudo", "role": "command", "titleFa": "دسترسی مدیر", "explanationFa": "برای دیدن پردازش‌های تمام کاربران سیستم توصیه می‌شود." },
+        { "part": "lsof", "role": "command", "titleFa": "فهرست فایل‌ها و پورت‌های باز", "explanationFa": "سوکت‌ها و فایل‌های در حال استفاده را نشان می‌دهد." },
+        { "part": "-nP", "role": "flag", "titleFa": "نمایش عددی و سریع", "explanationFa": "جلوگیری از جستجوی DNS و نام سرویس‌ها برای خروجی آنی." },
+        { "part": "-i :3000", "role": "flag", "titleFa": "فیلتر پورت ۳۰۰۰", "explanationFa": "فقط پردازش‌های متصل به پورت 3000 را نمایش می‌دهد." }
+      ]
+    },
+    {
+      "id": "lsof-file",
+      "titleFa": "فهمیدن اینکه کدام برنامه یک فایل را قفل یا باز نگه داشته است",
+      "scenarioFa": "نمی‌توانید یک فلش یا فایل لاگ را آزاد کنید و می‌خواهید ببینید کدام پردازش هنوز آن را باز نگه داشته است.",
+      "code": "lsof /var/log/nginx/access.log",
+      "outputSample": "COMMAND  PID     USER   FD   TYPE DEVICE SIZE/OFF NODE NAME\nnginx   1042 www-data    5w   REG  259,2   128420  912 /var/log/nginx/access.log",
+      "tokens": [
+        { "part": "lsof", "role": "command", "titleFa": "بررسی فایل باز", "explanationFa": "پردازش‌هایی را که به فایل اشاره می‌کنند لیست می‌کند." },
+        { "part": "/var/log/nginx/access.log", "role": "argument", "titleFa": "مسیر فایل", "explanationFa": "فایلی که می‌خواهید پردازش استفاده‌کننده از آن را بیابید." }
+      ]
+    }
+  ],
+  "relatedCommands": ["ss", "ps", "kill", "pkill"]
+}

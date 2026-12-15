@@ -1,0 +1,42 @@
+{
+  "name": "watch",
+  "categorySlugs": ["system-information", "system-control", "one-liners"],
+  "tldrFa": "اجرای تکرارشونده یک دستور هر چند ثانیه یک‌بار برای پایش زنده تغییرات",
+  "descriptionFa": "دستور watch هر دستور دلخواه شما را به‌صورت منظم (پیش‌فرض هر ۲ ثانیه) دوباره اجرا می‌کند و صفحه را به‌روز نگه می‌دارد. برای زیر نظر گرفتن پر شدن دیسک، وضعیت کانتینرها یا بالا آمدن یک سرویس فوق‌العاده است.",
+  "syntax": "watch [OPTIONS] COMMAND",
+  "dangerLevel": "safe",
+  "keywords": ["پایش", "مانیتور", "زنده", "تکرار", "واچ", "watch", "monitor", "live", "interval"],
+  "flags": [
+    { "flag": "-n <seconds>", "descriptionFa": "تنظیم فاصله زمانی تکرار دستور به ثانیه (مثلاً -n 1 برای هر ثانیه)", "isCommon": true },
+    { "flag": "-d, --differences", "descriptionFa": "هایلایت کردن بخش‌هایی که نسبت به اجرای قبلی تغییر کرده‌اند", "isCommon": true },
+    { "flag": "-t, --no-title", "descriptionFa": "حذف هدر زمان و عنوان دستور از بالای صفحه", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "watch-memory",
+      "titleFa": "پایش زنده مصرف رم سرور با هایلایت تغییرات",
+      "scenarioFa": "یک اسکریپت سنگین اجرا کرده‌اید و می‌خواهید هر ۱ ثانیه مصرف RAM و تغییر آن را زنده ببینید.",
+      "code": "watch -n 1 -d free -h",
+      "outputSample": "Every 1.0s: free -h\nMem: 15Gi total, 4.1Gi used, 10.9Gi available",
+      "tokens": [
+        { "part": "watch", "role": "command", "titleFa": "اجرای دوره‌ای", "explanationFa": "دستور داده شده را به شکل مداوم تکرار می‌کند." },
+        { "part": "-n 1", "role": "flag", "titleFa": "بازه ۱ ثانیه‌ای", "explanationFa": "به‌جای ۲ ثانیه پیش‌فرض، هر ۱ ثانیه صفحه را رفرش می‌کند." },
+        { "part": "-d", "role": "flag", "titleFa": "نمایش تغییرات", "explanationFa": "اعداد و بخش‌هایی که در رفرش جدید عوض شده‌اند را برجسته می‌کند." },
+        { "part": "free -h", "role": "argument", "titleFa": "دستور هدف", "explanationFa": "دستوری که هر ثانیه اجرا و خروجی‌اش چاپ می‌شود." }
+      ]
+    },
+    {
+      "id": "watch-disk",
+      "titleFa": "زیر نظر گرفتن حجم پوشه بکاپ حین کپی شدن",
+      "scenarioFa": "یک بکاپ بزرگ در حال ساخته شدن است و می‌خواهید هر ۵ ثانیه رشد حجم آن را ببینید.",
+      "code": "watch -n 5 du -sh /backups",
+      "outputSample": "Every 5.0s: du -sh /backups\n2.4G\t/backups",
+      "tokens": [
+        { "part": "watch", "role": "command", "titleFa": "اجرای دوره‌ای", "explanationFa": "خروجی را هر ۵ ثانیه به‌روزرسانی می‌کند." },
+        { "part": "-n 5", "role": "flag", "titleFa": "بازه ۵ ثانیه‌ای", "explanationFa": "فاصله بین هر دو اجرا را ۵ ثانیه قرار می‌دهد." },
+        { "part": "du -sh /backups", "role": "argument", "titleFa": "بررسی حجم", "explanationFa": "مجموع حجم پوشه /backups را به‌صورت خوانا محاسبه می‌کند." }
+      ]
+    }
+  ],
+  "relatedCommands": ["htop", "free", "df", "tail"]
+}

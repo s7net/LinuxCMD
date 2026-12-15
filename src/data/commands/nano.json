@@ -1,0 +1,43 @@
+{
+  "name": "nano",
+  "categorySlugs": ["nano-text-editor", "text-processing"],
+  "tldrFa": "ویرایشگر متن ساده و کاربرپسند ترمینال با راهنمای کلیدهای میانبر در پایین صفحه",
+  "descriptionFa": "دستور nano ساده‌ترین ویرایشگر متنی در ترمینال لینوکس است و برخلاف vim نیازی به حفظ کردن حالت‌ها ندارد؛ بلافاصله می‌توانید تایپ کنید، با Ctrl+O ذخیره کنید و با Ctrl+X خارج شوید.",
+  "syntax": "nano [OPTIONS] [FILE]",
+  "dangerLevel": "safe",
+  "keywords": ["نانو", "ویرایشگر", "ادیتور", "ساده", "متن", "nano", "editor", "text"],
+  "flags": [
+    { "flag": "-l, --linenumbers", "descriptionFa": "نمایش شماره خطوط در کنار متن هنگام ویرایش", "isCommon": true },
+    { "flag": "-B, --backup", "descriptionFa": "ساخت خودکار یک فایل پشتیبان (~) قبل از ذخیره تغییرات", "isCommon": true },
+    { "flag": "-w, --nowrap", "descriptionFa": "جلوگیری از شکستن خودکار خطوط طولانی (بسیار مهم برای فایل‌های تنظیمات)", "isCommon": true },
+    { "flag": "-v, --view", "descriptionFa": "باز کردن فایل در حالت فقط‌خواندنی بدون اجازه تغییر", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "nano-edit-env",
+      "titleFa": "ویرایش فایل .env با نمایش شماره خطوط",
+      "scenarioFa": "می‌خواهید متغیرهای محیطی پروژه را سریع ویرایش کنید و شماره خطوط را هم ببینید.",
+      "code": "nano -l .env",
+      "outputSample": "GNU nano 7.2 — .env [Ctrl+O Save | Ctrl+X Exit]",
+      "tokens": [
+        { "part": "nano", "role": "command", "titleFa": "ویرایشگر Nano", "explanationFa": "محیط ویرایش ساده ترمینال را باز می‌کند." },
+        { "part": "-l", "role": "flag", "titleFa": "نمایش شماره خط", "explanationFa": "در ستون کناری شماره هر خط را نشان می‌دهد." },
+        { "part": ".env", "role": "argument", "titleFa": "فایل هدف", "explanationFa": "فایل مخفی تنظیمات محیطی پروژه." }
+      ]
+    },
+    {
+      "id": "nano-config-backup",
+      "titleFa": "ویرایش ایمن فایل سیستمی با بکاپ خودکار",
+      "scenarioFa": "قصد ویرایش /etc/hosts را دارید و می‌خواهید قبل از ذخیره، نسخه پشتیبان ساخته شود و خطوط نشکنند.",
+      "code": "sudo nano -Bw /etc/hosts",
+      "outputSample": "GNU nano 7.2 — /etc/hosts (backup enabled, nowrap)",
+      "tokens": [
+        { "part": "sudo", "role": "command", "titleFa": "دسترسی مدیر", "explanationFa": "مجوز نوشتن در فایل سیستمی را فراهم می‌کند." },
+        { "part": "nano", "role": "command", "titleFa": "ویرایشگر Nano", "explanationFa": "فایل را برای ویرایش باز می‌کند." },
+        { "part": "-Bw", "role": "flag", "titleFa": "بکاپ و عدم شکست خط", "explanationFa": "فلگ -B بکاپ می‌گیرد و -w مانع شکستن خطوط طولانی تنظیمات می‌شود." },
+        { "part": "/etc/hosts", "role": "argument", "titleFa": "فایل هدف", "explanationFa": "فایل نگاشت نام میزبان به IP." }
+      ]
+    }
+  ],
+  "relatedCommands": ["vim", "cat", "less", "echo"]
+}

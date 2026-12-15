@@ -1,0 +1,48 @@
+{
+  "name": "docker",
+  "categorySlugs": ["system-control", "one-liners"],
+  "tldrFa": "ساخت، اجرا و مدیریت کانتینرها و ایمیج‌های ایزوله در سرور و محیط توسعه",
+  "descriptionFa": "دستور docker ابزار اصلی دنیای کانتینرسازی است که به شما اجازه می‌دهد هر برنامه را همراه با کتابخانه‌ها و تنظیماتش در یک محیط ایزوله و قابل حمل اجرا کنید تا دقیقاً روی سیستم شما و سرور پروداکشن یکسان کار کند.",
+  "syntax": "docker [COMMAND] [OPTIONS]",
+  "dangerLevel": "caution",
+  "keywords": ["داکر", "کانتینر", "ایمیج", "دیپلوی", "دواپس", "docker", "container", "image", "devops"],
+  "flags": [
+    { "flag": "ps -a", "descriptionFa": "نمایش تمام کانتینرها (چه در حال اجرا و چه متوقف‌شده)", "isCommon": true },
+    { "flag": "run -d -p", "descriptionFa": "اجرای کانتینر در پس‌زمینه (-d) همراه با اتصال پورت (-p host:container)", "isCommon": true },
+    { "flag": "logs -f", "descriptionFa": "مشاهده لحظه‌ای خروجی و لاگ‌های یک کانتینر در حال اجرا", "isCommon": true },
+    { "flag": "exec -it", "descriptionFa": "باز کردن ترمینال تعاملی داخل یک کانتینر در حال اجرا", "isCommon": true },
+    { "flag": "system prune", "descriptionFa": "پاک‌سازی کانتینرهای متوقف‌شده، کش و ایمیج‌های بدون استفاده", "isCommon": false }
+  ],
+  "examples": [
+    {
+      "id": "docker-run-nginx",
+      "titleFa": "اجرای کانتینر Nginx در پس‌زمینه روی پورت 8080",
+      "scenarioFa": "می‌خواهید سریع یک وب‌سرور Nginx بالا بیاورید و روی پورت 8080 سیستم خودتان تست کنید.",
+      "code": "docker run -d --name web -p 8080:80 nginx:alpine",
+      "outputSample": "9f8c2a1b4d7e6f01a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5",
+      "tokens": [
+        { "part": "docker", "role": "command", "titleFa": "کلاینت داکر", "explanationFa": "دستور مدیریت کانتینرها را به سرویس داکر ارسال می‌کند." },
+        { "part": "run", "role": "argument", "titleFa": "ساخت و اجرا", "explanationFa": "یک کانتینر جدید از ایمیج مشخص‌شده می‌سازد و اجرا می‌کند." },
+        { "part": "-d", "role": "flag", "titleFa": "حالت پس‌زمینه (Detached)", "explanationFa": "کانتینر را در پس‌زمینه اجرا می‌کند تا ترمینال آزاد بماند." },
+        { "part": "--name web", "role": "flag", "titleFa": "نام کانتینر", "explanationFa": "نام دلخواه web را برای مدیریت ساده‌تر روی کانتینر می‌گذارد." },
+        { "part": "-p 8080:80", "role": "flag", "titleFa": "اتصال پورت", "explanationFa": "پورت 8080 سیستم میزبان را به پورت 80 داخل کانتینر وصل می‌کند." },
+        { "part": "nginx:alpine", "role": "argument", "titleFa": "نام ایمیج و تگ", "explanationFa": "نسخه سبک Alpine وب‌سرور Nginx را اجرا می‌کند." }
+      ]
+    },
+    {
+      "id": "docker-exec-shell",
+      "titleFa": "ورود به شل داخل کانتینر در حال اجرا",
+      "scenarioFa": "می‌خواهید فایل‌های تنظیمات داخل کانتینر web را مستقیماً بررسی و دیباگ کنید.",
+      "code": "docker exec -it web sh",
+      "outputSample": "/ # ls /etc/nginx\nconf.d  nginx.conf",
+      "tokens": [
+        { "part": "docker", "role": "command", "titleFa": "کلاینت داکر", "explanationFa": "دستور را روی کانتینر هدف اجرا می‌کند." },
+        { "part": "exec", "role": "argument", "titleFa": "اجرا داخل کانتینر", "explanationFa": "یک دستور جدید داخل کانتینر در حال اجرا راه‌اندازی می‌کند." },
+        { "part": "-it", "role": "flag", "titleFa": "ترمینال تعاملی", "explanationFa": "ورودی استاندارد (-i) و ترمینال مجازی (-t) را برای تایپ مستقیم وصل می‌کند." },
+        { "part": "web", "role": "argument", "titleFa": "نام کانتینر", "explanationFa": "کانتینری که قصد ورود به آن را دارید." },
+        { "part": "sh", "role": "argument", "titleFa": "شل مقصد", "explanationFa": "پوسته sh را داخل کانتینر باز می‌کند (در ایمیج‌های Debian/Ubuntu می‌توانید bash بزنید)." }
+      ]
+    }
+  ],
+  "relatedCommands": ["systemctl", "ps", "ss", "journalctl"]
+}

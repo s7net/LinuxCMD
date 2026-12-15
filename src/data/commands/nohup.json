@@ -1,0 +1,42 @@
+{
+  "name": "nohup",
+  "categorySlugs": ["system-control", "shell-scripting", "ssh"],
+  "tldrFa": "اجرای مداوم یک دستور در پس‌زمینه طوری که با بستن ترمینال یا قطع SSH متوقف نشود",
+  "descriptionFa": "به طور پیش‌فرض وقتی پنجره ترمینال یا اتصال SSH را می‌بندید، سیگنال SIGHUP به برنامه‌های در حال اجرا فرستاده می‌شود و متوقف می‌شوند. دستور nohup (No Hang Up) این سیگنال را نادیده می‌گیرد تا برنامه حتی پس از خروج شما به کارش ادامه دهد.",
+  "syntax": "nohup COMMAND [ARGS...] &",
+  "dangerLevel": "safe",
+  "keywords": ["پس‌زمینه", "بک‌گراند", "قطع نشود", "اجرا", "سرور", "nohup", "background", "daemon", "sighup"],
+  "flags": [
+    { "flag": "&", "descriptionFa": "فرستادن دستور به پس‌زمینه تا ترمینال فوراً آزاد شود", "isCommon": true },
+    { "flag": "> output.log 2>&1", "descriptionFa": "هدایت خروجی استاندارد و خطاها به فایل دلخواه به‌جای فایل پیش‌فرض nohup.out", "isCommon": true }
+  ],
+  "examples": [
+    {
+      "id": "nohup-python-server",
+      "titleFa": "اجرای اسکریپت در پس‌زمینه بدون وابستگی به ترمینال",
+      "scenarioFa": "می‌خواهید یک اسکریپت پردازش داده را روی سرور اجرا کنید و بلافاصله از SSH خارج شوید.",
+      "code": "nohup python3 worker.py > worker.log 2>&1 &",
+      "outputSample": "[1] 24918",
+      "tokens": [
+        { "part": "nohup", "role": "command", "titleFa": "مقاوم در برابر قطع ترمینال", "explanationFa": "سیگنال SIGHUP هنگام بسته شدن ترمینال را مسدود می‌کند." },
+        { "part": "python3 worker.py", "role": "argument", "titleFa": "دستور اصلی", "explanationFa": "برنامه‌ای که می‌خواهید در پس‌زمینه زنده بماند." },
+        { "part": "> worker.log", "role": "operator", "titleFa": "ذخیره خروجی", "explanationFa": "به‌جای nohup.out خروجی را داخل worker.log می‌نویسد." },
+        { "part": "2>&1", "role": "operator", "titleFa": "ادغام خطاها", "explanationFa": "پیام‌های خطا (stderr) را هم داخل همان فایل لاگ می‌فرستد." },
+        { "part": "&", "role": "operator", "titleFa": "اجرا در پس‌زمینه", "explanationFa": "برنامه را در بک‌گراند اجرا و PID آن را برمی‌گرداند." }
+      ]
+    },
+    {
+      "id": "nohup-backup-script",
+      "titleFa": "اجرای بکاپ شبانه بدون نگرانی از قطع اتصال",
+      "scenarioFa": "یک اسکریپت بکاپ طولانی دارید و می‌خواهید خروجی‌اش در فایل پیش‌فرض nohup.out ذخیره شود.",
+      "code": "nohup ./backup.sh &",
+      "outputSample": "nohup: ignoring input and appending output to 'nohup.out'",
+      "tokens": [
+        { "part": "nohup", "role": "command", "titleFa": "اجرای پایدار", "explanationFa": "مانع متوقف شدن اسکریپت هنگام بسته شدن ترمینال می‌شود." },
+        { "part": "./backup.sh", "role": "argument", "titleFa": "اسکریپت بکاپ", "explanationFa": "اسکریپت هدف که در پس‌زمینه اجرا می‌شود." },
+        { "part": "&", "role": "operator", "titleFa": "پس‌زمینه", "explanationFa": "کنترل ترمینال را بلافاصله به شما برمی‌گرداند." }
+      ]
+    }
+  ],
+  "relatedCommands": ["tmux", "ps", "kill", "systemctl"]
+}
