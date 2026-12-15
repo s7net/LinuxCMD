@@ -25,6 +25,7 @@ import { SpotlightCard } from "@/components/home/SpotlightCard";
 import { HomeFaqAccordion } from "@/components/home/HomeFaqAccordion";
 import { LinuxStorySection } from "@/components/home/LinuxStorySection";
 import { PackageManagersGuide } from "@/components/tools/PackageManagersGuide";
+import { TextReveal } from "@/components/ui/text-reveal";
 import { cn, toFarsiDigits } from "@/lib/utils";
 
 const BEGINNER_EXAMPLES = [
@@ -168,14 +169,22 @@ export function HomeShowcase({
                 <span>مرجع فارسی و ترمینال تعاملی لینوکس</span>
               </div>
 
-              <h1 className="text-3xl font-black leading-[1.3] text-fg sm:text-4xl lg:text-[46px]">
-                <span className="block bg-gradient-to-l from-fg via-fg to-fg-secondary bg-clip-text text-transparent">
-                  دستورات لینوکس را
-                </span>
-                <span className="mt-1 block text-fg-muted">
-                  بفهمید، نه اینکه حفظ کنید.
-                </span>
-              </h1>
+              <TextReveal
+                as="h1"
+                staggerMs={120}
+                className="text-3xl font-black leading-[1.3] text-fg sm:text-4xl lg:text-[46px]"
+                lines={[
+                  {
+                    text: "دستورات لینوکس را",
+                    className:
+                      "bg-gradient-to-l from-fg via-fg to-fg-secondary bg-clip-text text-transparent",
+                  },
+                  {
+                    text: "بفهمید، نه اینکه حفظ کنید.",
+                    className: "mt-1 text-fg-muted",
+                  },
+                ]}
+              />
 
               <p className="max-w-lg text-sm leading-[1.9] text-fg-secondary sm:text-[15px]">
                 هر دستور را بخش‌به‌بخش به فارسی ساده کالبدشکافی کنید و همان
