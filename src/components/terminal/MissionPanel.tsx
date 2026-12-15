@@ -3,17 +3,14 @@
 import { useState } from "react";
 import {
   ArrowLeft,
-  CheckCircle2,
+  Check,
   Lightbulb,
   RotateCcw,
-  Target,
   Trophy,
 } from "lucide-react";
 import type { ScenarioDoc } from "@/types/schema";
-import { DifficultyTag } from "@/components/ui/DifficultyTag";
-import { InlineCode } from "@/components/ui/InlineCode";
 import { renderBidiText } from "@/components/ui/Latin";
-import { cn, toPersianDigits } from "@/lib/utils";
+import { cn, toFarsiDigits } from "@/lib/utils";
 
 export interface MissionPanelProps {
   scenario: ScenarioDoc;
@@ -66,149 +63,139 @@ export function MissionPanel({
   return (
     <div
       className={cn(
-        "flex flex-col gap-5 rounded-[16px] border border-hairline bg-surface p-5",
+        "flex flex-col justify-between bg-surface p-6",
         className
       )}
     >
-      {/* Header */}
-      <div className="space-y-3 border-b border-hairline pb-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-3">
-            <DifficultyTag level={scenario.difficulty} />
-            <bdi
-              dir="ltr"
-              className="font-mono text-xs tabular-nums text-fg-muted"
-            >
-              +{scenario.xpReward} XP
-            </bdi>
+      <div className="space-y-6">
+        {/* Clean Top Step Bar + Single Reset Action */}
+        <div className="flex items-center justify-between gap-3 border-b border-hairline pb-4">
+          <div className="flex items-center gap-1.5">
+            {scenario.steps.map((s, idx) => {
+              const isDone = completedStepNumbers.includes(s.stepNumber);
+              const isCurrent = idx === currentStepIndex;
+              return (
+                <button
+                  key={s.stepNumber}
+                  type="button"
+                  onClick={() => handleStepSwitch(idx)}
+                  aria-label={`مرحله ${toFarsiDigits(s.stepNumber)}`}
+                  className={cn(
+                    "focus-ring-geist inline-flex h-7 min-w-7 cursor-pointer items-center justify-center rounded-[2px] border px-2 text-xs font-semibold tabular-nums transition-colors duration-150",
+                    isCurrent
+                      ? "border-fg bg-fg text-canvas"
+                      : isDone
+                        ? "border-hairline-strong bg-raised text-fg"
+                        : "border-hairline bg-canvas-alt text-fg-muted hover:text-fg"
+                  )}
+                >
+                  {isDone && !isCurrent ? (
+                    <Check className="h-3.5 w-3.5" strokeWidth={2.2} />
+                  ) : (
+                    toFarsiDigits(s.stepNumber)
+                  )}
+                </button>
+              );
+            })}
           </div>
 
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] border border-hairline bg-raised px-2.5 text-xs font-medium text-fg-secondary transition-colors duration-150 hover:text-fg"
+            title="شروع مجدد ماموریت"
+            className="focus-ring-geist inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[2px] px-2 text-xs text-fg-muted transition-colors duration-150 hover:bg-raised hover:text-fg"
           >
-            <RotateCcw className="h-4 w-4 text-fg-muted" strokeWidth={1.5} />
+            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.6} />
             <span>شروع مجدد</span>
           </button>
         </div>
 
-        <h1 className="text-lg font-medium text-fg sm:text-xl">
-          {renderBidiText(scenario.titleFa)}
-        </h1>
-
-        <div className="flex flex-wrap items-center gap-1.5">
-          {scenario.taughtCommands.map((cmd) => (
-            <InlineCode key={cmd} className="text-xs">
-              {cmd}
-            </InlineCode>
-          ))}
-        </div>
-      </div>
-
-      {/* Step Selector */}
-      <div className="flex flex-wrap items-center gap-2">
-        {scenario.steps.map((s, idx) => {
-          const isDone = completedStepNumbers.includes(s.stepNumber);
-          const isCurrent = idx === currentStepIndex;
-          return (
-            <button
-              key={s.stepNumber}
-              type="button"
-              onClick={() => handleStepSwitch(idx)}
-              className={cn(
-                "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] border px-3 text-xs font-medium transition-colors duration-150",
-                isCurrent
-                  ? "border-accent/50 bg-raised text-fg"
-                  : isDone
-                    ? "border-hairline bg-surface text-accent"
-                    : "border-hairline bg-surface text-fg-muted hover:text-fg-secondary"
-              )}
-            >
-              {isDone && <CheckCircle2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />}
-              <span>مرحله {toPersianDigits(s.stepNumber)}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Current Step Lesson */}
-      <div className="space-y-3">
-        <h2 className="text-base font-medium text-fg">
-          {renderBidiText(step.titleFa)}
-        </h2>
-        <p className="text-sm leading-[1.8] text-fg-secondary">
-          {renderBidiText(step.lessonFa)}
-        </p>
-
-        {/* Task Target Box */}
-        <div className="rounded-[12px] border border-hairline border-s-2 border-s-accent bg-raised/60 p-4">
-          <div className="mb-1.5 flex items-center gap-2 text-xs font-medium text-fg">
-            <Target className="h-4 w-4 text-accent" strokeWidth={1.5} />
-            <span>ماموریت این مرحله</span>
-          </div>
-          <p className="text-sm leading-[1.8] text-fg">
-            {renderBidiText(step.taskFa)}
-          </p>
-        </div>
-      </div>
-
-      {/* Progressive Hints */}
-      <div className="space-y-2">
-        {revealedHintsCount < step.hintsFa.length && !isCurrentStepDone && (
-          <button
-            type="button"
-            onClick={() => setRevealedHintsCount((c) => c + 1)}
-            className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-[8px] border border-hairline bg-raised px-3 text-xs font-medium text-fg-secondary transition-colors duration-150 hover:text-fg"
-          >
-            <Lightbulb className="h-4 w-4 text-fg-muted" strokeWidth={1.5} />
-            <span>
-              {revealedHintsCount === 0
-                ? "نمایش راهنمایی"
-                : "راهنمایی بعدی"}
+        {/* Calm Lesson Content (No Boxes-in-Boxes) */}
+        <div className="space-y-4">
+          <div className="space-y-1">
+            <span className="text-[11px] font-medium text-fg-muted tabular-nums">
+              مرحله {toFarsiDigits(step.stepNumber)} از{" "}
+              {toFarsiDigits(scenario.steps.length)}
             </span>
-          </button>
-        )}
+            <h1 className="text-lg font-bold leading-[1.45] text-fg">
+              {renderBidiText(step.titleFa)}
+            </h1>
+          </div>
 
-        {revealedHintsCount > 0 && (
-          <div className="space-y-2">
-            {step.hintsFa.slice(0, revealedHintsCount).map((hint, idx) => (
-              <div
-                key={idx}
-                className="rounded-[10px] border border-hairline bg-raised/50 p-3 text-xs leading-[1.7] text-fg-secondary"
-              >
-                <span className="font-medium text-fg">
-                  راهنمایی {toPersianDigits(idx + 1)}:{" "}
-                </span>
-                {renderBidiText(hint)}
+          <p className="text-sm leading-[1.9] text-fg-secondary">
+            {renderBidiText(step.lessonFa)}
+          </p>
+
+          {/* Clean Hairline Task Callout (Zero nested card) */}
+          <div className="border-s-2 border-fg py-1 ps-3.5">
+            <div className="text-[11px] font-semibold text-fg-muted">
+              کار شما در این مرحله:
+            </div>
+            <p className="mt-1 text-sm font-medium leading-[1.85] text-fg">
+              {renderBidiText(step.taskFa)}
+            </p>
+          </div>
+        </div>
+
+        {/* Progressive Hints */}
+        {!isCurrentStepDone && (
+          <div className="space-y-2.5 pt-1">
+            {revealedHintsCount > 0 && (
+              <div className="space-y-2">
+                {step.hintsFa.slice(0, revealedHintsCount).map((hint, idx) => (
+                  <p
+                    key={idx}
+                    className="rounded-md bg-canvas-alt px-3.5 py-2.5 text-xs leading-[1.85] text-fg-secondary"
+                  >
+                    <span className="font-semibold text-fg">
+                      راهنمایی {toFarsiDigits(idx + 1)}:{" "}
+                    </span>
+                    {renderBidiText(hint)}
+                  </p>
+                ))}
               </div>
-            ))}
+            )}
+
+            {revealedHintsCount < step.hintsFa.length && (
+              <button
+                type="button"
+                onClick={() => setRevealedHintsCount((c) => c + 1)}
+                className="focus-ring-geist inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-fg-muted transition-colors duration-150 hover:text-fg"
+              >
+                <Lightbulb className="h-3.5 w-3.5" strokeWidth={1.6} />
+                <span>
+                  {revealedHintsCount === 0
+                    ? "نیاز به راهنمایی دارید؟"
+                    : "نمایش راهنمایی بعدی"}
+                </span>
+              </button>
+            )}
           </div>
         )}
       </div>
 
-      {/* Success Banner */}
+      {/* Clean Success Banner at Bottom */}
       {isCurrentStepDone && (
-        <div className="space-y-3 rounded-[12px] border border-accent/35 bg-accent/10 p-4">
+        <div className="mt-6 space-y-3 border-t border-hairline pt-5">
           <div className="flex items-start gap-2.5">
             {allStepsCompleted && isLastStep ? (
               <Trophy
-                className="mt-0.5 h-4 w-4 shrink-0 text-accent"
-                strokeWidth={1.5}
+                className="mt-0.5 h-4 w-4 shrink-0 text-fg"
+                strokeWidth={1.8}
               />
             ) : (
-              <CheckCircle2
-                className="mt-0.5 h-4 w-4 shrink-0 text-accent"
-                strokeWidth={1.5}
+              <Check
+                className="mt-0.5 h-4 w-4 shrink-0 text-fg"
+                strokeWidth={2.2}
               />
             )}
             <div className="space-y-1">
-              <p className="text-sm font-medium text-fg">
+              <p className="text-sm font-bold text-fg">
                 {allStepsCompleted && isLastStep
-                  ? "ماموریت تکمیل شد"
-                  : "مرحله با موفقیت حل شد"}
+                  ? "ماموریت با موفقیت تکمیل شد!"
+                  : "درست انجام شد!"}
               </p>
-              <p className="text-xs leading-[1.8] text-fg-secondary">
+              <p className="text-xs leading-[1.85] text-fg-secondary">
                 {renderBidiText(step.successMessageFa)}
               </p>
             </div>
@@ -218,10 +205,10 @@ export function MissionPanel({
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-[8px] bg-fg px-4 text-xs font-medium text-canvas transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.98]"
+              className="focus-ring-geist inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-[2px] bg-fg px-4 text-xs font-bold text-canvas transition-opacity duration-150 hover:opacity-90"
             >
-              <span>مرحله بعد</span>
-              <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
+              <span>رفتن به مرحله بعد</span>
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
             </button>
           )}
         </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FolderTree } from "lucide-react";
 import type { CommandDoc, ScenarioDoc } from "@/types/schema";
 import { createInitialShellState, type ShellState } from "@/lib/vfs/shell-state";
 import type { ExecutionOutcome } from "@/lib/vfs/executor";
@@ -9,6 +10,7 @@ import { TerminalWindow } from "@/components/terminal/TerminalWindow";
 import { FileTreePreview } from "@/components/terminal/FileTreePreview";
 import { MissionPanel } from "@/components/terminal/MissionPanel";
 import { useProgressStore } from "@/store/useProgressStore";
+import { cn } from "@/lib/utils";
 
 export interface ScenarioRunnerProps {
   scenario: ScenarioDoc;
@@ -23,12 +25,13 @@ export function ScenarioRunner({
     createInitialShellState({
       initialVfs: scenario.initialVfs,
       initialCwd: scenario.initialCwd,
-      welcomeMessage: `ماموریت فعال: ${scenario.titleFa} — برای کمک بنویسید: help`,
+      welcomeMessage: `آماده اجرا — دستور مرحله اول را تایپ کنید (برای راهنما: help)`,
     })
   );
 
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [stepJustPassed, setStepJustPassed] = useState(false);
+  const [showFiles, setShowFiles] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   const completedStepsMap = useProgressStore((s) => s.completedSteps);
@@ -82,7 +85,7 @@ export function ScenarioRunner({
       createInitialShellState({
         initialVfs: scenario.initialVfs,
         initialCwd: scenario.initialCwd,
-        welcomeMessage: `ماموریت بازنشانی شد: ${scenario.titleFa}`,
+        welcomeMessage: "محیط ماموریت به حالت اولیه بازنشانی شد.",
       })
     );
     setCurrentStepIndex(0);
@@ -90,9 +93,32 @@ export function ScenarioRunner({
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-12">
-      {/* Right Column (in RTL): Mission Lesson Panel */}
-      <div className="lg:col-span-5">
+    <div className="space-y-3">
+      {/* Quiet Top Meta Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-medium text-fg-secondary">
+          {scenario.titleFa}
+        </span>
+
+        <button
+          type="button"
+          onClick={() => setShowFiles((prev) => !prev)}
+          aria-expanded={showFiles}
+          className={cn(
+            "focus-ring-geist inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[2px] border px-3 text-xs font-medium transition-colors duration-150",
+            showFiles
+              ? "border-fg bg-fg text-canvas"
+              : "border-hairline bg-surface text-fg-secondary hover:border-hairline-strong hover:text-fg"
+          )}
+        >
+          <FolderTree className="h-3.5 w-3.5" strokeWidth={1.75} />
+          <span>{showFiles ? "بستن درخت فایل‌ها" : "نمایش درخت فایل‌ها"}</span>
+        </button>
+      </div>
+
+      {/* ONE Unified Clean Split-Pane Workspace */}
+      <div className="grid overflow-hidden rounded-xl border border-hairline bg-surface lg:min-h-[520px] lg:grid-cols-[380px_1fr]">
+        {/* Right Column (RTL Start): Focused Mission Instructions */}
         <MissionPanel
           scenario={scenario}
           currentStepIndex={currentStepIndex}
@@ -101,24 +127,36 @@ export function ScenarioRunner({
           onSelectStep={handleSelectStep}
           onNextStep={handleNextStep}
           onResetScenario={handleResetScenario}
+          className="border-b border-hairline lg:border-b-0 lg:border-e"
         />
-      </div>
 
-      {/* Left Column (in RTL): Interactive Terminal + Live VFS Tree */}
-      <div className="space-y-4 lg:col-span-7">
-        <TerminalWindow
-          shellState={shellState}
-          onStateChange={setShellState}
-          onCommandExecuted={handleCommandExecuted}
-          onReset={handleResetScenario}
-          commandsDocs={commandsDocs}
-          title={`student@linucmd — ${scenario.id}`}
-        />
-        <FileTreePreview
-          vfs={shellState.vfs}
-          cwd={shellState.cwd}
-          rootDisplayPath="/home/student"
-        />
+        {/* Left Column (RTL End): Spacious Terminal (+ Optional Collapsible File Tree) */}
+        <div
+          className={cn(
+            "grid min-w-0",
+            showFiles && "md:grid-cols-[1fr_210px]"
+          )}
+        >
+          <TerminalWindow
+            shellState={shellState}
+            onStateChange={setShellState}
+            onCommandExecuted={handleCommandExecuted}
+            commandsDocs={commandsDocs}
+            title="student@linucmd — bash"
+            embedded
+            className="min-w-0"
+          />
+
+          {showFiles && (
+            <FileTreePreview
+              vfs={shellState.vfs}
+              cwd={shellState.cwd}
+              rootDisplayPath="/home/student"
+              embedded
+              className="border-t border-hairline md:border-t-0 md:border-s"
+            />
+          )}
+        </div>
       </div>
     </div>
   );
