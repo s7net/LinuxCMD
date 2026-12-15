@@ -263,27 +263,42 @@
 
 @keyframes linucmd-text-shimmer {
   0% {
-    background-position: 100% 50%;
+    background-position: 120% 50%;
   }
   100% {
-    background-position: -100% 50%;
+    background-position: -120% 50%;
   }
 }
 
 .animate-text-shimmer {
   background-image: linear-gradient(
-    90deg,
-    var(--text-muted) 0%,
-    var(--text-muted) 35%,
+    110deg,
+    color-mix(in srgb, var(--text-primary) 35%, transparent) 0%,
+    color-mix(in srgb, var(--text-primary) 35%, transparent) 38%,
     var(--text-primary) 50%,
-    var(--text-muted) 65%,
-    var(--text-muted) 100%
+    color-mix(in srgb, var(--text-primary) 35%, transparent) 62%,
+    color-mix(in srgb, var(--text-primary) 35%, transparent) 100%
   );
-  background-size: 220% 100%;
+  background-size: 260% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: linucmd-text-shimmer 3.2s linear infinite;
+  animation: linucmd-text-shimmer 2.6s ease-in-out infinite;
+}
+
+@keyframes linucmd-cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+.animate-pulse-soft {
+  animation: linucmd-cursor-blink 1s steps(1, end) infinite;
 }
 
 @keyframes linucmd-cursor-blink {
