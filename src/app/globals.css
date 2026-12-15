@@ -399,7 +399,32 @@
 /* Clean A4 Print / PDF Cheatsheet Mode (preserves active site theme) */
 @page {
   size: A4 portrait;
-  margin: 12mm;
+  margin: 14mm 12mm 16mm 12mm;
+
+  @top-left {
+    content: none;
+  }
+  @top-center {
+    content: none;
+  }
+  @top-right {
+    content: none;
+  }
+  @bottom-left {
+    content: "linuxcmd.runs7.ir";
+    font-family: "JetBrains Mono Variable", monospace;
+    font-size: 8.5pt;
+    color: #71717a;
+  }
+  @bottom-center {
+    content: none;
+  }
+  @bottom-right {
+    content: "صفحه " counter(page) " از " counter(pages);
+    font-family: "Vazirmatn Variable", system-ui, sans-serif;
+    font-size: 8.5pt;
+    color: #71717a;
+  }
 }
 
 @media print {

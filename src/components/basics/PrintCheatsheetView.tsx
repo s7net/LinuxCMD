@@ -69,11 +69,11 @@ export function PrintCheatsheetView({ category }: PrintCheatsheetViewProps) {
       </header>
 
       {/* A4 Sections & Clean 2-Column Command Rows */}
-      <div className="space-y-5">
+      <div className="space-y-6">
         {category.sections.map((section, secIdx) => (
           <section key={`${section.headingFa}-${secIdx}`} className="space-y-2">
             {/* Keep section heading attached to at least its first row */}
-            <div className="print-keep-with-next flex items-center justify-between border-b border-hairline pb-1.5">
+            <div className="print-keep-with-next flex items-center justify-between border-b border-line-strong px-3 pb-1.5">
               <div className="flex items-center gap-2">
                 <span
                   dir="ltr"
@@ -90,11 +90,11 @@ export function PrintCheatsheetView({ category }: PrintCheatsheetViewProps) {
               </span>
             </div>
 
-            <div className="divide-y divide-hairline border border-hairline">
+            <div>
               {section.items.map((item, itemIdx) => (
                 <div
                   key={`${item.command}-${itemIdx}`}
-                  className="print-avoid-break grid grid-cols-[1.1fr_1fr] items-center gap-4 bg-surface px-3 py-2"
+                  className="print-avoid-break grid grid-cols-[1.15fr_1fr] items-center gap-4 border-x border-b border-hairline bg-surface px-3 py-2 first:border-t"
                 >
                   {/* Right side: Persian title & concise explanation */}
                   <div className="min-w-0 text-start">
