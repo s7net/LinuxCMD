@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import {
   Check,
   CloudDownload,
-  CloudUpload,
   ExternalLink,
   KeyRound,
   Link2,
   LogOut,
+  RefreshCw,
 } from "lucide-react";
 import { useProgressStore } from "@/store/useProgressStore";
 import {
@@ -319,8 +319,27 @@ export function GitHubSyncCard() {
     }
   }
 
+  function formatSyncTime(iso: string | null): string | null {
+    if (!iso) return null;
+    try {
+      return new Intl.DateTimeFormat("fa-IR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        month: "short",
+        day: "numeric",
+      }).format(new Date(iso));
+    } catch {
+      return null;
+    }
+  }
+
+  const formattedLastSync = formatSyncTime(config?.lastSyncedAt ?? null);
+
   return (
-    <section className="space-y-4 rounded-xl border border-hairline bg-surface p-6">
+    <section
+      id="github-sync"
+      className="scroll-mt-24 space-y-4 rounded-xl border border-hairline bg-surface p-6"
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <h2 className="text-base font-semibold text-fg">
@@ -341,11 +360,37 @@ export function GitHubSyncCard() {
         </div>
 
         {config && (
-          <div className="flex items-center gap-2 rounded-[4px] border border-hairline bg-canvas-alt px-3 py-1.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2 rounded-[4px] border border-hairline bg-canvas-alt px-3 py-1.5 text-xs">
+            <span
+              aria-hidden="true"
+              className={
+                busy
+                  ? "h-2 w-2 animate-pulse rounded-full bg-amber-400"
+                  : config.lastSyncedAt
+                    ? "h-2 w-2 rounded-full bg-emerald-500"
+                    : "h-2 w-2 rounded-full bg-amber-400"
+              }
+            />
+            <span className="font-medium text-fg">
+              {busy
+                ? "در حال همگام‌سازی..."
+                : config.lastSyncedAt
+                  ? "متصل و سینک‌شده"
+                  : "متصل (آماده سینک)"}
+            </span>
+            <span className="text-fg-muted">·</span>
             <GitHubIcon className="h-3.5 w-3.5 text-fg" />
             <span dir="ltr" className="font-mono font-semibold text-fg">
               @{config.username}
             </span>
+            {formattedLastSync && (
+              <>
+                <span className="text-fg-muted">·</span>
+                <span className="text-[11px] text-fg-muted tabular-nums">
+                  آخرین سینک: {formattedLastSync}
+                </span>
+              </>
+            )}
           </div>
         )}
       </div>
@@ -427,8 +472,11 @@ export function GitHubSyncCard() {
             onClick={handlePush}
             className="focus-ring-geist inline-flex h-9 cursor-pointer items-center gap-2 rounded-[4px] bg-fg px-4 text-xs font-bold text-canvas transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
           >
-            <CloudUpload className="h-3.5 w-3.5" strokeWidth={2} />
-            <span>{busy ? "در حال همگام‌سازی..." : "ارسال به گیتهاب (Push)"}</span>
+            <RefreshCw
+              className={busy ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"}
+              strokeWidth={2}
+            />
+            <span>{busy ? "در حال همگام‌سازی..." : "همگام‌سازی با گیتهاب (Sync)"}</span>
           </button>
 
           <button

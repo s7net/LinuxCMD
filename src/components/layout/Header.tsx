@@ -3,10 +3,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bookmark, Github, Menu, Search, X } from "lucide-react";
+import { Bookmark, Github, Menu, RefreshCw, Search, X } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { Latin } from "@/components/ui/Latin";
 import { TuxLogo } from "@/components/ui/TuxLogo";
+import {
+  loadSyncConfig,
+  SYNC_UPDATED_EVENT,
+  type GitHubSyncConfig,
+} from "@/lib/github-gist-sync";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
@@ -23,12 +28,22 @@ export function Header() {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [shortcutLabel, setShortcutLabel] = useState<"⌘K" | "Ctrl+K">("Ctrl+K");
+  const [syncConfig, setSyncConfig] = useState<GitHubSyncConfig | null>(null);
 
   useEffect(() => {
     const isMac =
       typeof navigator !== "undefined" &&
       /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
     setShortcutLabel(isMac ? "⌘K" : "Ctrl+K");
+
+    const refreshSync = () => setSyncConfig(loadSyncConfig());
+    refreshSync();
+    window.addEventListener(SYNC_UPDATED_EVENT, refreshSync);
+    window.addEventListener("storage", refreshSync);
+    return () => {
+      window.removeEventListener(SYNC_UPDATED_EVENT, refreshSync);
+      window.removeEventListener("storage", refreshSync);
+    };
   }, []);
 
   useEffect(() => {
@@ -110,6 +125,46 @@ export function Header() {
                 {shortcutLabel}
               </kbd>
             </button>
+
+            <Link
+              href="/progress#github-sync"
+              aria-label={
+                syncConfig
+                  ? `متصل به گیتهاب (@${syncConfig.username}) — همگام‌سازی`
+                  : "اتصال به گیتهاب و همگام‌سازی پیشرفت"
+              }
+              title={
+                syncConfig
+                  ? `متصل به @${syncConfig.username}${syncConfig.lastSyncedAt ? " · همگام‌سازی‌شده" : ""}`
+                  : "همگام‌سازی با گیتهاب"
+              }
+              className={cn(
+                "focus-ring-geist flex items-center gap-2 border-s border-hairline px-3 text-xs text-fg-secondary transition-colors duration-150 hover:bg-raised hover:text-fg",
+                pathname === "/progress" && "bg-raised text-fg"
+              )}
+            >
+              <span className="relative flex items-center">
+                <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
+                {syncConfig && (
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute -top-0.5 -end-1 h-2 w-2 rounded-full ring-2 ring-canvas",
+                      syncConfig.lastSyncedAt
+                        ? "bg-emerald-500"
+                        : "bg-amber-400"
+                    )}
+                  />
+                )}
+              </span>
+              <span className="hidden lg:inline">
+                {syncConfig
+                  ? syncConfig.lastSyncedAt
+                    ? "سینک‌شده"
+                    : "متصل"
+                  : "سینک"}
+              </span>
+            </Link>
 
             <Link
               href="/progress"

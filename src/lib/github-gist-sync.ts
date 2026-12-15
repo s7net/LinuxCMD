@@ -42,13 +42,16 @@ export function loadSyncConfig(): GitHubSyncConfig | null {
   }
 }
 
+export const SYNC_UPDATED_EVENT = "linuxcmd:sync-updated";
+
 export function saveSyncConfig(config: GitHubSyncConfig | null): void {
   if (typeof window === "undefined") return;
   if (!config) {
     window.localStorage.removeItem(SYNC_STORAGE_KEY);
-    return;
+  } else {
+    window.localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(config));
   }
-  window.localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(config));
+  window.dispatchEvent(new CustomEvent(SYNC_UPDATED_EVENT));
 }
 
 function ghHeaders(token: string): HeadersInit {
