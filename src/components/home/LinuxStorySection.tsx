@@ -1,12 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import {
+  Code2,
+  GitBranch,
+  Globe,
+  Mail,
+  Package,
+  Rocket,
+} from "lucide-react";
 import { renderBidiText } from "@/components/ui/Latin";
 import { cn, toFarsiDigits } from "@/lib/utils";
 
 const CHAPTERS = [
   {
     year: "1983",
+    icon: Code2,
     subtitle: "ریشه‌های آزادی نرم‌افزار",
     titleFa: "رویای ریچارد استالمن و پروژه GNU",
     bodyFa:
@@ -14,6 +23,7 @@ const CHAPTERS = [
   },
   {
     year: "1991",
+    icon: Mail,
     subtitle: "جرقه‌ای در هلسینکی",
     titleFa: "ایمیل دانشجویی لینوس توروالدز و نام Linux",
     bodyFa:
@@ -21,6 +31,7 @@ const CHAPTERS = [
   },
   {
     year: "1992",
+    icon: Globe,
     subtitle: "مدل توسعه متن‌باز",
     titleFa: "انتشار با مجوز GPL و همکاری جهانی",
     bodyFa:
@@ -28,6 +39,7 @@ const CHAPTERS = [
   },
   {
     year: "1993–1996",
+    icon: Package,
     subtitle: "توزیع‌ها و نماد پنگوئن",
     titleFa: "تولد Debian، Red Hat و پنگوئن تاکس (Tux)",
     bodyFa:
@@ -35,6 +47,7 @@ const CHAPTERS = [
   },
   {
     year: "2005–2008",
+    icon: GitBranch,
     subtitle: "تغییر دنیای نرم‌افزار",
     titleFa: "تولد Git برای کرنل و انفجار Android",
     bodyFa:
@@ -42,6 +55,7 @@ const CHAPTERS = [
   },
   {
     year: "امروز",
+    icon: Rocket,
     subtitle: "از کلود تا مریخ",
     titleFa: "ستون فقرات اینترنت، هوش مصنوعی و فضا",
     bodyFa:
@@ -172,24 +186,25 @@ export function LinuxStorySection() {
       </blockquote>
 
       {/* Scroll-Driven Top-to-Bottom Vertical Timeline */}
-      <div ref={timelineRef} className="relative ps-9 sm:ps-12">
+      <div ref={timelineRef} className="relative ps-12 sm:ps-16">
         {/* Static Background Spine */}
         <div
           aria-hidden="true"
-          className="absolute top-3 bottom-3 start-3.5 w-[2px] bg-hairline sm:start-4"
+          className="absolute top-4 bottom-4 start-4 w-[2px] bg-hairline sm:start-5"
         />
 
         {/* Animated Scroll-Filled Progress Spine */}
         <div
           aria-hidden="true"
           style={{ height: `${fillPercent}%` }}
-          className="absolute top-3 start-3.5 w-[2px] bg-fg transition-[height] duration-100 ease-out sm:start-4"
+          className="absolute top-4 start-4 w-[2px] bg-fg transition-[height] duration-100 ease-out sm:start-5"
         />
 
         <div className="space-y-8">
           {CHAPTERS.map((chapter, idx) => {
             const isReached = idx <= reachedIndex;
             const isCurrent = idx === reachedIndex;
+            const Icon = chapter.icon;
 
             return (
               <article
@@ -199,17 +214,19 @@ export function LinuxStorySection() {
                 }}
                 className="relative"
               >
-                {/* Node Marker on the Spine */}
+                {/* Icon Node Marker on the Spine */}
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "absolute top-6 -start-[29px] flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 transition-all duration-300 sm:-start-[39px]",
+                    "absolute top-5 -start-[47px] flex h-8 w-8 items-center justify-center rounded-full border-2 transition-all duration-300 sm:-start-[59px] sm:h-9 sm:w-9",
                     isReached
-                      ? "border-fg bg-fg scale-110"
-                      : "border-hairline-strong bg-canvas",
+                      ? "scale-105 border-fg bg-fg text-canvas"
+                      : "border-hairline-strong bg-canvas text-fg-muted",
                     isCurrent && "ring-4 ring-fg/15"
                   )}
-                />
+                >
+                  <Icon className="h-4 w-4" strokeWidth={1.8} />
+                </span>
 
                 {/* Chapter Card (Reveals & Sharpens as You Scroll) */}
                 <div
