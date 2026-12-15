@@ -171,7 +171,8 @@ export function HomeShowcase({
 
               <TextReveal
                 as="h1"
-                staggerMs={120}
+                initialDelayMs={120}
+                staggerMs={220}
                 className="text-3xl font-black leading-[1.3] text-fg sm:text-4xl lg:text-[46px]"
                 lines={[
                   {
