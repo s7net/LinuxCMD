@@ -38,7 +38,7 @@ export function renderBidiText(text: string): ReactNode[] {
   return parts.map((segment, index) => {
     if (index % 2 === 1 && /[A-Za-z]/.test(segment)) {
       return (
-        <Latin key={index} className="font-medium text-fg">
+        <Latin key={index} className="font-medium text-inherit">
           {segment}
         </Latin>
       );
