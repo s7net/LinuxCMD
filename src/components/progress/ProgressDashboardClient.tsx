@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { CommandDoc, ScenarioDoc } from "@/types/schema";
 import { useProgressStore } from "@/store/useProgressStore";
+import { GitHubSyncCard } from "@/components/progress/GitHubSyncCard";
 import { toFarsiDigits } from "@/lib/utils";
 
 export interface ProgressDashboardClientProps {
@@ -230,6 +231,9 @@ export function ProgressDashboardClient({
           </div>
         )}
       </section>
+
+      {/* Cloud Sync (GitHub Gist + Quick Transfer Link) */}
+      <GitHubSyncCard />
 
       {/* Backup & Restore */}
       <section className="space-y-4 rounded-xl border border-hairline bg-surface p-6">

@@ -1,0 +1,187 @@
+export const GIST_FILENAME = "linuxcmd-progress.json";
+const GIST_DESCRIPTION = "LinuxCMD — ذخیره پیشرفت یادگیری لینوکس";
+const SYNC_STORAGE_KEY = "linuxcmd-github-sync-v1";
+
+export interface GitHubSyncConfig {
+  token: string;
+  username: string;
+  gistId: string | null;
+  gistUrl: string | null;
+  lastSyncedAt: string | null;
+}
+
+interface GitHubUserResponse {
+  login?: string;
+}
+
+interface GitHubGistItem {
+  id: string;
+  html_url?: string;
+  files?: Record<string, { filename?: string; content?: string }>;
+}
+
+export function loadSyncConfig(): GitHubSyncConfig | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(SYNC_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return null;
+    const obj = parsed as Partial<GitHubSyncConfig>;
+    if (typeof obj.token !== "string" || !obj.token) return null;
+    return {
+      token: obj.token,
+      username: typeof obj.username === "string" ? obj.username : "github",
+      gistId: typeof obj.gistId === "string" ? obj.gistId : null,
+      gistUrl: typeof obj.gistUrl === "string" ? obj.gistUrl : null,
+      lastSyncedAt:
+        typeof obj.lastSyncedAt === "string" ? obj.lastSyncedAt : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveSyncConfig(config: GitHubSyncConfig | null): void {
+  if (typeof window === "undefined") return;
+  if (!config) {
+    window.localStorage.removeItem(SYNC_STORAGE_KEY);
+    return;
+  }
+  window.localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(config));
+}
+
+function ghHeaders(token: string): HeadersInit {
+  return {
+    Authorization: `Bearer ${token}`,
+    Accept: "application/vnd.github+json",
+    "Content-Type": "application/json",
+  };
+}
+
+export async function fetchGitHubUsername(token: string): Promise<string> {
+  const res = await fetch("https://api.github.com/user", {
+    headers: ghHeaders(token),
+  });
+  if (!res.ok) {
+    throw new Error("توکن گیتهاب معتبر نیست یا منقضی شده است.");
+  }
+  const data = (await res.json()) as GitHubUserResponse;
+  return data.login ?? "github";
+}
+
+export async function findLinuxCmdGist(
+  token: string
+): Promise<{ id: string; htmlUrl: string } | null> {
+  const res = await fetch("https://api.github.com/gists?per_page=100", {
+    headers: ghHeaders(token),
+  });
+  if (!res.ok) {
+    throw new Error("خطا در خواندن لیست Gistهای گیتهاب.");
+  }
+  const gists = (await res.json()) as GitHubGistItem[];
+  const found = gists.find((g) => Boolean(g.files && g.files[GIST_FILENAME]));
+  if (!found) return null;
+  return {
+    id: found.id,
+    htmlUrl: found.html_url ?? `https://gist.github.com/${found.id}`,
+  };
+}
+
+export async function pushProgressToGist(
+  token: string,
+  progressJson: string,
+  existingGistId?: string | null
+): Promise<{ gistId: string; gistUrl: string; syncedAt: string }> {
+  let targetId = existingGistId ?? null;
+  if (!targetId) {
+    const found = await findLinuxCmdGist(token);
+    targetId = found?.id ?? null;
+  }
+
+  const endpoint = targetId
+    ? `https://api.github.com/gists/${targetId}`
+    : "https://api.github.com/gists";
+
+  const res = await fetch(endpoint, {
+    method: targetId ? "PATCH" : "POST",
+    headers: ghHeaders(token),
+    body: JSON.stringify({
+      description: GIST_DESCRIPTION,
+      ...(targetId ? {} : { public: false }),
+      files: {
+        [GIST_FILENAME]: {
+          content: progressJson,
+        },
+      },
+    }),
+  });
+
+  if (!res.ok) {
+    throw new Error("ذخیره در GitHub Gist ناموفق بود. دسترسی gist را بررسی کنید.");
+  }
+
+  const data = (await res.json()) as GitHubGistItem;
+  return {
+    gistId: data.id,
+    gistUrl: data.html_url ?? `https://gist.github.com/${data.id}`,
+    syncedAt: new Date().toISOString(),
+  };
+}
+
+export async function pullProgressFromGist(
+  token: string,
+  existingGistId?: string | null
+): Promise<{ content: string; gistId: string; gistUrl: string } | null> {
+  let targetId = existingGistId ?? null;
+  if (!targetId) {
+    const found = await findLinuxCmdGist(token);
+    if (!found) return null;
+    targetId = found.id;
+  }
+
+  const res = await fetch(`https://api.github.com/gists/${targetId}`, {
+    headers: ghHeaders(token),
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    throw new Error("خطا در دریافت فایل از GitHub Gist.");
+  }
+
+  const data = (await res.json()) as GitHubGistItem;
+  const content = data.files?.[GIST_FILENAME]?.content;
+  if (!content) return null;
+
+  return {
+    content,
+    gistId: data.id,
+    gistUrl: data.html_url ?? `https://gist.github.com/${data.id}`,
+  };
+}
+
+/** Encode progress JSON into a URL-safe base64 string for instant device transfer links */
+export function encodeSyncPayload(json: string): string {
+  const bytes = new TextEncoder().encode(json);
+  let binary = "";
+  for (const b of bytes) {
+    binary += String.fromCharCode(b);
+  }
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+export function decodeSyncPayload(encoded: string): string | null {
+  try {
+    const padded = encoded
+      .replace(/-/g, "+")
+      .replace(/_/g, "/")
+      .padEnd(Math.ceil(encoded.length / 4) * 4, "=");
+    const binary = atob(padded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new TextDecoder().decode(bytes);
+  } catch {
+    return null;
+  }
+}

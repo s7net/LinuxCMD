@@ -1,4 +1,4 @@
-const CACHE_NAME = "linuxcmd-offline-v3";
+const CACHE_NAME = "linuxcmd-offline-v4";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -24,8 +24,11 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never intercept Next.js hashed build chunks so deploys never hit stale hashes
-  if (url.pathname.startsWith("/_next/static/")) {
+  // Never intercept Next.js hashed build chunks or Cloudflare Pages Functions (/api/*)
+  if (
+    url.pathname.startsWith("/_next/static/") ||
+    url.pathname.startsWith("/api/")
+  ) {
     return;
   }
 

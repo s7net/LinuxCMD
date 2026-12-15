@@ -521,13 +521,13 @@ export function LearnRoadmap({
                                 borderColor: color,
                                 color: "#ffffff",
                               }
-                            : isCurrentResume
-                              ? {
+                              : isCurrentResume
+                                ? {
                                   borderColor: color,
                                   backgroundColor: color,
                                   boxShadow: `0 0 0 4px color-mix(in srgb, ${color} 22%, transparent)`,
                                 }
-                              : {
+                                : {
                                   borderColor: color,
                                 }
                         }
