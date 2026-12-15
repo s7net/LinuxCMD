@@ -4,9 +4,9 @@ import { ProgressDashboardClient } from "@/components/progress/ProgressDashboard
 import { buildRouteMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildRouteMetadata({
-  title: "نشان‌شده‌ها",
+  title: "پروفایل من",
   description:
-    "مشاهده دستورات نشان‌شده، پیشرفت یادگیری لینوکس و پشتیبان‌گیری از اطلاعات در مرورگر.",
+    "پروفایل یادگیری لینوکس، دستورات نشان‌شده و همگام‌سازی پیشرفت با GitHub Gist.",
   path: "/progress",
 });
 
@@ -18,10 +18,10 @@ export default function ProgressPage() {
     <div className="mx-auto max-w-[1100px] space-y-8 px-4 py-8 sm:px-6 sm:py-10">
       <div className="space-y-1.5">
         <h1 className="text-2xl font-bold leading-[1.4] text-fg sm:text-3xl">
-          پیشرفت و نشان‌شده‌ها
+          پروفایل من
         </h1>
         <p className="max-w-[65ch] text-sm leading-[1.85] text-fg-secondary">
-          دستورات ذخیره‌شده، وضعیت ماموریت‌ها و پشتیبان‌گیری از پیشرفت یادگیری شما
+          پیشرفت یادگیری، دستورات نشان‌شده و همگام‌سازی بین دستگاه‌ها
         </p>
       </div>
 

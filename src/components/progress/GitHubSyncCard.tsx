@@ -11,6 +11,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { useProgressStore } from "@/store/useProgressStore";
+import { TuxLogo } from "@/components/ui/TuxLogo";
 import {
   decodeSyncPayload,
   encodeSyncPayload,
@@ -38,6 +39,7 @@ function GitHubIcon({ className }: { className?: string }) {
 export function GitHubSyncCard() {
   const [config, setConfig] = useState<GitHubSyncConfig | null>(null);
   const [busy, setBusy] = useState(false);
+  const [connectingStage, setConnectingStage] = useState<string | null>(null);
   const [showManualToken, setShowManualToken] = useState(false);
   const [manualToken, setManualToken] = useState("");
   const [copiedLink, setCopiedLink] = useState(false);
@@ -127,7 +129,8 @@ export function GitHubSyncCard() {
 
     void (async () => {
       setBusy(true);
-      setFeedback({ type: "ok", text: "در حال تکمیل اتصال به گیتهاب..." });
+      setConnectingStage("در حال احراز هویت با گیتهاب...");
+      setFeedback(null);
       try {
         const res = await fetch("/api/github-exchange", {
           method: "POST",
@@ -150,13 +153,16 @@ export function GitHubSyncCard() {
         });
       } finally {
         setBusy(false);
+        setConnectingStage(null);
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function finalizeConnection(token: string) {
+    setConnectingStage("در حال دریافت مشخصات حساب گیتهاب...");
     const profile = await fetchGitHubProfile(token);
+    setConnectingStage("در حال بررسی و همگام‌سازی Secret Gist...");
     const existing = await pullProgressFromGist(token);
 
     // 1) If this GitHub account already has a saved Secret Gist, load its data
@@ -203,6 +209,7 @@ export function GitHubSyncCard() {
     const token = manualToken.trim();
     if (!token) return;
     setBusy(true);
+    setConnectingStage("در حال بررسی توکن گیتهاب...");
     setFeedback(null);
     try {
       await finalizeConnection(token);
@@ -215,6 +222,7 @@ export function GitHubSyncCard() {
       });
     } finally {
       setBusy(false);
+      setConnectingStage(null);
     }
   }
 
@@ -341,6 +349,44 @@ export function GitHubSyncCard() {
 
   const formattedLastSync = formatSyncTime(config?.lastSyncedAt ?? null);
 
+  // CONNECTING STATE: Dedicated LinuxCMD ⇄ GitHub animated bridge
+  if (!config && connectingStage) {
+    return (
+      <section
+        id="github-sync"
+        aria-live="polite"
+        className="scroll-mt-24 border border-hairline bg-surface px-6 py-9 text-center"
+      >
+        <div className="mx-auto flex max-w-sm flex-col items-center gap-5">
+          {/* Animated Bridge: LinuxCMD <---[beam]---> GitHub */}
+          <div dir="ltr" className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-[4px] border border-hairline bg-canvas text-fg">
+              <TuxLogo className="h-5 w-5" />
+            </div>
+
+            <div className="relative h-px w-24 overflow-hidden bg-hairline-strong">
+              <span
+                aria-hidden="true"
+                className="animate-sync-beam absolute inset-y-0 start-0 w-7 bg-fg"
+              />
+            </div>
+
+            <div className="flex h-10 w-10 items-center justify-center rounded-[4px] border border-hairline bg-canvas text-fg">
+              <GitHubIcon className="h-5 w-5" />
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <p className="text-xs font-semibold text-fg">{connectingStage}</p>
+            <p dir="ltr" className="font-mono text-[11px] text-fg-muted">
+              LinuxCMD ⇄ GitHub Gist
+            </p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   // DISCONNECTED STATE: Clean centered box with "اتصال به گیتهاب" right in the middle
   if (!config) {
     return (
@@ -351,10 +397,11 @@ export function GitHubSyncCard() {
         <div className="mx-auto flex max-w-sm flex-col items-center gap-4">
           <a
             href="/api/github-login"
+            onClick={() => setConnectingStage("در حال انتقال به صفحه تایید گیتهاب...")}
             className="focus-ring-geist inline-flex h-10 items-center gap-2.5 rounded-[2px] bg-fg px-5 text-xs font-bold text-canvas transition-opacity duration-150 hover:opacity-90"
           >
             <GitHubIcon className="h-4 w-4" />
-            <span>{busy ? "در حال اتصال..." : "اتصال به گیتهاب"}</span>
+            <span>اتصال به گیتهاب</span>
           </a>
 
           <p className="text-xs text-fg-muted">
