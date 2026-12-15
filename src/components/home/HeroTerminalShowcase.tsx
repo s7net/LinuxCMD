@@ -22,12 +22,14 @@ const HERO_DEMO_COMMANDS = [
   "uname -a",
 ] as const;
 
+const INTRO_SCRIPT = ["ls -la", `grep "ERROR" logs/app.log`] as const;
+const TYPE_SPEED_MS = 45;
+
 function containsPersian(text: string): boolean {
   return /[\u0600-\u06FF]/.test(text);
 }
 
 function renderColoredPrompt(promptText: string) {
-  // Format: student@linucmd:~$
   const match = promptText.match(/^([^:]+):(.+)\$$/);
   if (!match) {
     return <span className="font-semibold text-emerald-400">{promptText}</span>;
@@ -88,7 +90,6 @@ function renderColoredCommand(cmd: string) {
 function renderColorizedOutput(text: string) {
   const lines = text.split("\n");
   return lines.map((line, i) => {
-    // ls -l style lines
     const isDir = /^d[rwx-]{9}/.test(line);
     const isExec = /^-[rwx-]{2}x/.test(line);
     const hasError = /\bERROR\b/.test(line);
@@ -109,39 +110,120 @@ function renderColorizedOutput(text: string) {
 }
 
 export function HeroTerminalShowcase({ commands }: HeroTerminalShowcaseProps) {
-  const [shellState, setShellState] = useState<ShellState>(() => {
-    const initial = createInitialShellState({
+  const [shellState, setShellState] = useState<ShellState>(() =>
+    createInitialShellState({
       welcomeMessage:
         "LinuCMD Interactive Shell — دستور دلخواهتان را تایپ کنید (مثلاً: tree، ls -la یا help)",
-    });
-    return executeCommandLine("ls -la", initial, commands).nextState;
-  });
+    })
+  );
 
   const [input, setInput] = useState("");
+  const [inView, setInView] = useState(false);
+  const [introActive, setIntroActive] = useState(true);
+  const [introStep, setIntroStep] = useState(0);
+  const [typedChars, setTypedChars] = useState(0);
+
+  const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
 
+  // Start typewriter animation when terminal enters viewport
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setInView(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.3 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Letter-by-letter typewriter intro (auto-executes real VFS commands)
+  useEffect(() => {
+    if (!inView || !introActive) return;
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced) {
+      setShellState((prev) => {
+        let next = prev;
+        for (const cmd of INTRO_SCRIPT) {
+          next = executeCommandLine(cmd, next, commands).nextState;
+        }
+        return next;
+      });
+      setIntroActive(false);
+      return;
+    }
+
+    if (introStep >= INTRO_SCRIPT.length) {
+      setIntroActive(false);
+      return;
+    }
+
+    const currentCmd = INTRO_SCRIPT[introStep]!;
+    const isTyping = typedChars < currentCmd.length;
+
+    const timer = window.setTimeout(
+      () => {
+        if (isTyping) {
+          setTypedChars((c) => c + 1);
+        } else {
+          setShellState(
+            (prev) => executeCommandLine(currentCmd, prev, commands).nextState
+          );
+          setIntroStep((s) => s + 1);
+          setTypedChars(0);
+        }
+      },
+      isTyping ? TYPE_SPEED_MS : 360
+    );
+
+    return () => window.clearTimeout(timer);
+  }, [commands, inView, introActive, introStep, typedChars]);
+
+  // Auto-scroll terminal body
   useEffect(() => {
     const el = bodyRef.current;
     if (el) {
       el.scrollTop = el.scrollHeight;
     }
-  }, [shellState.entries.length]);
+  }, [shellState.entries.length, typedChars]);
 
   const prompt = formatPrompt(shellState);
+  const activeTypingText =
+    introActive && introStep < INTRO_SCRIPT.length
+      ? INTRO_SCRIPT[introStep]!.slice(0, typedChars)
+      : null;
 
   function runCmd(cmd: string) {
+    setIntroActive(false);
     const outcome = executeCommandLine(cmd, shellState, commands);
     setShellState(outcome.nextState);
     setInput("");
   }
 
   function handleReset() {
-    const initial = createInitialShellState({
-      welcomeMessage: "ترمینال بازنشانی شد. دستور جدیدی امتحان کنید!",
-    });
-    setShellState(executeCommandLine("ls -la", initial, commands).nextState);
+    setShellState(
+      createInitialShellState({
+        welcomeMessage: "ترمینال بازنشانی شد. دستور جدیدی امتحان کنید!",
+      })
+    );
     setInput("");
+    setIntroStep(0);
+    setTypedChars(0);
+    setIntroActive(true);
   }
 
   function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
@@ -153,7 +235,7 @@ export function HeroTerminalShowcase({ commands }: HeroTerminalShowcaseProps) {
   }
 
   return (
-    <div className="mx-auto w-full">
+    <div ref={containerRef} className="mx-auto w-full">
       {/* Outer Translucent Architectural Bezel */}
       <div className="rounded-t-2xl border border-b-0 border-zinc-700/60 bg-zinc-900/50 p-2 pb-0 shadow-[0_-24px_90px_-20px_rgba(255,255,255,0.14)] backdrop-blur-md">
         <div className="overflow-hidden rounded-t-xl border border-b-0 border-zinc-800 bg-[#09090b] text-zinc-100">
@@ -163,7 +245,6 @@ export function HeroTerminalShowcase({ commands }: HeroTerminalShowcaseProps) {
             className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/90 bg-[#111114] px-4 py-2.5"
           >
             <div className="flex items-center gap-3">
-              {/* Subtle Live Session Indicator */}
               <span className="inline-flex items-center gap-2 rounded-[3px] border border-zinc-800 bg-zinc-900/90 px-2.5 py-1 font-mono text-[11px] text-zinc-200">
                 <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]" />
                 <Terminal className="h-3 w-3 text-zinc-400" strokeWidth={1.75} />
@@ -188,7 +269,7 @@ export function HeroTerminalShowcase({ commands }: HeroTerminalShowcaseProps) {
               <button
                 type="button"
                 onClick={handleReset}
-                title="شروع مجدد"
+                title="پخش مجدد و بازنشانی"
                 aria-label="بازنشانی ترمینال"
                 className="focus-ring-geist inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[3px] border border-zinc-800 bg-zinc-900/80 text-zinc-400 transition-colors duration-150 hover:border-zinc-600 hover:text-white"
               >
@@ -209,8 +290,13 @@ export function HeroTerminalShowcase({ commands }: HeroTerminalShowcaseProps) {
           {/* Live Interactive CLI Screen */}
           <div
             ref={bodyRef}
+            role="log"
+            aria-live="polite"
             dir="ltr"
-            onClick={() => inputRef.current?.focus()}
+            onClick={() => {
+              setIntroActive(false);
+              inputRef.current?.focus();
+            }}
             className="h-72 cursor-text overflow-y-auto bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.025),transparent_60%)] px-5 py-4 text-start font-mono text-[13px] leading-6 text-zinc-100 sm:h-80"
           >
             <div className="space-y-1.5">
@@ -262,25 +348,38 @@ export function HeroTerminalShowcase({ commands }: HeroTerminalShowcaseProps) {
                 );
               })}
 
-              {/* Interactive Input Prompt */}
-              <div className="flex items-center gap-2 pt-1">
-                {renderColoredPrompt(prompt)}
-                <input
-                  ref={inputRef}
-                  type="text"
-                  dir="ltr"
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  autoCapitalize="none"
-                  autoComplete="off"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  aria-label="خط فرمان تعاملی صفحه اصلی"
-                  placeholder="تایپ کنید: tree یا grep ERROR logs/app.log"
-                  className="min-w-0 flex-1 bg-transparent font-mono text-[13px] text-white caret-emerald-400 placeholder:font-sans placeholder:text-xs placeholder:text-zinc-500 focus:outline-none"
-                />
-              </div>
+              {/* Typewriter Auto-Typing Line OR Live Interactive Prompt */}
+              {activeTypingText !== null ? (
+                <div className="flex flex-wrap items-baseline gap-2 pt-1">
+                  {renderColoredPrompt(prompt)}
+                  <span className="break-all">
+                    {renderColoredCommand(activeTypingText)}
+                    <span
+                      aria-hidden="true"
+                      className="animate-pulse-soft ms-0.5 inline-block h-[1.1em] w-[0.55em] translate-y-[0.2em] bg-emerald-400"
+                    />
+                  </span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 pt-1">
+                  {renderColoredPrompt(prompt)}
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    dir="ltr"
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    autoCapitalize="none"
+                    autoComplete="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    aria-label="خط فرمان تعاملی صفحه اصلی"
+                    placeholder="تایپ کنید: tree یا help"
+                    className="min-w-0 flex-1 bg-transparent font-mono text-[13px] text-white caret-emerald-400 placeholder:font-sans placeholder:text-xs placeholder:text-zinc-500 focus:outline-none"
+                  />
+                </div>
+              )}
             </div>
           </div>
 
