@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
   { href: "/", label: "خانه", exact: true },
+  { href: "/learn", label: "آموزش", exact: false },
   { href: "/basics", label: "موضوعات", exact: false },
   { href: "/commands", label: "دستورات", exact: false },
   { href: "/playground", label: "آزمایشگاه", exact: false },
