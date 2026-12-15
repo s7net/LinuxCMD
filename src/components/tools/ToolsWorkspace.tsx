@@ -3,9 +3,18 @@
 import { useState } from "react";
 import { ChmodCalculator } from "@/components/tools/ChmodCalculator";
 import { CrontabBuilder } from "@/components/tools/CrontabBuilder";
+import { TarFindBuilder } from "@/components/tools/TarFindBuilder";
+import { RegexGrepTester } from "@/components/tools/RegexGrepTester";
 import { cn } from "@/lib/utils";
 
-type ToolTab = "chmod" | "crontab";
+type ToolTab = "chmod" | "crontab" | "tar-find" | "regex";
+
+const TABS: { id: ToolTab; labelFa: string; code: string }[] = [
+  { id: "chmod", labelFa: "مجوز فایل", code: "chmod" },
+  { id: "crontab", labelFa: "زمان‌بندی", code: "crontab" },
+  { id: "tar-find", labelFa: "آرشیو و جستجو", code: "tar / find" },
+  { id: "regex", labelFa: "تستر الگو", code: "grep" },
+];
 
 export function ToolsWorkspace() {
   const [activeTab, setActiveTab] = useState<ToolTab>("chmod");
@@ -17,49 +26,40 @@ export function ToolsWorkspace() {
         <div
           role="tablist"
           aria-label="انتخاب ابزار"
-          className="inline-flex border border-hairline bg-canvas-alt p-1"
+          className="inline-flex flex-wrap justify-center gap-1 border border-hairline bg-canvas-alt p-1"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "chmod"}
-            onClick={() => setActiveTab("chmod")}
-            className={cn(
-              "focus-ring-geist inline-flex h-8 cursor-pointer items-center gap-2 rounded-[2px] px-4 text-xs transition-colors duration-150",
-              activeTab === "chmod"
-                ? "bg-fg font-semibold text-canvas"
-                : "text-fg-secondary hover:text-fg"
-            )}
-          >
-            <span>مجوز فایل</span>
-            <span dir="ltr" className="font-mono text-[11px] opacity-75">
-              chmod
-            </span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "crontab"}
-            onClick={() => setActiveTab("crontab")}
-            className={cn(
-              "focus-ring-geist inline-flex h-8 cursor-pointer items-center gap-2 rounded-[2px] px-4 text-xs transition-colors duration-150",
-              activeTab === "crontab"
-                ? "bg-fg font-semibold text-canvas"
-                : "text-fg-secondary hover:text-fg"
-            )}
-          >
-            <span>زمان‌بندی خودکار</span>
-            <span dir="ltr" className="font-mono text-[11px] opacity-75">
-              crontab
-            </span>
-          </button>
+          {TABS.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveTab(tab.id)}
+                className={cn(
+                  "focus-ring-geist inline-flex h-8 cursor-pointer items-center gap-2 rounded-[2px] px-3.5 text-xs transition-colors duration-150",
+                  isActive
+                    ? "bg-fg font-semibold text-canvas"
+                    : "text-fg-secondary hover:text-fg"
+                )}
+              >
+                <span>{tab.labelFa}</span>
+                <span dir="ltr" className="font-mono text-[11px] opacity-75">
+                  {tab.code}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* Focused Single-Tool Canvas */}
       <div key={activeTab} className="animate-page-enter">
-        {activeTab === "chmod" ? <ChmodCalculator /> : <CrontabBuilder />}
+        {activeTab === "chmod" && <ChmodCalculator />}
+        {activeTab === "crontab" && <CrontabBuilder />}
+        {activeTab === "tar-find" && <TarFindBuilder />}
+        {activeTab === "regex" && <RegexGrepTester />}
       </div>
     </div>
   );

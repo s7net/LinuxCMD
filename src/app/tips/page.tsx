@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getAllCommands, getAllTips } from "@/lib/data-loader";
 import { TipsExplorer } from "@/components/tips/TipsExplorer";
+import { CommonErrorsSection } from "@/components/tips/CommonErrorsSection";
 import { buildRouteMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildRouteMetadata({
@@ -27,6 +28,7 @@ export default function TipsPage() {
       </div>
 
       <TipsExplorer tips={tips} commands={commands} />
+      <CommonErrorsSection />
     </div>
   );
 }

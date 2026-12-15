@@ -4,6 +4,7 @@ import { toFarsiDigits } from "@/lib/utils";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
 import { Latin, renderBidiText } from "@/components/ui/Latin";
+import { PrintCheatsheetButton } from "@/components/basics/PrintCheatsheetButton";
 
 export interface PageHeaderProps {
   category: CategoryDoc;
@@ -42,16 +43,20 @@ export function PageHeader({ category }: PageHeaderProps) {
           {renderBidiText(category.summaryFa)}
         </p>
 
-        <div className="flex flex-wrap items-center gap-3 text-xs text-fg-muted">
-          <Latin mono>{category.titleEn}</Latin>
-          <span aria-hidden="true">·</span>
-          <span className="tabular-nums">
-            {toFarsiDigits(category.sections.length)} بخش
-          </span>
-          <span aria-hidden="true">·</span>
-          <span className="tabular-nums">
-            {toFarsiDigits(totalCommands)} دستور
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-fg-muted">
+            <Latin mono>{category.titleEn}</Latin>
+            <span aria-hidden="true">·</span>
+            <span className="tabular-nums">
+              {toFarsiDigits(category.sections.length)} بخش
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="tabular-nums">
+              {toFarsiDigits(totalCommands)} دستور
+            </span>
+          </div>
+
+          <PrintCheatsheetButton />
         </div>
       </div>
     </header>

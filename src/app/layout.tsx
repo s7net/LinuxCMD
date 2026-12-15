@@ -10,6 +10,7 @@ import { GlobalSearchModal } from "@/components/layout/GlobalSearchModal";
 import { ScrollRuler } from "@/components/layout/ScrollRuler";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { TopRouteProgress } from "@/components/layout/TopRouteProgress";
+import { ServiceWorkerRegister } from "@/components/layout/ServiceWorkerRegister";
 import {
   SITE_DEFAULT_TITLE,
   SITE_DESCRIPTION,
@@ -105,6 +106,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Header />
           <TopRouteProgress />
           <ScrollRuler />
+          <ServiceWorkerRegister />
           <GlobalSearchModal items={searchItems} />
           <main className="flex flex-1 flex-col">
             <PageTransition>{children}</PageTransition>
