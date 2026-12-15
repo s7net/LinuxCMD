@@ -5,7 +5,7 @@ export interface TuxLogoProps {
 }
 
 /**
- * Minimalist monochrome penguin head side-profile facing Northwest (up-left).
+ * Minimalist monochrome rounded penguin head side-profile facing Northwest (up-left).
  * Uses currentColor so it renders crisp white in dark mode and crisp black in light mode.
  */
 export function TuxLogo({ className }: TuxLogoProps) {
@@ -16,14 +16,12 @@ export function TuxLogo({ className }: TuxLogoProps) {
       aria-hidden="true"
       className={cn("h-5 w-5 shrink-0", className)}
     >
-      <g transform="translate(24, 0) scale(-1, 1)">
-        <path
-          fill="currentColor"
-          fillRule="evenodd"
-          clipRule="evenodd"
-          d="M5.2 20.5c-.2-4.2.5-8.2 2.4-11.2C9.3 6.6 11.9 5 14.8 5.2c1.4.1 2.5.6 3.3 1.3l3.4-1c.4-.1.7.3.4.6l-2.6 3.1c.2.9.1 1.9-.3 2.8-.8 1.8-2.3 3-2.9 4.7-.4 1.2-.5 2.4-.5 3.8H5.2Zm8.9-12.1a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Zm-4.9 9.1c.2-2.7 1.3-4.6 3.4-5.7.5-.3.9.2.6.7-.9 1.5-1.3 3.1-1.3 5H9.2Z"
-        />
-      </g>
+      <path
+        fill="currentColor"
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M13.6 4.2c-3.7 0-6.75 2.45-7.45 5.8L2.6 8.85c-.45-.15-.75.35-.4.68l3.7 3.42c.55 3.65 3.7 6.85 7.7 6.85 4.3 0 7.75-3.5 7.75-7.8S17.9 4.2 13.6 4.2Zm-2.7 4.4a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Zm4.2 8.2c-2.05 0-3.75-1.15-4.35-2.85-.15-.45.3-.85.75-.65 1.1.48 2.35.72 3.6.72 1.2 0 2.3-.22 3.15-.65.45-.22.92.22.7.68-.75 1.65-2.1 2.75-3.85 2.75Z"
+      />
     </svg>
   );
 }
