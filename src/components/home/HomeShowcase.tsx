@@ -204,41 +204,58 @@ export function HomeShowcase({
                 </Link>
               </div>
 
-              {/* Crisp Readable Stats Line */}
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-3 text-sm text-fg-secondary tabular-nums sm:text-[15px]">
-                <span className="inline-flex items-baseline gap-1.5">
-                  <strong className="text-base font-extrabold text-fg sm:text-lg">
+              {/* Architectural 4-Column Interactive Stats Strip */}
+              <div className="grid max-w-xl grid-cols-2 border-t border-s border-hairline bg-surface/60 backdrop-blur-xs sm:grid-cols-4">
+                <Link
+                  href="/basics"
+                  className="group border-e border-b border-hairline px-4 py-3.5 transition-colors duration-150 hover:bg-raised"
+                >
+                  <div className="text-2xl font-black tabular-nums leading-none text-fg sm:text-[26px]">
                     {toFarsiDigits(categories.length)}
-                  </strong>
-                  <span>موضوع</span>
-                </span>
-                <span aria-hidden="true" className="text-fg-muted">
-                  ·
-                </span>
-                <span className="inline-flex items-baseline gap-1.5">
-                  <strong className="text-base font-extrabold text-fg sm:text-lg">
-                    {toFarsiDigits(totalTopicCommands)}+
-                  </strong>
-                  <span>دستور کاربردی</span>
-                </span>
-                <span aria-hidden="true" className="text-fg-muted">
-                  ·
-                </span>
-                <span className="inline-flex items-baseline gap-1.5">
-                  <strong className="text-base font-extrabold text-fg sm:text-lg">
+                  </div>
+                  <div className="mt-1.5 text-xs font-medium text-fg-muted transition-colors duration-150 group-hover:text-fg-secondary">
+                    موضوع کامل
+                  </div>
+                </Link>
+
+                <Link
+                  href="/basics"
+                  className="group border-e border-b border-hairline px-4 py-3.5 transition-colors duration-150 hover:bg-raised"
+                >
+                  <div className="text-2xl font-black tabular-nums leading-none text-fg sm:text-[26px]">
+                    {toFarsiDigits(
+                      totalTopicCommands.toLocaleString("en-US").replace(/,/g, "٬")
+                    )}
+                    +
+                  </div>
+                  <div className="mt-1.5 text-xs font-medium text-fg-muted transition-colors duration-150 group-hover:text-fg-secondary">
+                    دستور کاربردی
+                  </div>
+                </Link>
+
+                <Link
+                  href="/commands"
+                  className="group border-e border-b border-hairline px-4 py-3.5 transition-colors duration-150 hover:bg-raised"
+                >
+                  <div className="text-2xl font-black tabular-nums leading-none text-fg sm:text-[26px]">
                     {toFarsiDigits(commands.length)}
-                  </strong>
-                  <span>مرجع کامل</span>
-                </span>
-                <span aria-hidden="true" className="text-fg-muted">
-                  ·
-                </span>
-                <span className="inline-flex items-baseline gap-1.5">
-                  <strong className="text-base font-extrabold text-fg sm:text-lg">
+                  </div>
+                  <div className="mt-1.5 text-xs font-medium text-fg-muted transition-colors duration-150 group-hover:text-fg-secondary">
+                    مرجع کامل
+                  </div>
+                </Link>
+
+                <Link
+                  href="/learn"
+                  className="group border-e border-b border-hairline px-4 py-3.5 transition-colors duration-150 hover:bg-raised"
+                >
+                  <div className="text-2xl font-black tabular-nums leading-none text-fg sm:text-[26px]">
                     {toFarsiDigits(scenarios.length)}
-                  </strong>
-                  <span>ماموریت عملی</span>
-                </span>
+                  </div>
+                  <div className="mt-1.5 text-xs font-medium text-fg-muted transition-colors duration-150 group-hover:text-fg-secondary">
+                    ماموریت عملی
+                  </div>
+                </Link>
               </div>
             </div>
 
