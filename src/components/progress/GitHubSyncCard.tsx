@@ -157,16 +157,14 @@ export function GitHubSyncCard() {
 
   async function finalizeConnection(token: string) {
     const profile = await fetchGitHubProfile(token);
-    const localState = useProgressStore.getState();
-    const hasLocalProgress =
-      localState.xp > 0 ||
-      localState.completedScenarios.length > 0 ||
-      localState.bookmarkedCommands.length > 0;
-
     const existing = await pullProgressFromGist(token);
 
-    if (existing && !hasLocalProgress) {
-      importProgress(existing.content);
+    // 1) If this GitHub account already has a saved Secret Gist, load its data
+    if (existing) {
+      const res = importProgress(existing.content);
+      if (!res.ok) {
+        throw new Error(res.error);
+      }
       const nextCfg: GitHubSyncConfig = {
         token,
         ...profile,
@@ -178,41 +176,25 @@ export function GitHubSyncCard() {
       setConfig(nextCfg);
       setFeedback({
         type: "ok",
-        text: `حساب @${profile.username} متصل شد و پیشرفت ذخیره‌شده شما از GitHub Gist بازیابی شد.`,
+        text: `حساب @${profile.username} متصل شد و اطلاعات ذخیره‌شده شما بارگذاری شد.`,
       });
       return;
     }
 
-    if (!existing && hasLocalProgress) {
-      const pushed = await pushProgressToGist(token, exportProgress());
-      const nextCfg: GitHubSyncConfig = {
-        token,
-        ...profile,
-        gistId: pushed.gistId,
-        gistUrl: pushed.gistUrl,
-        lastSyncedAt: pushed.syncedAt,
-      };
-      saveSyncConfig(nextCfg);
-      setConfig(nextCfg);
-      setFeedback({
-        type: "ok",
-        text: `حساب @${profile.username} متصل شد و پیشرفت فعلی شما در یک Secret Gist ذخیره شد.`,
-      });
-      return;
-    }
-
+    // 2) Otherwise, save the user's current local progress up to this moment into a new Secret Gist
+    const pushed = await pushProgressToGist(token, exportProgress());
     const nextCfg: GitHubSyncConfig = {
       token,
       ...profile,
-      gistId: existing?.gistId ?? null,
-      gistUrl: existing?.gistUrl ?? null,
-      lastSyncedAt: null,
+      gistId: pushed.gistId,
+      gistUrl: pushed.gistUrl,
+      lastSyncedAt: pushed.syncedAt,
     };
     saveSyncConfig(nextCfg);
     setConfig(nextCfg);
     setFeedback({
       type: "ok",
-      text: `حساب @${profile.username} با موفقیت متصل شد.`,
+      text: `حساب @${profile.username} متصل شد و اطلاعات فعلی شما در Gist خصوصی ذخیره شد.`,
     });
   }
 
