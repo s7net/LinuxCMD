@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { getAllCommands, getAllScenarios } from "@/lib/data-loader";
+import {
+  getAllCategories,
+  getAllCommands,
+  getAllScenarios,
+} from "@/lib/data-loader";
 import { ProgressDashboardClient } from "@/components/progress/ProgressDashboardClient";
 import { buildRouteMetadata } from "@/lib/seo";
 
@@ -11,6 +15,7 @@ export const metadata: Metadata = buildRouteMetadata({
 });
 
 export default function ProgressPage() {
+  const categories = getAllCategories();
   const commands = getAllCommands();
   const scenarios = getAllScenarios();
 
@@ -25,7 +30,11 @@ export default function ProgressPage() {
         </p>
       </div>
 
-      <ProgressDashboardClient commands={commands} scenarios={scenarios} />
+      <ProgressDashboardClient
+        categories={categories}
+        commands={commands}
+        scenarios={scenarios}
+      />
     </div>
   );
 }

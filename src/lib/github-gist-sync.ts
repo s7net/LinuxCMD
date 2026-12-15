@@ -221,3 +221,44 @@ export function decodeSyncPayload(encoded: string): string | null {
     return null;
   }
 }
+
+let autoSyncTimer: number | null = null;
+
+/**
+ * Debounced background sync to the user's Secret Gist whenever they are connected
+ * and modify favorites, learned commands, or mission progress.
+ */
+export function scheduleBackgroundGistSync(getProgressJson: () => string): void {
+  if (typeof window === "undefined") return;
+  const current = loadSyncConfig();
+  if (!current?.token) return;
+
+  if (autoSyncTimer !== null) {
+    window.clearTimeout(autoSyncTimer);
+  }
+
+  autoSyncTimer = window.setTimeout(() => {
+    autoSyncTimer = null;
+    const latestCfg = loadSyncConfig();
+    if (!latestCfg?.token) return;
+
+    void pushProgressToGist(
+      latestCfg.token,
+      getProgressJson(),
+      latestCfg.gistId
+    )
+      .then((pushed) => {
+        const fresh = loadSyncConfig();
+        if (!fresh) return;
+        saveSyncConfig({
+          ...fresh,
+          gistId: pushed.gistId,
+          gistUrl: pushed.gistUrl,
+          lastSyncedAt: pushed.syncedAt,
+        });
+      })
+      .catch(() => {
+        /* stay silent on transient offline/network errors */
+      });
+  }, 1800);
+}

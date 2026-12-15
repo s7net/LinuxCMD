@@ -5,6 +5,7 @@ import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { DifficultyBadge } from "@/components/ui/DifficultyBadge";
 import { Latin, renderBidiText } from "@/components/ui/Latin";
 import { PrintCheatsheetButton } from "@/components/basics/PrintCheatsheetButton";
+import { FavoriteCategoryButton } from "@/components/basics/FavoriteCategoryButton";
 
 export interface PageHeaderProps {
   category: CategoryDoc;
@@ -56,7 +57,10 @@ export function PageHeader({ category }: PageHeaderProps) {
             </span>
           </div>
 
-          <PrintCheatsheetButton />
+          <div className="flex flex-wrap items-center gap-2">
+            <FavoriteCategoryButton slug={category.slug} />
+            <PrintCheatsheetButton />
+          </div>
         </div>
       </div>
     </header>

@@ -3,11 +3,13 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { z } from "zod";
+import { scheduleBackgroundGistSync } from "@/lib/github-gist-sync";
 
 const ProgressSnapshotSchema = z.object({
   version: z.literal(1),
   xp: z.number().int().min(0),
   bookmarkedCommands: z.array(z.string()),
+  bookmarkedCategories: z.array(z.string()).default([]),
   learnedCommands: z.array(z.string()),
   completedSteps: z.record(z.string(), z.array(z.number().int().positive())),
   completedScenarios: z.array(z.string()),
@@ -19,6 +21,7 @@ export type ProgressSnapshot = z.infer<typeof ProgressSnapshotSchema>;
 export interface ProgressState {
   xp: number;
   bookmarkedCommands: string[];
+  bookmarkedCategories: string[];
   learnedCommands: string[];
   completedSteps: Record<string, number[]>;
   completedScenarios: string[];
@@ -26,6 +29,7 @@ export interface ProgressState {
 
   addXp: (amount: number) => void;
   toggleBookmark: (commandName: string) => void;
+  toggleBookmarkedCategory: (slug: string) => void;
   toggleLearnedCommand: (commandName: string, xpReward?: number) => void;
   markStepCompleted: (scenarioId: string, stepNumber: number, xpReward?: number) => void;
   markScenarioCompleted: (scenarioId: string, xpReward?: number) => void;
@@ -38,6 +42,7 @@ export interface ProgressState {
 const INITIAL_PROGRESS = {
   xp: 0,
   bookmarkedCommands: [] as string[],
+  bookmarkedCategories: [] as string[],
   learnedCommands: [] as string[],
   completedSteps: {} as Record<string, number[]>,
   completedScenarios: [] as string[],
@@ -63,6 +68,20 @@ export const useProgressStore = create<ProgressState>()(
               : [...state.bookmarkedCommands, commandName],
           };
         });
+        scheduleBackgroundGistSync(() => get().exportProgress());
+      },
+
+      toggleBookmarkedCategory: (slug) => {
+        set((state) => {
+          const current = state.bookmarkedCategories ?? [];
+          const exists = current.includes(slug);
+          return {
+            bookmarkedCategories: exists
+              ? current.filter((item) => item !== slug)
+              : [...current, slug],
+          };
+        });
+        scheduleBackgroundGistSync(() => get().exportProgress());
       },
 
       toggleLearnedCommand: (commandName, xpReward = 15) => {
@@ -78,6 +97,7 @@ export const useProgressStore = create<ProgressState>()(
             xp: state.xp + xpReward,
           };
         });
+        scheduleBackgroundGistSync(() => get().exportProgress());
       },
 
       markStepCompleted: (scenarioId, stepNumber, xpReward = 20) => {
@@ -94,6 +114,7 @@ export const useProgressStore = create<ProgressState>()(
             xp: state.xp + xpReward,
           };
         });
+        scheduleBackgroundGistSync(() => get().exportProgress());
       },
 
       markScenarioCompleted: (scenarioId, xpReward = 50) => {
@@ -107,6 +128,7 @@ export const useProgressStore = create<ProgressState>()(
             xp: state.xp + xpReward,
           };
         });
+        scheduleBackgroundGistSync(() => get().exportProgress());
       },
 
       setLastVisitedScenario: (scenarioId) => {
@@ -127,6 +149,7 @@ export const useProgressStore = create<ProgressState>()(
           version: 1,
           xp: state.xp,
           bookmarkedCommands: state.bookmarkedCommands,
+          bookmarkedCategories: state.bookmarkedCategories ?? [],
           learnedCommands: state.learnedCommands,
           completedSteps: state.completedSteps,
           completedScenarios: state.completedScenarios,
@@ -149,6 +172,7 @@ export const useProgressStore = create<ProgressState>()(
           set({
             xp: data.xp,
             bookmarkedCommands: data.bookmarkedCommands,
+            bookmarkedCategories: data.bookmarkedCategories ?? [],
             learnedCommands: data.learnedCommands,
             completedSteps: data.completedSteps,
             completedScenarios: data.completedScenarios,

@@ -7,21 +7,24 @@ import {
   Bookmark,
   CheckCircle2,
   Download,
+  FolderHeart,
   RotateCcw,
   Trash2,
   Upload,
 } from "lucide-react";
-import type { CommandDoc, ScenarioDoc } from "@/types/schema";
+import type { CategoryDoc, CommandDoc, ScenarioDoc } from "@/types/schema";
 import { useProgressStore } from "@/store/useProgressStore";
 import { GitHubSyncCard } from "@/components/progress/GitHubSyncCard";
 import { toFarsiDigits } from "@/lib/utils";
 
 export interface ProgressDashboardClientProps {
+  categories: CategoryDoc[];
   commands: CommandDoc[];
   scenarios: ScenarioDoc[];
 }
 
 export function ProgressDashboardClient({
+  categories,
   commands,
   scenarios,
 }: ProgressDashboardClientProps) {
@@ -34,9 +37,15 @@ export function ProgressDashboardClient({
 
   const xp = useProgressStore((s) => s.xp);
   const bookmarkedNames = useProgressStore((s) => s.bookmarkedCommands);
+  const bookmarkedCategorySlugs = useProgressStore(
+    (s) => s.bookmarkedCategories
+  );
   const learnedNames = useProgressStore((s) => s.learnedCommands);
   const completedScenarios = useProgressStore((s) => s.completedScenarios);
   const toggleBookmark = useProgressStore((s) => s.toggleBookmark);
+  const toggleBookmarkedCategory = useProgressStore(
+    (s) => s.toggleBookmarkedCategory
+  );
   const exportProgress = useProgressStore((s) => s.exportProgress);
   const importProgress = useProgressStore((s) => s.importProgress);
   const resetProgress = useProgressStore((s) => s.resetProgress);
@@ -47,8 +56,15 @@ export function ProgressDashboardClient({
 
   const safeXp = mounted ? xp : 0;
   const safeBookmarks = mounted ? bookmarkedNames : [];
+  const safeBookmarkedCategories = mounted
+    ? (bookmarkedCategorySlugs ?? [])
+    : [];
   const safeLearned = mounted ? learnedNames : [];
   const safeCompletedScenarios = mounted ? completedScenarios : [];
+
+  const bookmarkedCategoryDocs = safeBookmarkedCategories
+    .map((slug) => categories.find((cat) => cat.slug === slug))
+    .filter((cat): cat is CategoryDoc => Boolean(cat));
 
   const bookmarkedDocs = safeBookmarks
     .map((name) => commands.find((c) => c.name === name))
@@ -118,9 +134,9 @@ export function ProgressDashboardClient({
         </div>
 
         <div className="rounded-xl border border-hairline bg-surface p-5">
-          <div className="text-xs text-fg-muted">دستورات نشان‌شده</div>
+          <div className="text-xs text-fg-muted">علاقه‌مندی‌ها</div>
           <div className="mt-2 text-2xl font-bold tabular-nums text-fg">
-            {toFarsiDigits(bookmarkedDocs.length)}
+            {toFarsiDigits(bookmarkedDocs.length + bookmarkedCategoryDocs.length)}
           </div>
         </div>
 
@@ -144,6 +160,58 @@ export function ProgressDashboardClient({
           </div>
         </div>
       </div>
+
+      {/* Favorite Sections / Basics Categories */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-fg">
+            <FolderHeart className="h-4 w-4 text-fg-muted" strokeWidth={1.75} />
+            <span>بخش‌های علاقه‌مندی</span>
+          </h2>
+          <Link
+            href="/basics"
+            className="inline-flex items-center gap-1 text-xs font-medium text-fg-secondary transition-colors duration-150 hover:text-fg"
+          >
+            <span>مرور همه موضوعات</span>
+            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
+          </Link>
+        </div>
+
+        {bookmarkedCategoryDocs.length === 0 ? (
+          <div className="rounded-xl border border-hairline bg-surface p-6 text-center text-xs text-fg-secondary">
+            هنوز بخشی را به علاقه‌مندی‌ها اضافه نکرده‌اید. در صفحه هر موضوع می‌توانید روی «افزودن به علاقه‌مندی» بزنید.
+          </div>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {bookmarkedCategoryDocs.map((cat) => (
+              <div
+                key={cat.slug}
+                className="flex items-start justify-between gap-3 rounded-xl border border-hairline bg-surface p-4"
+              >
+                <Link
+                  href={`/basics/${cat.slug}`}
+                  className="min-w-0 flex-1 space-y-1 text-start"
+                >
+                  <div className="text-sm font-bold text-fg transition-colors hover:text-brand">
+                    {cat.titleFa}
+                  </div>
+                  <p className="line-clamp-2 text-xs leading-[1.7] text-fg-secondary">
+                    {cat.summaryFa}
+                  </p>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => toggleBookmarkedCategory(cat.slug)}
+                  aria-label={`حذف ${cat.titleFa} از علاقه‌مندی‌ها`}
+                  className="focus-ring-geist shrink-0 cursor-pointer rounded-md p-1.5 text-fg-muted transition-colors hover:bg-raised hover:text-fg"
+                >
+                  <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* Bookmarked Commands */}
       <section className="space-y-4">
