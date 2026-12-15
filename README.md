@@ -1,58 +1,66 @@
-# LinuCMD — پلتفرم تعاملی و فارسی آموزش دستورات لینوکس
+<div dir="rtl">
 
-**LinuCMD** یک مرجع و آزمایشگاه تعاملی کاملاً فارسی (`dir="rtl"`) و بدون نیاز به سرور برای یادگیری دستورات لینوکس است که از [Linux Command Library](https://linuxcommandlibrary.com/) و [Explainshell](https://explainshell.com/) الهام گرفته و با یک ترمینال شبیه‌سازی‌شده در مرورگر ترکیب شده است.
+# LinuCMD
 
-## ویژگی‌های کلیدی
+مرجع تعاملی و فارسی آموزش دستورات لینوکس با کالبدشکافی بصری و ترمینال شبیه‌سازی‌شده در مرورگر — ۱۰۰٪ استاتیک و بدون نیاز به سرور.
 
-- **مرجع کامل موضوعات (`/basics`):** پوشش کامل **۳۰ دسته‌بندی رسمی** (بیش از ۱٬۶۹۰ دستور کاربردی در ۲۶۳ بخش) با جستجوی آنی و فهرست بخش‌های چسبان.
-- **فرهنگ جامع دستورات (`/commands`):** **۷۰ دستور کلیدی لینوکس** با توضیح مفهومی فارسی، هشدار ایمنی، جدول فلگ‌ها و مثال‌های کالبدشکافی‌شده.
-- **کالبدشکافی بصری دستورات (Visual Command Anatomy):** تفکیک خودکار هر دستور شل (حتی فلگ‌های ترکیبی مثل `-xzvf` یا `-tulnp` و پایپ‌ها) با توضیح فارسی روی هاور یا کلیک.
-- **آزمایشگاه ترمینال در مرورگر (`/playground`):** فایل‌سیستم مجازی در حافظه (In-Memory VFS) با پشتیبانی از **۳۰ دستور واقعی** (`ls`, `cd`, `grep`, `find`, `chmod`, `tree`, `sort`, `uniq`, `stat`, `man` فارسی و...)، ۳ محیط آماده، تکمیل خودکار با `Tab` و کالبدشکاف آزاد هر دستور دلخواه.
-- **ماموریت‌های یادگیری مرحله‌به‌مرحله (`/learn`):** ۶ سناریوی عملی با داور خودکار، راهنمای پله‌ای و نمایش زنده درخت فایل‌ها.
-- **ابزارهای تعاملی (`/tools`):** ماشین‌حساب مجوزهای لینوکس (`chmod`) و سازنده/مفسر فارسی زمان‌بندی `crontab`.
-- **پیشرفت و نشان‌شده‌ها (`/progress`):** ذخیره بوکمارک‌ها، دستورات یادگرفته‌شده و XP در `localStorage` همراه با خروجی و بازیابی JSON.
-- **جستجوی سراسری فازی (`⌘K` / `Ctrl+K`):** جستجوی دو زبانه روی نام دستورات، کلیدواژه‌های انگلیسی و توضیحات فارسی.
-- **۱۰۰٪ استاتیک و آماده PWA:** بدون نیاز به دیتابیس یا بک‌اند؛ شامل `sitemap.xml`، `robots.txt` و `manifest.webmanifest`.
+---
 
-## استک فنی
+## امکانات اصلی
 
-- **Framework:** Next.js 15 (App Router + Static/SSG)
-- **Language:** TypeScript (`strict: true`)
-- **Styling:** Tailwind CSS v4 (تم روشن و تاریک + کلاس‌های منطقی RTL)
-- **Fonts:** Vazirmatn + JetBrains Mono (لوکال و بدون نیاز به اتصال خارجی)
-- **State & Validation:** Zustand (`localStorage`) + Zod
-- **Search:** Fuse.js
+| بخش | مسیر | توضیح کوتاه |
+| --- | --- | --- |
+| **موضوعات** | `/basics` | ۳۰ دسته‌بندی کامل (بیش از ۱٬۶۹۰ دستور) با جستجو و کالبدشکافی |
+| **فرهنگ دستورات** | `/commands` | ۷۰ دستور کلیدی با فلگ‌ها، مثال‌ها و هشدار ایمنی |
+| **شروع یادگیری** | `/learn` | ۶ ماموریت عملی مرحله‌به‌مرحله با ارزیابی خودکار |
+| **آزمایشگاه** | `/playground` | ترمینال ۳۰ دستوره در مرورگر با ۳ محیط آماده و کالبدشکاف آزاد |
+| **ابزارها** | `/tools` | ماشین‌حساب `chmod` و سازنده/مفسر فارسی `crontab` |
+| **نشان‌شده‌ها** | `/progress` | ذخیره پیشرفت در مرورگر با قابلیت خروجی و بازیابی JSON |
 
-## اجرای محلی (Local Development)
+---
+
+## اجرای محلی
+
+</div>
 
 ```bash
 npm install
 npm run dev
 ```
 
-سپس آدرس `http://localhost:3000` را در مرورگر باز کنید.
+<div dir="rtl">
 
-## اسکریپت‌های کاربردی
+پس از اجرا، آدرس `http://localhost:3000` را در مرورگر باز کنید.
+
+---
+
+## اسکریپت‌ها
+
+</div>
 
 ```bash
-npm run validate:data   # اعتبارسنجی تمام فایل‌های JSON با Zod
-npm run typecheck       # بررسی خطاهای TypeScript
-npm run lint            # بررسی قوانین ESLint
-npm run build           # ساخت بیلد تولیدی و صفحات استاتیک
+npm run validate:data   # اعتبارسنجی فایل‌های JSON با Zod
+npm run typecheck       # بررسی تایپ‌های TypeScript
+npm run lint            # بررسی ESLint
+npm run build           # خروجی استاتیک در پوشه out/
 ```
 
-## افزودن دستور یا محتوای جدید
+<div dir="rtl">
 
-تمام داده‌های آموزشی در پوشه `src/data/` قرار دارند:
-- `src/data/categories/*.json` — ۳۰ دسته‌بندی موضوعی
-- `src/data/commands/*.json` — مستندات کامل دستورات مرجع
-- `src/data/tips/core-tips.json` — نکات و میانبرهای ترمینال
-- `src/data/scenarios/*.json` — سناریوهای تعاملی ترمینال
+---
 
-پس از هر تغییر در فایل‌های داده، حتماً دستور `npm run validate:data` را اجرا کنید تا سازگاری با اسکیمای `src/types/schema.ts` تایید شود.
+## استقرار در Cloudflare Pages
 
-## انتشار (Deployment)
+| تنظیم | مقدار |
+| --- | --- |
+| **Build command** | `npm run build` |
+| **Build output directory** | `out` |
+| **Environment variables** | `NODE_VERSION=20` و `NEXT_PUBLIC_SITE_URL` |
 
-پروژه کاملاً استاتیک است و بدون تنظیمات اضافه روی **Vercel** یا **Cloudflare Pages** دیپلوی می‌شود:
-- **Build Command:** `npm run validate:data && npm run build`
-- **Environment Variable (اختیاری):** `NEXT_PUBLIC_SITE_URL=https://your-domain.com`
+---
+
+## استک فنی
+
+Next.js 15 (App Router / Static Export) · TypeScript · Tailwind CSS v4 · Zustand · Zod · Fuse.js
+
+</div>
