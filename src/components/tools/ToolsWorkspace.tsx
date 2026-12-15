@@ -5,15 +5,17 @@ import { ChmodCalculator } from "@/components/tools/ChmodCalculator";
 import { CrontabBuilder } from "@/components/tools/CrontabBuilder";
 import { TarFindBuilder } from "@/components/tools/TarFindBuilder";
 import { RegexGrepTester } from "@/components/tools/RegexGrepTester";
+import { PackageManagersGuide } from "@/components/tools/PackageManagersGuide";
 import { cn } from "@/lib/utils";
 
-type ToolTab = "chmod" | "crontab" | "tar-find" | "regex";
+type ToolTab = "chmod" | "crontab" | "tar-find" | "regex" | "pkg";
 
 const TABS: { id: ToolTab; labelFa: string; code: string }[] = [
   { id: "chmod", labelFa: "مجوز فایل", code: "chmod" },
   { id: "crontab", labelFa: "زمان‌بندی", code: "crontab" },
   { id: "tar-find", labelFa: "آرشیو و جستجو", code: "tar / find" },
   { id: "regex", labelFa: "تستر الگو", code: "grep" },
+  { id: "pkg", labelFa: "پکیج‌منیجرها", code: "apt / pacman" },
 ];
 
 export function ToolsWorkspace() {
@@ -60,6 +62,7 @@ export function ToolsWorkspace() {
         {activeTab === "crontab" && <CrontabBuilder />}
         {activeTab === "tar-find" && <TarFindBuilder />}
         {activeTab === "regex" && <RegexGrepTester />}
+        {activeTab === "pkg" && <PackageManagersGuide />}
       </div>
     </div>
   );

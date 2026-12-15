@@ -23,6 +23,8 @@ import { HeroTerminalShowcase } from "@/components/home/HeroTerminalShowcase";
 import { ToolsMarquee } from "@/components/home/ToolsMarquee";
 import { SpotlightCard } from "@/components/home/SpotlightCard";
 import { HomeFaqAccordion } from "@/components/home/HomeFaqAccordion";
+import { LinuxStorySection } from "@/components/home/LinuxStorySection";
+import { PackageManagersGuide } from "@/components/tools/PackageManagersGuide";
 import { cn, toFarsiDigits } from "@/lib/utils";
 
 const BEGINNER_EXAMPLES = [
@@ -510,14 +512,39 @@ export function HomeShowcase({
           </div>
         </section>
 
-        {/* 5. Bento Grid of Interactive SpotlightCards */}
+        {/* 5. Origin Story of Linux */}
+        <LinuxStorySection />
+
+        {/* 6. Interactive Package Managers Guide */}
+        <section className="space-y-6">
+          <div className="space-y-1.5">
+            <span
+              dir="ltr"
+              className="block font-mono text-[11px] font-medium text-fg-muted"
+            >
+              05 // PACKAGE MANAGERS
+            </span>
+            <h2 className="text-2xl font-extrabold leading-[1.35] text-fg sm:text-3xl">
+              آشنایی با پکیج‌منیجرهای مختلف لینوکس
+            </h2>
+            <p className="max-w-2xl text-sm leading-[1.85] text-fg-secondary">
+              هر توزیع لینوکس برای نصب و به‌روزرسانی برنامه‌ها مدیر بسته خودش را
+              دارد. توزیع یا مدیر بسته را انتخاب کنید تا دستورات معادلش را
+              ببینید:
+            </p>
+          </div>
+
+          <PackageManagersGuide compact />
+        </section>
+
+        {/* 7. Bento Grid of Interactive SpotlightCards */}
         <section className="space-y-6">
           <div className="space-y-1">
             <span
               dir="ltr"
               className="block font-mono text-[11px] font-medium text-fg-muted"
             >
-              04 // CAPABILITIES
+              06 // CAPABILITIES
             </span>
             <h2 className="text-2xl font-extrabold text-fg sm:text-3xl">
               همه‌چیز برای تسلط بر خط فرمان
@@ -608,14 +635,14 @@ export function HomeShowcase({
           </div>
         </section>
 
-        {/* 6. FAQ Accordion */}
+        {/* 8. FAQ Accordion */}
         <section className="mx-auto max-w-3xl space-y-5">
           <div className="space-y-1 text-center">
             <span
               dir="ltr"
               className="block font-mono text-[11px] font-medium text-fg-muted"
             >
-              05 // FAQ
+              07 // FAQ
             </span>
             <h2 className="text-2xl font-extrabold text-fg sm:text-3xl">
               سوالات متداول
