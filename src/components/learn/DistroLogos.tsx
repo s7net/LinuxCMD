@@ -10,6 +10,17 @@ export type DistroId =
   | "arch"
   | "gentoo";
 
+export const DISTRO_COLORS: Record<DistroId, string> = {
+  mint: "#52b74a",
+  ubuntu: "#e95420",
+  fedora: "#3c6eb4",
+  debian: "#d70a53",
+  opensuse: "#73ba25",
+  alpine: "#0d8abc",
+  arch: "#1793d1",
+  gentoo: "#8b6fd6",
+};
+
 export interface DistroLogoProps extends SVGProps<SVGSVGElement> {
   distro: DistroId;
 }

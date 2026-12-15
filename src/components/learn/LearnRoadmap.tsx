@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowLeft, Check, Clock, LocateFixed } from "lucide-react";
 import type { Difficulty, ScenarioDoc } from "@/types/schema";
 import { renderBidiText } from "@/components/ui/Latin";
-import { DistroLogo, type DistroId } from "@/components/learn/DistroLogos";
+import {
+  DISTRO_COLORS,
+  DistroLogo,
+  type DistroId,
+} from "@/components/learn/DistroLogos";
 import { cn, toFarsiDigits } from "@/lib/utils";
 
 export interface RoadmapStageDef {
@@ -234,10 +238,7 @@ export function LearnRoadmap({
   const globalOrderMap = new Map<string, number>();
   orderedFlat.forEach((s, i) => globalOrderMap.set(s.id, i + 1));
 
-  // Determine exact resume point when user returns to roadmap:
-  // 1) If user has a lastVisitedScenarioId that is NOT completed yet, resume right on it.
-  // 2) If lastVisitedScenarioId IS completed, advance to the next uncompleted mission after it.
-  // 3) Otherwise, pick the first uncompleted mission in roadmap order.
+  // Determine exact resume point when user returns to roadmap
   let resumeScenario: ScenarioDoc | undefined = orderedFlat[0];
   let isResumingInProgress = false;
 
@@ -266,6 +267,13 @@ export function LearnRoadmap({
         orderedFlat[0];
     }
   }
+
+  const resumeStage = populatedStages.find(({ items }) =>
+    items.some((s) => s.id === resumeScenario?.id)
+  )?.stage;
+  const resumeColor = resumeStage
+    ? DISTRO_COLORS[resumeStage.distro]
+    : DISTRO_COLORS.mint;
 
   const hasSavedPosition =
     mounted &&
@@ -310,97 +318,111 @@ export function LearnRoadmap({
     : 1;
 
   return (
-    <div className="space-y-8">
-      {/* Resume Banner: Continue right where you left off */}
-      {resumeScenario && (
-        <div className="flex flex-col items-start justify-between gap-4 border border-fg/40 bg-surface p-5 sm:flex-row sm:items-center">
-          <div className="space-y-1 text-start">
-            <div className="flex items-center gap-2 text-[11px] font-medium text-fg-muted">
-              <span className="inline-block h-2 w-2 rounded-full bg-fg" />
-              <span>
-                {isResumingInProgress
-                  ? `ادامه از آخرین جایی که بودید (مرحله ${toFarsiDigits(resumeOrder)} از ${toFarsiDigits(orderedFlat.length)})`
-                  : hasSavedPosition
-                    ? `مرحله بعدی در مسیر شما (مرحله ${toFarsiDigits(resumeOrder)} از ${toFarsiDigits(orderedFlat.length)})`
-                    : "نقطه شروع نقشه راه لینوکس"}
-              </span>
-            </div>
-            <p className="text-sm font-bold text-fg sm:text-base">
-              {renderBidiText(resumeScenario.titleFa)}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {hasSavedPosition && (
-              <button
-                type="button"
-                onClick={scrollToResumeNode}
-                className="focus-ring-geist inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[2px] border border-hairline bg-canvas-alt px-3 text-xs font-medium text-fg-secondary transition-colors duration-150 hover:border-fg hover:text-fg"
-              >
-                <LocateFixed className="h-3.5 w-3.5" strokeWidth={1.8} />
-                <span>نمایش روی نقشه</span>
-              </button>
+    <div className="space-y-6">
+      {/* Compact Resume Bar — only shown when user has saved progress / visited a mission */}
+      {hasSavedPosition && resumeScenario && (
+        <div
+          style={{
+            borderColor: `color-mix(in srgb, ${resumeColor} 45%, var(--color-hairline))`,
+            borderInlineStartWidth: "3px",
+            borderInlineStartColor: resumeColor,
+          }}
+          className="flex flex-wrap items-center justify-between gap-3 border bg-surface px-4 py-3"
+        >
+          <div className="flex items-center gap-2.5 text-start text-xs sm:text-sm">
+            {resumeStage && (
+              <DistroLogo
+                distro={resumeStage.distro}
+                style={{ color: resumeColor }}
+                className="h-4 w-4 shrink-0"
+              />
             )}
+            <span className="text-fg-muted">
+              {isResumingInProgress ? "ادامه از" : "مرحله بعدی"} (
+              {toFarsiDigits(resumeOrder)}/{toFarsiDigits(orderedFlat.length)}):
+            </span>
+            <span className="font-bold text-fg">
+              {renderBidiText(resumeScenario.titleFa)}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={scrollToResumeNode}
+              className="focus-ring-geist inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[2px] border border-hairline bg-canvas-alt px-2.5 text-xs text-fg-secondary transition-colors duration-150 hover:border-fg hover:text-fg"
+            >
+              <LocateFixed className="h-3.5 w-3.5" strokeWidth={1.8} />
+              <span>نمایش</span>
+            </button>
             <Link
               href={`/learn/${resumeScenario.id}`}
-              className="focus-ring-geist inline-flex h-9 shrink-0 items-center gap-2 rounded-[2px] bg-fg px-4 text-xs font-bold text-canvas transition-opacity duration-150 hover:opacity-90"
+              style={{ backgroundColor: resumeColor }}
+              className="focus-ring-geist inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[2px] px-3.5 text-xs font-bold text-white transition-opacity duration-150 hover:opacity-90"
             >
-              <span>
-                {isResumingInProgress ? "ادامه همین مرحله" : "شروع این مرحله"}
-              </span>
+              <span>ادامه</span>
               <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.2} />
             </Link>
           </div>
         </div>
       )}
 
-      {/* Distro Progression Ladder (Simplest -> Most Complex) */}
+      {/* Compact Distro Progression Pills (Simplest -> Most Complex) */}
       <nav
         aria-label="مسیر توزیع‌های لینوکس از ساده تا پیشرفته"
-        className="space-y-2"
+        className="flex flex-wrap items-center gap-1.5"
       >
-        <div className="flex items-center justify-between text-[11px] text-fg-muted">
-          <span>مسیر پیشرفت از ساده‌ترین تا پیچیده‌ترین توزیع لینوکس</span>
-          <span dir="ltr" className="hidden font-mono sm:inline">
-            Mint → Ubuntu → Fedora → Debian → openSUSE → Alpine → Arch → Gentoo
-          </span>
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {populatedStages.map(({ stage, items }) => {
-            const stageDone = mounted
-              ? items.filter((s) => completedScenarios.includes(s.id)).length
-              : 0;
-            const allDone = stageDone === items.length && items.length > 0;
-            const containsResume = items.some(
-              (s) => s.id === resumeScenario?.id
-            );
+        {populatedStages.map(({ stage, items }) => {
+          const color = DISTRO_COLORS[stage.distro];
+          const stageDone = mounted
+            ? items.filter((s) => completedScenarios.includes(s.id)).length
+            : 0;
+          const allDone = stageDone === items.length && items.length > 0;
+          const containsResume =
+            hasSavedPosition &&
+            items.some((s) => s.id === resumeScenario?.id);
 
-            return (
-              <a
-                key={stage.id}
-                href={`#${stage.id}`}
-                className={cn(
-                  "focus-ring-geist inline-flex items-center gap-2 rounded-[2px] border px-2.5 py-1.5 text-[11px] transition-colors duration-150",
-                  allDone
-                    ? "border-fg bg-fg font-semibold text-canvas"
-                    : containsResume
-                      ? "border-fg bg-surface font-semibold text-fg"
-                      : "border-hairline bg-canvas-alt text-fg-secondary hover:border-line-strong hover:text-fg"
-                )}
-              >
-                <DistroLogo
-                  distro={stage.distro}
-                  className="h-4 w-4 shrink-0"
-                />
-                <span dir="ltr" className="font-mono text-[11px] font-semibold">
-                  {stage.distroName}
-                </span>
-                <span className="font-mono text-[10px] tabular-nums opacity-70">
-                  {toFarsiDigits(stageDone)}/{toFarsiDigits(items.length)}
-                </span>
-              </a>
-            );
-          })}
-        </div>
+          return (
+            <a
+              key={stage.id}
+              href={`#${stage.id}`}
+              style={
+                allDone
+                  ? {
+                      backgroundColor: color,
+                      borderColor: color,
+                      color: "#ffffff",
+                    }
+                  : containsResume
+                    ? {
+                        borderColor: color,
+                        backgroundColor: `color-mix(in srgb, ${color} 12%, var(--color-surface))`,
+                      }
+                    : {
+                        borderInlineStartWidth: "2px",
+                        borderInlineStartColor: color,
+                      }
+              }
+              className={cn(
+                "focus-ring-geist inline-flex items-center gap-1.5 rounded-[2px] border px-2.5 py-1 text-[11px] transition-colors duration-150",
+                allDone
+                  ? "font-semibold"
+                  : containsResume
+                    ? "font-semibold text-fg"
+                    : "border-hairline bg-surface text-fg-secondary hover:border-line-strong hover:text-fg"
+              )}
+            >
+              <DistroLogo
+                distro={stage.distro}
+                style={{ color: allDone ? "#ffffff" : color }}
+                className="h-3.5 w-3.5 shrink-0"
+              />
+              <span dir="ltr" className="font-mono text-[11px] font-medium">
+                {stage.distroName}
+              </span>
+            </a>
+          );
+        })}
       </nav>
 
       {/* Vertical Roadmap Spine (roadmap.sh inspired) */}
@@ -412,6 +434,7 @@ export function LearnRoadmap({
         />
 
         {populatedStages.map(({ stage, items }, stageIdx) => {
+          const color = DISTRO_COLORS[stage.distro];
           const stageDone = mounted
             ? items.filter((s) => completedScenarios.includes(s.id)).length
             : 0;
@@ -419,30 +442,56 @@ export function LearnRoadmap({
             items.length > 0 ? Math.round((stageDone / items.length) * 100) : 0;
           const isStageComplete = stageDone === items.length && items.length > 0;
 
+          const stageStyle = {
+            "--distro": color,
+          } as CSSProperties;
+
           return (
             <section
               key={stage.id}
               id={stage.id}
+              style={stageStyle}
               className="relative scroll-mt-24 space-y-6"
             >
-              {/* Phase Hub Node with Linux Distro Logo */}
+              {/* Colored vertical spine overlay for this distro's section */}
+              <div
+                aria-hidden="true"
+                style={{
+                  backgroundColor: `color-mix(in srgb, ${color} 45%, transparent)`,
+                }}
+                className="pointer-events-none absolute top-16 bottom-6 start-4 w-[2px] md:start-1/2 md:translate-x-1/2"
+              />
+
+              {/* Phase Hub Node with Linux Distro Logo & Color */}
               <div className="relative z-10 flex md:justify-center">
                 <div
-                  className={cn(
-                    "w-full border bg-canvas p-5 transition-colors md:max-w-xl",
-                    isStageComplete ? "border-fg" : "border-line-strong"
-                  )}
+                  style={{
+                    borderColor: isStageComplete
+                      ? color
+                      : `color-mix(in srgb, ${color} 45%, var(--color-hairline))`,
+                    borderTopWidth: "3px",
+                    borderTopColor: color,
+                  }}
+                  className="w-full border bg-canvas p-5 transition-colors md:max-w-xl"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex items-start gap-3.5 text-start">
                       <div
                         title={stage.distroName}
-                        className={cn(
-                          "mt-0.5 flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-[2px] border",
+                        style={
                           isStageComplete
-                            ? "border-fg bg-fg text-canvas"
-                            : "border-hairline bg-surface text-fg"
-                        )}
+                            ? {
+                                backgroundColor: color,
+                                borderColor: color,
+                                color: "#ffffff",
+                              }
+                            : {
+                                backgroundColor: `color-mix(in srgb, ${color} 14%, transparent)`,
+                                borderColor: `color-mix(in srgb, ${color} 45%, transparent)`,
+                                color,
+                              }
+                        }
+                        className="mt-0.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-[2px] border"
                       >
                         <DistroLogo
                           distro={stage.distro}
@@ -453,11 +502,18 @@ export function LearnRoadmap({
                         <div className="flex flex-wrap items-center gap-2">
                           <span
                             dir="ltr"
-                            className="font-mono text-[11px] font-bold text-fg-muted"
+                            style={{ color }}
+                            className="font-mono text-[11px] font-bold"
                           >
                             PHASE {stage.phase} · {stage.distroName}
                           </span>
-                          <span className="rounded-[2px] border border-hairline bg-canvas-alt px-2 py-0.5 text-[10px] font-medium text-fg-secondary">
+                          <span
+                            style={{
+                              borderColor: `color-mix(in srgb, ${color} 35%, transparent)`,
+                              backgroundColor: `color-mix(in srgb, ${color} 10%, transparent)`,
+                            }}
+                            className="rounded-[2px] border px-2 py-0.5 text-[10px] font-medium text-fg-secondary"
+                          >
                             {DIFFICULTY_LABELS[stage.difficulty]} ·{" "}
                             {stage.distroNoteFa}
                           </span>
@@ -477,8 +533,11 @@ export function LearnRoadmap({
                       </div>
                       <div className="mt-1.5 h-1.5 w-16 overflow-hidden rounded-full bg-raised">
                         <div
-                          style={{ width: `${stagePercent}%` }}
-                          className="h-full rounded-full bg-fg transition-[width] duration-300"
+                          style={{
+                            width: `${stagePercent}%`,
+                            backgroundColor: color,
+                          }}
+                          className="h-full rounded-full transition-[width] duration-300"
                         />
                       </div>
                     </div>
@@ -507,17 +566,28 @@ export function LearnRoadmap({
                       id={`mission-${scenario.id}`}
                       className="relative grid scroll-mt-32 grid-cols-1 md:grid-cols-2 md:gap-12"
                     >
-                      {/* Spine Joint Node */}
+                      {/* Spine Joint Node (Distro-colored) */}
                       <div
                         aria-hidden="true"
-                        className={cn(
-                          "absolute top-6 start-4 z-10 flex h-5 w-5 translate-x-1/2 items-center justify-center rounded-full border md:start-1/2",
+                        style={
                           isCompleted
-                            ? "border-fg bg-fg text-canvas"
+                            ? {
+                                backgroundColor: color,
+                                borderColor: color,
+                                color: "#ffffff",
+                              }
                             : isCurrentResume
-                              ? "border-fg bg-canvas text-fg ring-4 ring-fg/20"
-                              : "border-line-strong bg-canvas text-fg-muted"
-                        )}
+                              ? {
+                                  borderColor: color,
+                                  color,
+                                  boxShadow: `0 0 0 4px color-mix(in srgb, ${color} 24%, transparent)`,
+                                }
+                              : {
+                                  borderColor: `color-mix(in srgb, ${color} 60%, var(--color-hairline))`,
+                                  color,
+                                }
+                        }
+                        className="absolute top-6 start-4 z-10 flex h-5 w-5 translate-x-1/2 items-center justify-center rounded-full border bg-canvas md:start-1/2"
                       >
                         {isCompleted ? (
                           <Check className="h-3 w-3" strokeWidth={2.75} />
@@ -526,11 +596,14 @@ export function LearnRoadmap({
                         )}
                       </div>
 
-                      {/* Horizontal Dashed Connector Stem (Desktop) */}
+                      {/* Horizontal Dashed Connector Stem (Desktop, Distro-colored) */}
                       <div
                         aria-hidden="true"
+                        style={{
+                          borderTopColor: `color-mix(in srgb, ${color} 55%, transparent)`,
+                        }}
                         className={cn(
-                          "pointer-events-none absolute top-[34px] hidden h-px w-6 border-t border-dashed border-line-strong md:block",
+                          "pointer-events-none absolute top-[34px] hidden h-px w-6 border-t border-dashed md:block",
                           isStartSide ? "end-1/2 me-2.5" : "start-1/2 ms-2.5"
                         )}
                       />
@@ -544,35 +617,48 @@ export function LearnRoadmap({
                       >
                         <Link
                           href={`/learn/${scenario.id}`}
-                          className={cn(
-                            "group focus-ring-geist flex flex-col gap-4 border bg-surface p-5 transition-colors duration-150 ease-out hover:bg-fg",
-                            isCurrentResume
-                              ? "border-fg ring-1 ring-fg/30"
-                              : "border-hairline hover:border-fg"
-                          )}
+                          style={{
+                            borderInlineStartWidth: "3px",
+                            borderInlineStartColor: color,
+                            borderColor: isCurrentResume
+                              ? color
+                              : undefined,
+                            boxShadow: isCurrentResume
+                              ? `0 0 0 1px color-mix(in srgb, ${color} 35%, transparent)`
+                              : undefined,
+                          }}
+                          className="group focus-ring-geist flex flex-col gap-4 border border-hairline bg-surface p-5 transition-colors duration-150 ease-out hover:bg-canvas-alt"
                         >
                           {/* Top row: number, distro mini emblem, badges, duration */}
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex flex-wrap items-center gap-2">
                               <span
                                 dir="ltr"
-                                className="font-mono text-lg font-black leading-none tabular-nums text-fg-muted transition-colors duration-150 group-hover:text-canvas/65"
+                                style={{ color }}
+                                className="font-mono text-lg font-black leading-none tabular-nums"
                               >
                                 {globalNum}
                               </span>
                               <DistroLogo
                                 distro={stage.distro}
-                                className="h-4 w-4 text-fg-muted transition-colors duration-150 group-hover:text-canvas/70"
+                                style={{ color }}
+                                className="h-4 w-4 opacity-90"
                               />
                               {isCurrentResume && !isCompleted && (
-                                <span className="rounded-[2px] bg-fg px-2 py-0.5 text-[10px] font-bold text-canvas transition-colors duration-150 group-hover:bg-canvas group-hover:text-fg">
+                                <span
+                                  style={{ backgroundColor: color }}
+                                  className="rounded-[2px] px-2 py-0.5 text-[10px] font-bold text-white"
+                                >
                                   {isResumingInProgress
                                     ? "ادامه از اینجا"
                                     : "گام بعدی"}
                                 </span>
                               )}
                               {isCompleted && (
-                                <span className="inline-flex items-center gap-1 rounded-[2px] bg-fg px-2 py-0.5 text-[10px] font-semibold text-canvas transition-colors duration-150 group-hover:bg-canvas group-hover:text-fg">
+                                <span
+                                  style={{ backgroundColor: color }}
+                                  className="inline-flex items-center gap-1 rounded-[2px] px-2 py-0.5 text-[10px] font-semibold text-white"
+                                >
                                   <Check
                                     className="h-2.5 w-2.5"
                                     strokeWidth={2.5}
@@ -582,7 +668,7 @@ export function LearnRoadmap({
                               )}
                             </div>
 
-                            <span className="inline-flex items-center gap-1.5 text-[11px] tabular-nums text-fg-muted transition-colors duration-150 group-hover:text-canvas/70">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] tabular-nums text-fg-muted">
                               <Clock className="h-3 w-3" strokeWidth={1.6} />
                               <span>
                                 {toFarsiDigits(scenario.estimatedMinutes)} دقیقه
@@ -597,16 +683,16 @@ export function LearnRoadmap({
 
                           {/* Title & Description */}
                           <div className="space-y-1.5 text-start">
-                            <h3 className="text-sm font-bold leading-[1.5] text-fg transition-colors duration-150 group-hover:text-canvas sm:text-[15px]">
+                            <h3 className="text-sm font-bold leading-[1.5] text-fg sm:text-[15px]">
                               {renderBidiText(scenario.titleFa)}
                             </h3>
-                            <p className="line-clamp-2 text-xs leading-[1.85] text-fg-secondary transition-colors duration-150 group-hover:text-canvas/75">
+                            <p className="line-clamp-2 text-xs leading-[1.85] text-fg-secondary">
                               {renderBidiText(scenario.descriptionFa)}
                             </p>
                           </div>
 
                           {/* Commands & Action */}
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3 transition-colors duration-150 group-hover:border-canvas/15">
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3">
                             <div
                               dir="ltr"
                               className="flex flex-wrap items-center gap-1"
@@ -614,14 +700,17 @@ export function LearnRoadmap({
                               {scenario.taughtCommands.map((cmd) => (
                                 <code
                                   key={cmd}
-                                  className="rounded-[2px] border border-hairline bg-canvas-alt px-1.5 py-0.5 font-mono text-[10px] font-medium text-fg-secondary transition-colors duration-150 group-hover:border-canvas/25 group-hover:bg-canvas/10 group-hover:text-canvas"
+                                  className="rounded-[2px] border border-hairline bg-canvas-alt px-1.5 py-0.5 font-mono text-[10px] font-medium text-fg-secondary"
                                 >
                                   {cmd}
                                 </code>
                               ))}
                             </div>
 
-                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-fg transition-colors duration-150 group-hover:text-canvas">
+                            <span
+                              style={{ color }}
+                              className="inline-flex items-center gap-1 text-[11px] font-bold"
+                            >
                               <span>
                                 {isCompleted
                                   ? "مرور"
@@ -631,7 +720,7 @@ export function LearnRoadmap({
                               </span>
                               <ArrowLeft
                                 className="h-3 w-3 transition-transform duration-150 group-hover:-translate-x-1"
-                                strokeWidth={2}
+                                strokeWidth={2.2}
                               />
                             </span>
                           </div>
@@ -648,8 +737,14 @@ export function LearnRoadmap({
                   aria-hidden="true"
                   className="relative z-10 flex ps-1.5 pt-2 md:justify-center md:ps-0"
                 >
-                  <div className="flex h-7 w-7 items-center justify-center rounded-full border border-hairline bg-canvas text-fg-muted">
-                    <ArrowDown className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  <div
+                    style={{
+                      borderColor: `color-mix(in srgb, ${color} 55%, var(--color-hairline))`,
+                      color,
+                    }}
+                    className="flex h-7 w-7 items-center justify-center rounded-full border bg-canvas"
+                  >
+                    <ArrowDown className="h-3.5 w-3.5" strokeWidth={2} />
                   </div>
                 </div>
               )}
