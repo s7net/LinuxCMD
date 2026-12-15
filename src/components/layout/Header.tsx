@@ -127,7 +127,7 @@ export function Header() {
             </button>
 
             <Link
-              href="/progress"
+              href="/profile"
               aria-label={
                 syncConfig
                   ? `پروفایل و همگام‌سازی (@${syncConfig.username})`
@@ -140,7 +140,7 @@ export function Header() {
               }
               className={cn(
                 "focus-ring-geist flex w-12 items-center justify-center border-s border-hairline text-fg-secondary transition-colors duration-150 hover:bg-raised hover:text-fg",
-                pathname === "/progress" && "bg-raised text-fg"
+                pathname === "/profile" && "bg-raised text-fg"
               )}
             >
               <span className="relative flex items-center">

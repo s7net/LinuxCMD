@@ -53,10 +53,10 @@ export function Footer() {
             ابزارهای تعاملی
           </Link>
           <Link
-            href="/progress"
+            href="/profile"
             className="text-fg-secondary transition-colors duration-150 hover:text-fg"
           >
-            نشان‌شده‌ها
+            پروفایل من
           </Link>
           <a
             href="https://github.com/s7net/LinuxCMD"

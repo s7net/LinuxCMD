@@ -14,7 +14,7 @@ export async function onRequestGet(context: PagesContext): Promise<Response> {
 
   if (!clientId) {
     return Response.redirect(
-      `${origin}/progress?github_error=not_configured`,
+      `${origin}/profile?github_error=not_configured`,
       302
     );
   }
@@ -27,7 +27,7 @@ export async function onRequestGet(context: PagesContext): Promise<Response> {
 
   const authorizeUrl = new URL("https://github.com/login/oauth/authorize");
   authorizeUrl.searchParams.set("client_id", clientId);
-  authorizeUrl.searchParams.set("redirect_uri", `${origin}/progress`);
+  authorizeUrl.searchParams.set("redirect_uri", `${origin}/profile`);
   authorizeUrl.searchParams.set("scope", "gist");
   authorizeUrl.searchParams.set("state", state);
 

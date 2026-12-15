@@ -310,7 +310,7 @@ export function GitHubSyncCard() {
 
   async function handleCopyTransferLink() {
     const encoded = encodeSyncPayload(exportProgress());
-    const shareUrl = `${window.location.origin}/progress#sync=${encoded}`;
+    const shareUrl = `${window.location.origin}/profile#sync=${encoded}`;
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopiedLink(true);

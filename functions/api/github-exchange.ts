@@ -88,7 +88,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
       client_id: clientId,
       client_secret: clientSecret,
       code,
-      redirect_uri: `${origin}/progress`,
+      redirect_uri: `${origin}/profile`,
     }),
   });
 

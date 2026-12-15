@@ -11,10 +11,10 @@ export const metadata: Metadata = buildRouteMetadata({
   title: "پروفایل من",
   description:
     "پروفایل یادگیری لینوکس، دستورات نشان‌شده و همگام‌سازی پیشرفت با GitHub Gist.",
-  path: "/progress",
+  path: "/profile",
 });
 
-export default function ProgressPage() {
+export default function ProfilePage() {
   const categories = getAllCategories();
   const commands = getAllCommands();
   const scenarios = getAllScenarios();
