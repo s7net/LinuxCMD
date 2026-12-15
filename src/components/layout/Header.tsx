@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bookmark, Github, Menu, RefreshCw, Search, X } from "lucide-react";
+import { Github, Menu, Search, User, X } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { Latin } from "@/components/ui/Latin";
 import { TuxLogo } from "@/components/ui/TuxLogo";
@@ -127,24 +127,24 @@ export function Header() {
             </button>
 
             <Link
-              href="/progress#github-sync"
+              href="/progress"
               aria-label={
                 syncConfig
-                  ? `متصل به گیتهاب (@${syncConfig.username}) — همگام‌سازی`
-                  : "اتصال به گیتهاب و همگام‌سازی پیشرفت"
+                  ? `پروفایل و همگام‌سازی (@${syncConfig.username})`
+                  : "پروفایل، پیشرفت و اتصال به گیتهاب"
               }
               title={
                 syncConfig
-                  ? `متصل به @${syncConfig.username}${syncConfig.lastSyncedAt ? " · همگام‌سازی‌شده" : ""}`
-                  : "همگام‌سازی با گیتهاب"
+                  ? `پروفایل (@${syncConfig.username}${syncConfig.lastSyncedAt ? " · سینک‌شده" : " · متصل"})`
+                  : "پروفایل و اتصال به گیتهاب"
               }
               className={cn(
-                "focus-ring-geist flex items-center gap-2 border-s border-hairline px-3 text-xs text-fg-secondary transition-colors duration-150 hover:bg-raised hover:text-fg",
+                "focus-ring-geist flex w-12 items-center justify-center border-s border-hairline text-fg-secondary transition-colors duration-150 hover:bg-raised hover:text-fg",
                 pathname === "/progress" && "bg-raised text-fg"
               )}
             >
               <span className="relative flex items-center">
-                <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <User className="h-4 w-4" strokeWidth={1.75} />
                 {syncConfig && (
                   <span
                     aria-hidden="true"
@@ -157,25 +157,6 @@ export function Header() {
                   />
                 )}
               </span>
-              <span className="hidden lg:inline">
-                {syncConfig
-                  ? syncConfig.lastSyncedAt
-                    ? "سینک‌شده"
-                    : "متصل"
-                  : "سینک"}
-              </span>
-            </Link>
-
-            <Link
-              href="/progress"
-              aria-label="پیشرفت و نشان‌شده‌ها"
-              title="پیشرفت و نشان‌شده‌ها"
-              className={cn(
-                "focus-ring-geist flex w-12 items-center justify-center border-s border-hairline text-fg-secondary transition-colors duration-150 hover:bg-raised hover:text-fg",
-                pathname === "/progress" && "bg-raised text-fg"
-              )}
-            >
-              <Bookmark className="h-4 w-4" strokeWidth={1.75} />
             </Link>
 
             <a

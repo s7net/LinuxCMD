@@ -142,6 +142,9 @@ export function ProgressDashboardClient({
         </div>
       </div>
 
+      {/* Cloud Sync (GitHub Gist + Quick Transfer Link) */}
+      <GitHubSyncCard />
+
       {/* Bookmarked Commands */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
@@ -231,9 +234,6 @@ export function ProgressDashboardClient({
           </div>
         )}
       </section>
-
-      {/* Cloud Sync (GitHub Gist + Quick Transfer Link) */}
-      <GitHubSyncCard />
 
       {/* Backup & Restore */}
       <section className="space-y-4 rounded-xl border border-hairline bg-surface p-6">
