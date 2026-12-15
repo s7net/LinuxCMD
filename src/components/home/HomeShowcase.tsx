@@ -204,34 +204,40 @@ export function HomeShowcase({
                 </Link>
               </div>
 
-              {/* Quiet Stats Line */}
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 text-xs text-fg-muted tabular-nums">
-                <span>
-                  <strong className="font-semibold text-fg">
+              {/* Crisp Readable Stats Line */}
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-3 text-sm text-fg-secondary tabular-nums sm:text-[15px]">
+                <span className="inline-flex items-baseline gap-1.5">
+                  <strong className="text-base font-extrabold text-fg sm:text-lg">
                     {toFarsiDigits(categories.length)}
-                  </strong>{" "}
-                  موضوع
+                  </strong>
+                  <span>موضوع</span>
                 </span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  <strong className="font-semibold text-fg">
+                <span aria-hidden="true" className="text-fg-muted">
+                  ·
+                </span>
+                <span className="inline-flex items-baseline gap-1.5">
+                  <strong className="text-base font-extrabold text-fg sm:text-lg">
                     {toFarsiDigits(totalTopicCommands)}+
-                  </strong>{" "}
-                  دستور کاربردی
+                  </strong>
+                  <span>دستور کاربردی</span>
                 </span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  <strong className="font-semibold text-fg">
+                <span aria-hidden="true" className="text-fg-muted">
+                  ·
+                </span>
+                <span className="inline-flex items-baseline gap-1.5">
+                  <strong className="text-base font-extrabold text-fg sm:text-lg">
                     {toFarsiDigits(commands.length)}
-                  </strong>{" "}
-                  مرجع کامل
+                  </strong>
+                  <span>مرجع کامل</span>
                 </span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  <strong className="font-semibold text-fg">
+                <span aria-hidden="true" className="text-fg-muted">
+                  ·
+                </span>
+                <span className="inline-flex items-baseline gap-1.5">
+                  <strong className="text-base font-extrabold text-fg sm:text-lg">
                     {toFarsiDigits(scenarios.length)}
-                  </strong>{" "}
-                  ماموریت عملی
+                  </strong>
+                  <span>ماموریت عملی</span>
                 </span>
               </div>
             </div>
