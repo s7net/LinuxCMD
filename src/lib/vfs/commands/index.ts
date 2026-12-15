@@ -803,19 +803,280 @@ const statCmd: BuiltinCommandHandler = (args, ctx) => {
   );
 };
 
+const cutCmd: BuiltinCommandHandler = (args, ctx) => {
+  let delimiter = "\t";
+  let fieldSpec = "";
+  const files: string[] = [];
+
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i] ?? "";
+    if (a === "-d" && args[i + 1]) {
+      delimiter = args[i + 1] ?? "\t";
+      i++;
+    } else if (a.startsWith("-d") && a.length > 2) {
+      delimiter = a.slice(2);
+    } else if (a === "-f" && args[i + 1]) {
+      fieldSpec = args[i + 1] ?? "";
+      i++;
+    } else if (a.startsWith("-f") && a.length > 2) {
+      fieldSpec = a.slice(2);
+    } else if (!a.startsWith("-")) {
+      files.push(a);
+    }
+  }
+
+  if (!fieldSpec) {
+    return fail(
+      "cut: you must specify a list of fields (-f)",
+      "شماره ستون را با -f مشخص کنید (مثلاً: cut -d \" \" -f 2 logs/access.log)."
+    );
+  }
+
+  let text = "";
+  if (files.length === 0) {
+    text = ctx.stdin;
+  } else {
+    const abs = resolvePath(ctx.cwd, files[0] ?? "", ctx.homeDir);
+    const node = getNode(ctx.vfs, abs);
+    if (!node || node.type !== "file") {
+      return fail(
+        `cut: ${files[0]}: No such file or directory`,
+        `فایل «${files[0]}» پیدا نشد.`
+      );
+    }
+    text = node.content ?? "";
+  }
+
+  const indices = fieldSpec
+    .split(",")
+    .map((n) => Number(n) - 1)
+    .filter((n) => !Number.isNaN(n) && n >= 0);
+
+  let lines = text.split("\n");
+  if (lines.length > 0 && lines[lines.length - 1] === "") {
+    lines = lines.slice(0, -1);
+  }
+
+  const out = lines.map((line) => {
+    const cols = line.split(delimiter);
+    return indices.map((idx) => cols[idx] ?? "").join(delimiter);
+  });
+
+  return ok(out.join("\n"));
+};
+
+const trCmd: BuiltinCommandHandler = (args, ctx) => {
+  const { flags, positional } = parseShortFlags(args);
+  const del = flags.has("d");
+  const set1 = positional[0] ?? "";
+  const set2 = positional[1] ?? "";
+
+  if (!set1) {
+    return fail(
+      "tr: missing operand",
+      "دو مجموعه کاراکتر بدهید (مثلاً: echo hello | tr a-z A-Z)."
+    );
+  }
+
+  function expandRange(spec: string): string {
+    if (spec === "a-z" || spec === "[:lower:]") return "abcdefghijklmnopqrstuvwxyz";
+    if (spec === "A-Z" || spec === "[:upper:]") return "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    if (spec === "0-9" || spec === "[:digit:]") return "0123456789";
+    return spec;
+  }
+
+  const from = expandRange(set1);
+  const to = expandRange(set2);
+  let output = "";
+
+  for (const ch of ctx.stdin) {
+    const idx = from.indexOf(ch);
+    if (del) {
+      if (idx === -1) output += ch;
+    } else if (idx !== -1 && to.length > 0) {
+      output += to[Math.min(idx, to.length - 1)] ?? ch;
+    } else {
+      output += ch;
+    }
+  }
+
+  return ok(output);
+};
+
+const sedCmd: BuiltinCommandHandler = (args, ctx) => {
+  const expr = args.find((a) => !a.startsWith("-")) ?? "";
+  const fileArg = args.filter((a) => !a.startsWith("-"))[1];
+
+  const match = expr.match(/^s\/([^/]*)\/([^/]*)\/(g?i?|i?g?)$/);
+  if (!match) {
+    return fail(
+      `sed: unsupported expression '${expr}'`,
+      "از الگوی جایگزینی استفاده کنید (مثلاً: sed 's/ERROR/FIXED/g' logs/app.log)."
+    );
+  }
+
+  const [, search, replace, mod] = match;
+  let text = "";
+  if (!fileArg) {
+    text = ctx.stdin;
+  } else {
+    const abs = resolvePath(ctx.cwd, fileArg, ctx.homeDir);
+    const node = getNode(ctx.vfs, abs);
+    if (!node || node.type !== "file") {
+      return fail(
+        `sed: can't read ${fileArg}: No such file or directory`,
+        `فایل «${fileArg}» پیدا نشد.`
+      );
+    }
+    text = node.content ?? "";
+  }
+
+  try {
+    const regex = new RegExp(search ?? "", mod ?? "");
+    return ok(
+      text
+        .split("\n")
+        .map((line) => line.replace(regex, replace ?? ""))
+        .join("\n")
+    );
+  } catch {
+    return fail("sed: invalid regular expression");
+  }
+};
+
+const duCmd: BuiltinCommandHandler = (args, ctx) => {
+  const { flags, positional } = parseShortFlags(args);
+  const human = flags.has("h");
+  const target = positional[0] ?? ".";
+  const abs = resolvePath(ctx.cwd, target, ctx.homeDir);
+  const root = getNode(ctx.vfs, abs);
+
+  if (!root) {
+    return fail(
+      `du: cannot access '${target}': No such file or directory`,
+      `مسیر «${target}» وجود ندارد.`
+    );
+  }
+
+  function calcBytes(node: VfsNode): number {
+    if (node.type === "file") {
+      return Math.max(512, new TextEncoder().encode(node.content ?? "").length);
+    }
+    return Object.values(node.children ?? {}).reduce(
+      (sum, child) => sum + calcBytes(child),
+      4096
+    );
+  }
+
+  const fmt = (bytes: number) =>
+    human
+      ? bytes >= 1024 * 1024
+        ? `${(bytes / (1024 * 1024)).toFixed(1)}M`
+        : `${Math.max(1, Math.round(bytes / 1024))}K`
+      : String(Math.max(4, Math.ceil(bytes / 1024)));
+
+  if (root.type === "file" || flags.has("s")) {
+    return ok(`${fmt(calcBytes(root))}\t${target}`);
+  }
+
+  const lines = Object.entries(root.children ?? {})
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([name, child]) => `${fmt(calcBytes(child))}\t${target === "." ? `./${name}` : `${target}/${name}`}`);
+  lines.push(`${fmt(calcBytes(root))}\t${target}`);
+  return ok(lines.join("\n"));
+};
+
+const dfCmd: BuiltinCommandHandler = (args) => {
+  const { flags } = parseShortFlags(args);
+  if (flags.has("h")) {
+    return ok(
+      [
+        "Filesystem      Size  Used Avail Use% Mounted on",
+        "/dev/nvme0n1p2  120G   38G   76G  34% /",
+        "tmpfs           7.8G  1.2M  7.8G   1% /tmp",
+        "/dev/nvme0n1p1  512M   48M  464M  10% /boot/efi",
+      ].join("\n")
+    );
+  }
+  return ok(
+    [
+      "Filesystem     1K-blocks     Used Available Use% Mounted on",
+      "/dev/nvme0n1p2 125829120 39845888  79691776  34% /",
+      "tmpfs            8192000     1228   8190772   1% /tmp",
+    ].join("\n")
+  );
+};
+
+const freeCmd: BuiltinCommandHandler = (args) => {
+  const { flags } = parseShortFlags(args);
+  if (flags.has("h")) {
+    return ok(
+      [
+        "               total        used        free      shared  buff/cache   available",
+        "Mem:            15Gi       3.8Gi       6.4Gi       280Mi       5.3Gi        11Gi",
+        "Swap:          2.0Gi          0B       2.0Gi",
+      ].join("\n")
+    );
+  }
+  return ok(
+    [
+      "               total        used        free      shared  buff/cache   available",
+      "Mem:        16384000     3984588     6710886      286720     5557452    11534336",
+      "Swap:        2097152           0     2097152",
+    ].join("\n")
+  );
+};
+
+const psCmd: BuiltinCommandHandler = (_args, ctx) => {
+  return ok(
+    [
+      "USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND",
+      "root         1  0.0  0.1 168420 11240 ?        Ss   08:00   0:02 /sbin/init",
+      "root       812  0.0  0.1  15420  5210 ?        Ss   08:00   0:00 sshd: /usr/sbin/sshd",
+      "www-data  1042  0.2  0.4  54210 18420 ?        S    08:01   0:14 nginx: worker process",
+      `${ctx.user.padEnd(10, " ")}2104  0.1  0.2  21480  6420 pts/0    Ss   12:10   0:00 -bash`,
+      `${ctx.user.padEnd(10, " ")}2318  0.0  0.1  11420  3180 pts/0    R+   12:42   0:00 ps aux`,
+    ].join("\n")
+  );
+};
+
+const idCmd: BuiltinCommandHandler = (_args, ctx) =>
+  ok(`uid=1000(${ctx.user}) gid=1000(${ctx.user}) groups=1000(${ctx.user}),27(sudo),999(docker)`);
+
+const whichCmd: BuiltinCommandHandler = (args) => {
+  const target = args[0];
+  if (!target) {
+    return fail("which: missing command name", "نام دستور را وارد کنید (مثلاً: which grep).");
+  }
+  if (BUILTIN_COMMAND_HANDLERS[target]) {
+    return ok(`/usr/bin/${target}`);
+  }
+  return fail(`${target} not found`, `دستور «${target}» در این شبیه‌ساز نصب نیست.`);
+};
+
+const aliasCmd: BuiltinCommandHandler = () => {
+  return ok(
+    [
+      "alias ll='ls -la'",
+      "alias la='ls -a'",
+      "alias grep='grep --color=auto'",
+    ].join("\n")
+  );
+};
+
 const clearCmd: BuiltinCommandHandler = () => ok("", { clearScreen: true });
 
 const helpCmd: BuiltinCommandHandler = () => {
   const text = [
-    "دستورات پشتیبانی‌شده در ترمینال شبیه‌سازی‌شده LinuCMD (۳۰ دستور):",
+    "دستورات پشتیبانی‌شده در ترمینال شبیه‌سازی‌شده LinuCMD (۴۰ دستور):",
     "",
-    "  ناوبری و فایل:    pwd, ls, cd, mkdir, touch, rm, cp, mv, tree, stat",
-    "  متن و فیلتر:      cat, echo, grep, head, tail, wc, sort, uniq, find",
-    "  سیستم و محیط:     whoami, hostname, uname, date, uptime, env, history",
-    "  مجوز و راهنما:    chmod, clear, help, man <cmd>",
-    "  عملگرهای شل:      | (پایپ)   > (ذخیره)   >> (الحاق)   && (اجرای شرطی)",
+    "  ناوبری و فایل:    pwd, ls, cd, mkdir, touch, rm, cp, mv, tree, stat, du",
+    "  متن و پردازش:     cat, echo, grep, head, tail, wc, sort, uniq, cut, tr, sed, find",
+    "  سیستم و منابع:    whoami, id, hostname, uname, date, uptime, df, free, ps, env, history",
+    "  مجوز و ابزار:     chmod, which, alias, clear, help, man <cmd>",
+    "  عملگرها و هوش:    |  >  >>  &&  !!  $USER  $PWD  Tab / → (تکمیل خودکار)",
     "",
-    "نکته: برای دیدن راهنمای فارسی هر دستور بنویسید: man grep",
+    "نکته: برای راهنمای فارسی هر دستور بنویسید: man grep",
   ].join("\n");
   return ok(text);
 };
@@ -865,6 +1126,7 @@ export const BUILTIN_COMMAND_HANDLERS: Record<string, BuiltinCommandHandler> = {
   mv: mvCmd,
   tree: treeCmd,
   stat: statCmd,
+  du: duCmd,
   cat: catCmd,
   echo: echoCmd,
   grep: grepCmd,
@@ -873,15 +1135,24 @@ export const BUILTIN_COMMAND_HANDLERS: Record<string, BuiltinCommandHandler> = {
   wc: wcCmd,
   sort: sortCmd,
   uniq: uniqCmd,
+  cut: cutCmd,
+  tr: trCmd,
+  sed: sedCmd,
   find: findCmd,
   chmod: chmodCmd,
   whoami: whoamiCmd,
+  id: idCmd,
   hostname: hostnameCmd,
   uname: unameCmd,
   date: dateCmd,
   uptime: uptimeCmd,
+  df: dfCmd,
+  free: freeCmd,
+  ps: psCmd,
   env: envCmd,
   history: historyCmd,
+  which: whichCmd,
+  alias: aliasCmd,
   clear: clearCmd,
   help: helpCmd,
   man: manCmd,

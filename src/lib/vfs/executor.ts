@@ -73,8 +73,60 @@ function nextEntryId(prefix: string): string {
   return `${prefix}-${Date.now()}-${entrySeq}`;
 }
 
+function levenshtein(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  const dp: number[][] = Array.from({ length: m + 1 }, () =>
+    Array<number>(n + 1).fill(0)
+  );
+  for (let i = 0; i <= m; i++) dp[i]![0] = i;
+  for (let j = 0; j <= n; j++) dp[0]![j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i]![j] = Math.min(
+        dp[i - 1]![j]! + 1,
+        dp[i]![j - 1]! + 1,
+        dp[i - 1]![j - 1]! + cost
+      );
+      if (
+        i > 1 &&
+        j > 1 &&
+        a[i - 1] === b[j - 2] &&
+        a[i - 2] === b[j - 1]
+      ) {
+        dp[i]![j] = Math.min(dp[i]![j]!, dp[i - 2]![j - 2]! + 1);
+      }
+    }
+  }
+  return dp[m]![n]!;
+}
+
+function suggestClosestCommand(input: string): string | null {
+  const clean = input.toLowerCase();
+  if (clean.length < 2) return null;
+  let best: string | null = null;
+  let bestDist = Infinity;
+  for (const cmd of SUPPORTED_COMMAND_NAMES) {
+    const d = levenshtein(clean, cmd);
+    if (d < bestDist && d <= (cmd.length <= 3 ? 1 : 2)) {
+      bestDist = d;
+      best = cmd;
+    }
+  }
+  return best;
+}
+
+function expandShellVariables(input: string, state: ShellState): string {
+  return input
+    .replace(/\$USER\b/g, state.user)
+    .replace(/\$HOME\b/g, state.homeDir)
+    .replace(/\$PWD\b/g, state.cwd)
+    .replace(/\$HOSTNAME\b/g, state.hostname);
+}
+
 /**
- * Executes a full shell command line (supporting &&, ;, |, >, and >>)
+ * Executes a full shell command line (supporting &&, ;, |, >, >>, !!, and $VARS)
  * against a cloned copy of ShellState and returns the updated state + stdout/stderr.
  */
 export function executeCommandLine(
@@ -82,8 +134,22 @@ export function executeCommandLine(
   state: ShellState,
   commandsDocs: CommandDoc[] = []
 ): ExecutionOutcome {
-  const trimmed = rawInput.trim();
+  let trimmed = rawInput.trim();
   const prompt = formatPrompt(state);
+
+  // Support `!!` to repeat the last command in history
+  if (trimmed === "!!" && state.history.length > 0) {
+    trimmed = state.history[state.history.length - 1] ?? trimmed;
+  }
+
+  // Expand basic shell aliases (`ll` -> `ls -la`, `la` -> `ls -a`)
+  if (trimmed === "ll" || trimmed.startsWith("ll ")) {
+    trimmed = `ls -la${trimmed.slice(2)}`;
+  } else if (trimmed === "la" || trimmed.startsWith("la ")) {
+    trimmed = `ls -a${trimmed.slice(2)}`;
+  }
+
+  const expandedLine = expandShellVariables(trimmed, state);
 
   const nextVfs = cloneVfs(state.vfs);
   let nextCwd = state.cwd;
@@ -117,7 +183,7 @@ export function executeCommandLine(
     };
   }
 
-  const allTokens = lexCommand(trimmed);
+  const allTokens = lexCommand(expandedLine);
 
   // Split by && and ;
   const statements: { tokens: string[]; runOnlyIfPrevOk: boolean }[] = [];
@@ -177,7 +243,10 @@ export function executeCommandLine(
       const handler = BUILTIN_COMMAND_HANDLERS[parsed.name];
       if (!handler) {
         const stderr = `bash: ${parsed.name}: command not found`;
-        const hintFa = `دستور «${parsed.name}» در این شبیه‌ساز پیدا نشد. برای دیدن لیست دستورات پشتیبانی‌شده بنویسید: help`;
+        const suggestion = suggestClosestCommand(parsed.name);
+        const hintFa = suggestion
+          ? `دستور «${parsed.name}» پیدا نشد. منظورتان دستور ${suggestion} بود؟`
+          : `دستور «${parsed.name}» در این شبیه‌ساز پیدا نشد. برای دیدن لیست ۴۰ دستور پشتیبانی‌شده بنویسید: help`;
         newEntries.push({ id: nextEntryId("err"), type: "error", text: stderr });
         newEntries.push({ id: nextEntryId("hint"), type: "hint", text: hintFa });
         finalStderr = stderr;
@@ -343,4 +412,39 @@ export function autocompleteInput(
   }
 
   return { completed: input, suggestions: candidates };
+}
+
+/**
+ * Returns an inline Fish/Zsh-style ghost autosuggestion suffix for the current input
+ * (checks history first, then built-in commands, then files in the current directory).
+ */
+export function getGhostSuggestion(input: string, state: ShellState): string {
+  if (!input || input.trim().length === 0) return "";
+
+  // 1. Recent history match (most recent first)
+  for (let i = state.history.length - 1; i >= 0; i--) {
+    const past = state.history[i] ?? "";
+    if (past.startsWith(input) && past.length > input.length) {
+      return past.slice(input.length);
+    }
+  }
+
+  // 2. Single command name match
+  if (!input.includes(" ")) {
+    const cmdMatch = SUPPORTED_COMMAND_NAMES.find(
+      (cmd) => cmd.startsWith(input) && cmd.length > input.length
+    );
+    if (cmdMatch) {
+      return cmdMatch.slice(input.length);
+    }
+    return "";
+  }
+
+  // 3. File/folder path match in cwd
+  const { completed } = autocompleteInput(input, state);
+  if (completed.startsWith(input) && completed.length > input.length) {
+    return completed.slice(input.length).trimEnd();
+  }
+
+  return "";
 }

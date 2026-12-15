@@ -6,6 +6,7 @@ import type { CommandDoc } from "@/types/schema";
 import {
   autocompleteInput,
   executeCommandLine,
+  getGhostSuggestion,
   type ExecutionOutcome,
 } from "@/lib/vfs/executor";
 import { formatPrompt, type ShellState } from "@/lib/vfs/shell-state";
@@ -36,6 +37,27 @@ const MOBILE_KEYS = [
 
 function containsPersian(text: string): boolean {
   return /[\u0600-\u06FF]/.test(text);
+}
+
+function renderColorizedOutput(text: string) {
+  return text.split("\n").map((line, i) => {
+    const isDir = /^d[rwx-]{9}/.test(line);
+    const isExec = /^-[rwx-]{2}x/.test(line);
+    const hasError = /\bERROR\b/.test(line);
+    const hasWarn = /\bWARN(ING)?\b/i.test(line);
+
+    let cls = "text-zinc-300";
+    if (hasError) cls = "text-rose-400";
+    else if (hasWarn) cls = "text-amber-300";
+    else if (isDir) cls = "text-sky-300";
+    else if (isExec) cls = "text-emerald-300";
+
+    return (
+      <div key={i} className={cls}>
+        {line || "\u00A0"}
+      </div>
+    );
+  });
 }
 
 function renderPromptBadge(promptText: string) {
@@ -80,6 +102,7 @@ export function TerminalWindow({
   }, [shellState.entries.length, suggestions.length]);
 
   const prompt = formatPrompt(shellState);
+  const ghostSuffix = getGhostSuggestion(input, shellState);
 
   function runCommand(cmdText: string) {
     setSuggestions([]);
@@ -143,6 +166,36 @@ export function TerminalWindow({
     if (e.key === "ArrowDown") {
       e.preventDefault();
       handleHistoryDown();
+      return;
+    }
+
+    if (e.key === "ArrowRight" && ghostSuffix) {
+      const el = inputRef.current;
+      if (el && el.selectionStart === input.length) {
+        e.preventDefault();
+        setInput((prev) => prev + ghostSuffix);
+        return;
+      }
+    }
+
+    if (e.ctrlKey && e.key.toLowerCase() === "c") {
+      e.preventDefault();
+      if (input.trim().length > 0) {
+        onStateChange({
+          ...shellState,
+          entries: [
+            ...shellState.entries,
+            {
+              id: `cancel-${Date.now()}`,
+              type: "command",
+              prompt,
+              text: `${input}^C`,
+            },
+          ],
+        });
+      }
+      setInput("");
+      setSuggestions([]);
       return;
     }
 
@@ -252,12 +305,12 @@ export function TerminalWindow({
             }
 
             return (
-              <pre
+              <div
                 key={entry.id}
-                className="whitespace-pre-wrap break-words font-mono text-zinc-300"
+                className="whitespace-pre-wrap break-words font-mono text-xs leading-5"
               >
-                {entry.text}
-              </pre>
+                {renderColorizedOutput(entry.text)}
+              </div>
             );
           })}
 
@@ -269,27 +322,38 @@ export function TerminalWindow({
             </div>
           )}
 
-          {/* Active Input Line */}
+          {/* Active Input Line with Fish/Zsh-Style Inline Ghost Suggestion */}
           <div className="flex items-center gap-2 pt-1">
             {renderPromptBadge(prompt)}
-            <input
-              ref={inputRef}
-              type="text"
-              dir="ltr"
-              value={input}
-              onChange={(e) => {
-                setInput(e.target.value);
-                setSuggestions([]);
-              }}
-              onKeyDown={handleKeyDown}
-              autoCapitalize="none"
-              autoComplete="off"
-              autoCorrect="off"
-              spellCheck={false}
-              aria-label="خط فرمان ترمینال لینوکس"
-              placeholder="help"
-              className="min-w-0 flex-1 bg-transparent font-mono text-[13px] text-white caret-emerald-400 placeholder:text-zinc-600 focus:outline-none"
-            />
+            <div className="relative min-w-0 flex-1">
+              {ghostSuffix && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre font-mono text-[13px] leading-6"
+                >
+                  <span className="invisible">{input}</span>
+                  <span className="text-zinc-600">{ghostSuffix}</span>
+                </div>
+              )}
+              <input
+                ref={inputRef}
+                type="text"
+                dir="ltr"
+                value={input}
+                onChange={(e) => {
+                  setInput(e.target.value);
+                  setSuggestions([]);
+                }}
+                onKeyDown={handleKeyDown}
+                autoCapitalize="none"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
+                aria-label="خط فرمان ترمینال لینوکس"
+                placeholder="help (تکمیل خودکار با Tab یا →)"
+                className="relative z-10 w-full bg-transparent font-mono text-[13px] leading-6 text-white caret-emerald-400 placeholder:font-sans placeholder:text-xs placeholder:text-zinc-600 focus:outline-none"
+              />
+            </div>
           </div>
           <div ref={outputEndRef} />
         </div>
