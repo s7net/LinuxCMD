@@ -14,7 +14,7 @@ import { useProgressStore } from "@/store/useProgressStore";
 import {
   decodeSyncPayload,
   encodeSyncPayload,
-  fetchGitHubUsername,
+  fetchGitHubProfile,
   loadSyncConfig,
   pullProgressFromGist,
   pushProgressToGist,
@@ -51,9 +51,29 @@ export function GitHubSyncCard() {
   const exportProgress = useProgressStore((s) => s.exportProgress);
   const importProgress = useProgressStore((s) => s.importProgress);
 
-  // Load saved GitHub config + handle OAuth callback (?code=...) + handle quick sync link (#sync=...)
   useEffect(() => {
-    setConfig(loadSyncConfig());
+    const existingCfg = loadSyncConfig();
+    setConfig(existingCfg);
+
+    // Backfill avatar/name if user connected before profile fields were added
+    if (existingCfg && !existingCfg.avatarUrl) {
+      void fetchGitHubProfile(existingCfg.token)
+        .then((profile) => {
+          const updated: GitHubSyncConfig = {
+            ...existingCfg,
+            username: profile.username,
+            name: profile.name,
+            avatarUrl: profile.avatarUrl,
+            profileUrl: profile.profileUrl,
+            bio: profile.bio,
+          };
+          saveSyncConfig(updated);
+          setConfig(updated);
+        })
+        .catch(() => {
+          /* ignore silent backfill errors */
+        });
+    }
 
     if (handledCallbackRef.current) return;
     handledCallbackRef.current = true;
@@ -101,7 +121,6 @@ export function GitHubSyncCard() {
     const state = url.searchParams.get("state") ?? "";
     if (!code) return;
 
-    // Immediately strip code from URL bar
     url.searchParams.delete("code");
     url.searchParams.delete("state");
     window.history.replaceState({}, "", url.pathname);
@@ -127,9 +146,7 @@ export function GitHubSyncCard() {
         setFeedback({
           type: "error",
           text:
-            err instanceof Error
-              ? err.message
-              : "خطا در اتصال به گیتهاب.",
+            err instanceof Error ? err.message : "خطا در اتصال به گیتهاب.",
         });
       } finally {
         setBusy(false);
@@ -139,7 +156,7 @@ export function GitHubSyncCard() {
   }, []);
 
   async function finalizeConnection(token: string) {
-    const username = await fetchGitHubUsername(token);
+    const profile = await fetchGitHubProfile(token);
     const localState = useProgressStore.getState();
     const hasLocalProgress =
       localState.xp > 0 ||
@@ -152,7 +169,7 @@ export function GitHubSyncCard() {
       importProgress(existing.content);
       const nextCfg: GitHubSyncConfig = {
         token,
-        username,
+        ...profile,
         gistId: existing.gistId,
         gistUrl: existing.gistUrl,
         lastSyncedAt: new Date().toISOString(),
@@ -161,7 +178,7 @@ export function GitHubSyncCard() {
       setConfig(nextCfg);
       setFeedback({
         type: "ok",
-        text: `حساب @${username} متصل شد و پیشرفت ذخیره‌شده شما از GitHub Gist بازیابی شد.`,
+        text: `حساب @${profile.username} متصل شد و پیشرفت ذخیره‌شده شما از GitHub Gist بازیابی شد.`,
       });
       return;
     }
@@ -170,7 +187,7 @@ export function GitHubSyncCard() {
       const pushed = await pushProgressToGist(token, exportProgress());
       const nextCfg: GitHubSyncConfig = {
         token,
-        username,
+        ...profile,
         gistId: pushed.gistId,
         gistUrl: pushed.gistUrl,
         lastSyncedAt: pushed.syncedAt,
@@ -179,14 +196,14 @@ export function GitHubSyncCard() {
       setConfig(nextCfg);
       setFeedback({
         type: "ok",
-        text: `حساب @${username} متصل شد و پیشرفت فعلی شما در یک Secret Gist ذخیره شد.`,
+        text: `حساب @${profile.username} متصل شد و پیشرفت فعلی شما در یک Secret Gist ذخیره شد.`,
       });
       return;
     }
 
     const nextCfg: GitHubSyncConfig = {
       token,
-      username,
+      ...profile,
       gistId: existing?.gistId ?? null,
       gistUrl: existing?.gistUrl ?? null,
       lastSyncedAt: null,
@@ -195,7 +212,7 @@ export function GitHubSyncCard() {
     setConfig(nextCfg);
     setFeedback({
       type: "ok",
-      text: `حساب @${username} با موفقیت متصل شد. حالا می‌توانید پیشرفت خود را ارسال یا دریافت کنید.`,
+      text: `حساب @${profile.username} با موفقیت متصل شد.`,
     });
   }
 
@@ -335,81 +352,41 @@ export function GitHubSyncCard() {
 
   const formattedLastSync = formatSyncTime(config?.lastSyncedAt ?? null);
 
-  return (
-    <section
-      id="github-sync"
-      className="scroll-mt-24 space-y-4 rounded-xl border border-hairline bg-surface p-6"
-    >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h2 className="text-base font-semibold text-fg">
-            همگام‌سازی بین دستگاه‌ها (GitHub Gist)
-          </h2>
-          <p className="max-w-[65ch] text-xs leading-[1.85] text-fg-secondary">
-            پیشرفت شما در یک{" "}
-            <span dir="ltr" className="font-mono text-fg">
-              Secret Gist
-            </span>{" "}
-            اختصاصی در حساب گیتهاب خودتان ذخیره می‌شود (فقط با دسترسی{" "}
-            <span dir="ltr" className="font-mono text-fg">
-              gist
-            </span>
-            ). روی هر دستگاه دیگر با اتصال همان حساب، تمام مراحل و XP شما سینک
-            می‌شود.
-          </p>
-        </div>
-
-        {config && (
-          <div className="flex flex-wrap items-center gap-2 rounded-[4px] border border-hairline bg-canvas-alt px-3 py-1.5 text-xs">
-            <span
-              aria-hidden="true"
-              className={
-                busy
-                  ? "h-2 w-2 animate-pulse rounded-full bg-amber-400"
-                  : config.lastSyncedAt
-                    ? "h-2 w-2 rounded-full bg-emerald-500"
-                    : "h-2 w-2 rounded-full bg-amber-400"
-              }
-            />
-            <span className="font-medium text-fg">
-              {busy
-                ? "در حال همگام‌سازی..."
-                : config.lastSyncedAt
-                  ? "متصل و سینک‌شده"
-                  : "متصل (آماده سینک)"}
-            </span>
-            <span className="text-fg-muted">·</span>
-            <GitHubIcon className="h-3.5 w-3.5 text-fg" />
-            <span dir="ltr" className="font-mono font-semibold text-fg">
-              @{config.username}
-            </span>
-            {formattedLastSync && (
-              <>
-                <span className="text-fg-muted">·</span>
-                <span className="text-[11px] text-fg-muted tabular-nums">
-                  آخرین سینک: {formattedLastSync}
-                </span>
-              </>
-            )}
+  // DISCONNECTED STATE: Clean centered box with "اتصال به گیتهاب" right in the middle
+  if (!config) {
+    return (
+      <section
+        id="github-sync"
+        className="scroll-mt-24 rounded-xl border border-hairline bg-surface px-6 py-8 text-center"
+      >
+        <div className="mx-auto flex max-w-md flex-col items-center gap-4">
+          <div className="flex h-11 w-11 items-center justify-center rounded-full border border-hairline bg-canvas-alt text-fg">
+            <GitHubIcon className="h-5 w-5" />
           </div>
-        )}
-      </div>
 
-      {!config ? (
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <a
-              href="/api/github-login"
-              className="focus-ring-geist inline-flex h-9 items-center gap-2 rounded-[4px] bg-fg px-4 text-xs font-bold text-canvas transition-opacity duration-150 hover:opacity-90"
-            >
-              <GitHubIcon className="h-4 w-4" />
-              <span>اتصال یک‌کلیکه با گیتهاب</span>
-            </a>
+          <div className="space-y-1">
+            <h2 className="text-base font-bold text-fg">
+              همگام‌سازی پیشرفت با گیتهاب
+            </h2>
+            <p className="text-xs leading-[1.85] text-fg-secondary">
+              با اتصال حساب گیتهاب، پیشرفت شما در یک Secret Gist خصوصی ذخیره
+              می‌شود تا روی همه دستگاه‌هایتان همگام باشد.
+            </p>
+          </div>
 
+          <a
+            href="/api/github-login"
+            className="focus-ring-geist inline-flex h-10 items-center gap-2 rounded-[4px] bg-fg px-5 text-xs font-bold text-canvas transition-opacity duration-150 hover:opacity-90"
+          >
+            <GitHubIcon className="h-4 w-4" />
+            <span>{busy ? "در حال اتصال..." : "اتصال به گیتهاب"}</span>
+          </a>
+
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-1 text-xs text-fg-muted">
             <button
               type="button"
               onClick={handleCopyTransferLink}
-              className="focus-ring-geist inline-flex h-9 cursor-pointer items-center gap-2 rounded-[4px] border border-hairline bg-canvas-alt px-3.5 text-xs font-medium text-fg transition-colors duration-150 hover:bg-raised"
+              className="focus-ring-geist inline-flex cursor-pointer items-center gap-1.5 transition-colors hover:text-fg"
             >
               {copiedLink ? (
                 <Check className="h-3.5 w-3.5" strokeWidth={2.2} />
@@ -417,14 +394,18 @@ export function GitHubSyncCard() {
                 <Link2 className="h-3.5 w-3.5" strokeWidth={1.75} />
               )}
               <span>
-                {copiedLink ? "لینک کپی شد" : "کپی لینک انتقال سریع (بدون گیتهاب)"}
+                {copiedLink ? "لینک کپی شد" : "کپی لینک انتقال سریع"}
               </span>
             </button>
+
+            <span aria-hidden="true" className="text-hairline-strong">
+              ·
+            </span>
 
             <button
               type="button"
               onClick={() => setShowManualToken((v) => !v)}
-              className="focus-ring-geist inline-flex h-9 cursor-pointer items-center gap-1.5 px-2 text-xs text-fg-muted transition-colors hover:text-fg"
+              className="focus-ring-geist inline-flex cursor-pointer items-center gap-1.5 transition-colors hover:text-fg"
             >
               <KeyRound className="h-3.5 w-3.5" strokeWidth={1.75} />
               <span>اتصال دستی با توکن</span>
@@ -434,7 +415,7 @@ export function GitHubSyncCard() {
           {showManualToken && (
             <form
               onSubmit={handleManualConnect}
-              className="flex flex-col gap-2.5 border-t border-hairline pt-3 sm:flex-row sm:items-center"
+              className="mt-2 flex w-full flex-col gap-2 border-t border-hairline pt-4 sm:flex-row sm:items-center"
             >
               <input
                 type="password"
@@ -456,16 +437,109 @@ export function GitHubSyncCard() {
                 href="https://github.com/settings/tokens/new?scopes=gist&description=LinuxCMD+Sync"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs text-fg-secondary underline underline-offset-4 hover:text-fg"
+                className="inline-flex items-center justify-center gap-1 text-xs text-fg-secondary underline underline-offset-4 hover:text-fg"
               >
                 <span>ساخت توکن</span>
                 <ExternalLink className="h-3 w-3" />
               </a>
             </form>
           )}
+
+          {feedback && (
+            <p
+              className={
+                feedback.type === "error"
+                  ? "text-xs text-rose-500"
+                  : "text-xs text-fg-secondary"
+              }
+            >
+              {feedback.text}
+            </p>
+          )}
         </div>
-      ) : (
-        <div className="flex flex-wrap items-center gap-2.5">
+      </section>
+    );
+  }
+
+  // CONNECTED STATE: Full GitHub Profile Details + Live Sync Status & Actions
+  return (
+    <section
+      id="github-sync"
+      className="scroll-mt-24 space-y-5 rounded-xl border border-hairline bg-surface p-6"
+    >
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        {/* GitHub User Profile Info */}
+        <div className="flex items-center gap-4">
+          {config.avatarUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={config.avatarUrl}
+              alt={config.name ?? config.username}
+              width={52}
+              height={52}
+              className="h-13 w-13 shrink-0 rounded-full border border-hairline object-cover"
+            />
+          ) : (
+            <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-full border border-hairline bg-canvas-alt text-fg">
+              <GitHubIcon className="h-6 w-6" />
+            </div>
+          )}
+
+          <div className="min-w-0 space-y-0.5 text-start">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="truncate text-base font-bold text-fg">
+                {config.name ?? config.username}
+              </h2>
+              <a
+                href={
+                  config.profileUrl ?? `https://github.com/${config.username}`
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                dir="ltr"
+                className="inline-flex items-center gap-1 font-mono text-xs text-fg-muted transition-colors hover:text-fg"
+              >
+                <span>@{config.username}</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+            {config.bio && (
+              <p className="line-clamp-1 text-xs text-fg-secondary">
+                {config.bio}
+              </p>
+            )}
+            <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] text-fg-muted">
+              <span
+                aria-hidden="true"
+                className={
+                  busy
+                    ? "h-2 w-2 animate-pulse rounded-full bg-amber-400"
+                    : config.lastSyncedAt
+                      ? "h-2 w-2 rounded-full bg-emerald-500"
+                      : "h-2 w-2 rounded-full bg-amber-400"
+                }
+              />
+              <span className="font-medium text-fg">
+                {busy
+                  ? "در حال همگام‌سازی..."
+                  : config.lastSyncedAt
+                    ? "متصل و سینک‌شده"
+                    : "متصل (آماده سینک)"}
+              </span>
+              {formattedLastSync && (
+                <>
+                  <span>·</span>
+                  <span className="tabular-nums">
+                    آخرین سینک: {formattedLastSync}
+                  </span>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Sync Actions */}
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             disabled={busy}
@@ -476,30 +550,17 @@ export function GitHubSyncCard() {
               className={busy ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"}
               strokeWidth={2}
             />
-            <span>{busy ? "در حال همگام‌سازی..." : "همگام‌سازی با گیتهاب (Sync)"}</span>
+            <span>{busy ? "در حال سینک..." : "همگام‌سازی (Sync)"}</span>
           </button>
 
           <button
             type="button"
             disabled={busy}
             onClick={handlePull}
-            className="focus-ring-geist inline-flex h-9 cursor-pointer items-center gap-2 rounded-[4px] border border-hairline bg-canvas-alt px-3.5 text-xs font-medium text-fg transition-colors duration-150 hover:bg-raised disabled:opacity-50"
+            className="focus-ring-geist inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[4px] border border-hairline bg-canvas-alt px-3 text-xs font-medium text-fg transition-colors duration-150 hover:bg-raised disabled:opacity-50"
           >
             <CloudDownload className="h-3.5 w-3.5" strokeWidth={1.75} />
-            <span>دریافت از گیتهاب (Pull)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleCopyTransferLink}
-            className="focus-ring-geist inline-flex h-9 cursor-pointer items-center gap-2 rounded-[4px] border border-hairline bg-canvas-alt px-3.5 text-xs font-medium text-fg transition-colors duration-150 hover:bg-raised"
-          >
-            {copiedLink ? (
-              <Check className="h-3.5 w-3.5" strokeWidth={2.2} />
-            ) : (
-              <Link2 className="h-3.5 w-3.5" strokeWidth={1.75} />
-            )}
-            <span>{copiedLink ? "کپی شد" : "لینک انتقال سریع"}</span>
+            <span>دریافت</span>
           </button>
 
           {config.gistUrl && (
@@ -507,9 +568,9 @@ export function GitHubSyncCard() {
               href={config.gistUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="focus-ring-geist inline-flex h-9 items-center gap-1.5 px-2.5 text-xs text-fg-secondary hover:text-fg"
+              className="focus-ring-geist inline-flex h-9 items-center gap-1 rounded-[4px] border border-hairline bg-canvas-alt px-3 text-xs text-fg-secondary transition-colors hover:text-fg"
             >
-              <span>مشاهده Gist</span>
+              <span>Gist</span>
               <ExternalLink className="h-3 w-3" />
             </a>
           )}
@@ -517,20 +578,21 @@ export function GitHubSyncCard() {
           <button
             type="button"
             onClick={handleDisconnect}
-            className="focus-ring-geist ms-auto inline-flex h-9 cursor-pointer items-center gap-1.5 px-2.5 text-xs text-fg-muted hover:text-fg"
+            title="قطع اتصال گیتهاب"
+            className="focus-ring-geist inline-flex h-9 cursor-pointer items-center gap-1 px-2 text-xs text-fg-muted transition-colors hover:text-fg"
           >
             <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} />
-            <span>قطع اتصال</span>
+            <span>خروج</span>
           </button>
         </div>
-      )}
+      </div>
 
       {feedback && (
         <p
           className={
             feedback.type === "error"
-              ? "text-xs text-rose-500"
-              : "text-xs text-fg-secondary"
+              ? "border-t border-hairline pt-3 text-xs text-rose-500"
+              : "border-t border-hairline pt-3 text-xs text-fg-secondary"
           }
         >
           {feedback.text}

@@ -5,13 +5,29 @@ const SYNC_STORAGE_KEY = "linuxcmd-github-sync-v1";
 export interface GitHubSyncConfig {
   token: string;
   username: string;
+  name: string | null;
+  avatarUrl: string | null;
+  profileUrl: string | null;
+  bio: string | null;
   gistId: string | null;
   gistUrl: string | null;
   lastSyncedAt: string | null;
 }
 
+export interface GitHubProfile {
+  username: string;
+  name: string | null;
+  avatarUrl: string | null;
+  profileUrl: string | null;
+  bio: string | null;
+}
+
 interface GitHubUserResponse {
   login?: string;
+  name?: string | null;
+  avatar_url?: string | null;
+  html_url?: string | null;
+  bio?: string | null;
 }
 
 interface GitHubGistItem {
@@ -32,6 +48,10 @@ export function loadSyncConfig(): GitHubSyncConfig | null {
     return {
       token: obj.token,
       username: typeof obj.username === "string" ? obj.username : "github",
+      name: typeof obj.name === "string" ? obj.name : null,
+      avatarUrl: typeof obj.avatarUrl === "string" ? obj.avatarUrl : null,
+      profileUrl: typeof obj.profileUrl === "string" ? obj.profileUrl : null,
+      bio: typeof obj.bio === "string" ? obj.bio : null,
       gistId: typeof obj.gistId === "string" ? obj.gistId : null,
       gistUrl: typeof obj.gistUrl === "string" ? obj.gistUrl : null,
       lastSyncedAt:
@@ -62,7 +82,9 @@ function ghHeaders(token: string): HeadersInit {
   };
 }
 
-export async function fetchGitHubUsername(token: string): Promise<string> {
+export async function fetchGitHubProfile(
+  token: string
+): Promise<GitHubProfile> {
   const res = await fetch("https://api.github.com/user", {
     headers: ghHeaders(token),
   });
@@ -70,7 +92,18 @@ export async function fetchGitHubUsername(token: string): Promise<string> {
     throw new Error("توکن گیتهاب معتبر نیست یا منقضی شده است.");
   }
   const data = (await res.json()) as GitHubUserResponse;
-  return data.login ?? "github";
+  const username = data.login ?? "github";
+  return {
+    username,
+    name: typeof data.name === "string" && data.name.trim() ? data.name : null,
+    avatarUrl:
+      typeof data.avatar_url === "string" ? data.avatar_url : null,
+    profileUrl:
+      typeof data.html_url === "string"
+        ? data.html_url
+        : `https://github.com/${username}`,
+    bio: typeof data.bio === "string" && data.bio.trim() ? data.bio : null,
+  };
 }
 
 export async function findLinuxCmdGist(

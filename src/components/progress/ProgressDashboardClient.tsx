@@ -104,7 +104,10 @@ export function ProgressDashboardClient({
   }
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
+      {/* GitHub Profile & Sync Card (above XP stats) */}
+      <GitHubSyncCard />
+
       {/* Compact Stats Strip */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-hairline bg-surface p-5">
@@ -141,9 +144,6 @@ export function ProgressDashboardClient({
           </div>
         </div>
       </div>
-
-      {/* Cloud Sync (GitHub Gist + Quick Transfer Link) */}
-      <GitHubSyncCard />
 
       {/* Bookmarked Commands */}
       <section className="space-y-4">
