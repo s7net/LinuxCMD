@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import type { ScenarioDoc } from "@/types/schema";
 import { renderBidiText } from "@/components/ui/Latin";
+import { GitHubSyncNudge } from "@/components/layout/GitHubSyncNudge";
 import { cn, toFarsiDigits } from "@/lib/utils";
 
 export interface MissionPanelProps {
@@ -200,6 +201,13 @@ export function MissionPanel({
               </p>
             </div>
           </div>
+
+          {allStepsCompleted && isLastStep && (
+            <GitHubSyncNudge
+              compact
+              messageFa="برای ذخیره این امتیاز و همگام‌سازی بین دستگاه‌ها، به گیتهاب متصل شوید."
+            />
+          )}
 
           {!isLastStep && (
             <button

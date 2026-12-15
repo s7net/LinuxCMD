@@ -5,6 +5,7 @@ import { Search, X } from "lucide-react";
 import type { ScenarioDoc } from "@/types/schema";
 import { LearnRoadmap } from "@/components/learn/LearnRoadmap";
 import { TerminalQuiz } from "@/components/learn/TerminalQuiz";
+import { GitHubSyncNudge } from "@/components/layout/GitHubSyncNudge";
 import { useProgressStore } from "@/store/useProgressStore";
 import { cn, toFarsiDigits } from "@/lib/utils";
 
@@ -124,6 +125,8 @@ export function LearnListClient({ scenarios }: LearnListClientProps) {
           )}
         </div>
       </div>
+
+      <GitHubSyncNudge />
 
       {activeTab === "quiz" ? (
         <div className="animate-page-enter mx-auto max-w-2xl">

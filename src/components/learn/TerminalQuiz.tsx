@@ -10,6 +10,7 @@ import {
 } from "@/data/quiz-questions";
 import type { Difficulty } from "@/types/schema";
 import { useProgressStore } from "@/store/useProgressStore";
+import { GitHubSyncNudge } from "@/components/layout/GitHubSyncNudge";
 import { renderBidiText } from "@/components/ui/Latin";
 import { cn, toFarsiDigits } from "@/lib/utils";
 
@@ -183,6 +184,10 @@ export function TerminalQuiz() {
               +{toFarsiDigits(score * 25)} امتیاز XP ثبت شد
             </p>
           </div>
+          <GitHubSyncNudge
+            compact
+            messageFa="برای ذخیره امتیاز کوییز و همگام‌سازی بین دستگاه‌ها، با گیتهاب متصل شوید."
+          />
           <div className="pt-2">
             <button
               type="button"
