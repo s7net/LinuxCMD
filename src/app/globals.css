@@ -360,6 +360,20 @@
   }
 }
 
+/* Hide native page scrollbar on desktop where custom ScrollRuler is active */
+@media (min-width: 1024px) {
+  html,
+  body {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Clean Print / PDF Cheatsheet Mode */
 @media print {
   header,
