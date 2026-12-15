@@ -263,10 +263,10 @@
 
 @keyframes linucmd-text-shimmer {
   0% {
-    background-position: 120% 50%;
+    background-position: 0% 50%;
   }
   100% {
-    background-position: -120% 50%;
+    background-position: 100% 50%;
   }
 }
 
@@ -274,16 +274,16 @@
   background-image: linear-gradient(
     110deg,
     color-mix(in srgb, var(--text-primary) 35%, transparent) 0%,
-    color-mix(in srgb, var(--text-primary) 35%, transparent) 38%,
+    color-mix(in srgb, var(--text-primary) 35%, transparent) 42%,
     var(--text-primary) 50%,
-    color-mix(in srgb, var(--text-primary) 35%, transparent) 62%,
+    color-mix(in srgb, var(--text-primary) 35%, transparent) 58%,
     color-mix(in srgb, var(--text-primary) 35%, transparent) 100%
   );
-  background-size: 260% 100%;
+  background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: linucmd-text-shimmer 5.5s linear infinite;
+  animation: linucmd-text-shimmer 4.5s linear infinite;
 }
 
 @keyframes linucmd-cursor-blink {
