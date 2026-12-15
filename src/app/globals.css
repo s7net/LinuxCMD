@@ -283,7 +283,7 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: linucmd-text-shimmer 4.5s linear infinite;
+  animation: linucmd-text-shimmer 3.4s linear infinite;
 }
 
 @keyframes linucmd-cursor-blink {
