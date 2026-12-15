@@ -21,7 +21,7 @@ export function PrintCheatsheetView({ category }: PrintCheatsheetViewProps) {
   return (
     <article
       dir="rtl"
-      className="print-sheet hidden text-fg print:block"
+      className="print-sheet hidden px-1 text-fg print:block"
     >
       {/* Branded A4 Masthead */}
       <header className="mb-5 border-b-2 border-fg pb-4">
@@ -46,15 +46,18 @@ export function PrintCheatsheetView({ category }: PrintCheatsheetViewProps) {
             </div>
           </div>
 
-          <div className="text-end">
-            <div dir="ltr" className="font-mono text-xs font-bold text-fg">
+          <div className="flex shrink-0 flex-col items-end text-end">
+            <div dir="ltr" className="text-start font-mono text-xs font-bold text-fg">
               {category.titleEn}
             </div>
             <div className="mt-0.5 text-[11px] text-fg-muted tabular-nums">
               {toFarsiDigits(category.sections.length)} بخش ·{" "}
               {toFarsiDigits(totalCommands)} دستور
             </div>
-            <div dir="ltr" className="mt-0.5 font-mono text-[10px] text-fg-muted">
+            <div
+              dir="ltr"
+              className="mt-0.5 text-start font-mono text-[10px] text-fg-muted"
+            >
               linuxcmd.runs7.ir/basics/{category.slug}
             </div>
           </div>
