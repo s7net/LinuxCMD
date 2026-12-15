@@ -1,20 +1,6 @@
-const CACHE_NAME = "linucmd-offline-v1";
-const PRECACHE_URLS = [
-  "/",
-  "/basics",
-  "/commands",
-  "/learn",
-  "/playground",
-  "/tools",
-  "/tips",
-  "/progress",
-  "/manifest.webmanifest",
-];
+const CACHE_NAME = "linucmd-offline-v2";
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS))
-  );
+self.addEventListener("install", () => {
   self.skipWaiting();
 });
 
@@ -34,33 +20,27 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
+
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML navigations, cache-first for static assets
+  // Never intercept Next.js hashed build chunks so deploys never hit stale hashes
+  if (url.pathname.startsWith("/_next/static/")) {
+    return;
+  }
+
+  // Network-first with no-cache for HTML navigations so fresh chunk hashes always load
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: "no-cache" })
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
           return response;
         })
         .catch(() => caches.match(request).then((res) => res || caches.match("/")))
     );
-    return;
   }
-
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request).then((response) => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-        }
-        return response;
-      });
-    })
-  );
 });
