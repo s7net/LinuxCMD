@@ -322,9 +322,9 @@ export function HomeShowcase({
           </div>
 
           <div className="divide-y divide-hairline border-y border-hairline">
-            {/* Row 1: Step-by-step Learning — Image on LEFT */}
+            {/* Row 1: Step-by-step Learning — Mobile: Image TOP, Desktop: Image LEFT */}
             <div className="grid items-center gap-8 py-14 md:grid-cols-12 md:gap-12">
-              <div className="space-y-4 md:order-1 md:col-span-7">
+              <div className="order-2 space-y-4 md:order-1 md:col-span-7">
                 <span
                   dir="ltr"
                   aria-hidden="true"
@@ -352,7 +352,7 @@ export function HomeShowcase({
                 </div>
               </div>
 
-              <div className="flex justify-center md:order-2 md:col-span-5 md:justify-end">
+              <div className="order-1 flex justify-center md:order-2 md:col-span-5 md:justify-end">
                 <Image
                   src="/images/tux-learning.png"
                   alt="یادگیری قدم‌به‌قدم لینوکس"
@@ -406,9 +406,9 @@ export function HomeShowcase({
               </div>
             </div>
 
-            {/* Row 3: Command Dictionary — Image on LEFT */}
+            {/* Row 3: Command Dictionary — Mobile: Image TOP, Desktop: Image LEFT */}
             <div className="grid items-center gap-8 py-14 md:grid-cols-12 md:gap-12">
-              <div className="space-y-4 md:order-1 md:col-span-7">
+              <div className="order-2 space-y-4 md:order-1 md:col-span-7">
                 <span
                   dir="ltr"
                   aria-hidden="true"
@@ -438,7 +438,7 @@ export function HomeShowcase({
                 </div>
               </div>
 
-              <div className="flex justify-center md:order-2 md:col-span-5 md:justify-end">
+              <div className="order-1 flex justify-center md:order-2 md:col-span-5 md:justify-end">
                 <Image
                   src="/images/tux-commands.png"
                   alt="فرهنگ دستورات لینوکس"
