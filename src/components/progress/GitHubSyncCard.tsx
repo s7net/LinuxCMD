@@ -350,6 +350,13 @@ export function GitHubSyncCard() {
     }
   }
 
+  // Auto-dismiss transient success feedback after 4s so the card stays clean
+  useEffect(() => {
+    if (!feedback || feedback.type === "error") return;
+    const t = window.setTimeout(() => setFeedback(null), 4000);
+    return () => window.clearTimeout(t);
+  }, [feedback]);
+
   const formattedLastSync = formatSyncTime(config?.lastSyncedAt ?? null);
 
   // DISCONNECTED STATE: Clean centered box with "اتصال به گیتهاب" right in the middle
@@ -357,65 +364,51 @@ export function GitHubSyncCard() {
     return (
       <section
         id="github-sync"
-        className="scroll-mt-24 rounded-xl border border-hairline bg-surface px-6 py-8 text-center"
+        className="scroll-mt-24 border border-hairline bg-surface px-6 py-9 text-center"
       >
-        <div className="mx-auto flex max-w-md flex-col items-center gap-4">
-          <div className="flex h-11 w-11 items-center justify-center rounded-full border border-hairline bg-canvas-alt text-fg">
-            <GitHubIcon className="h-5 w-5" />
-          </div>
-
-          <div className="space-y-1">
-            <h2 className="text-base font-bold text-fg">
-              همگام‌سازی پیشرفت با گیتهاب
-            </h2>
-            <p className="text-xs leading-[1.85] text-fg-secondary">
-              با اتصال حساب گیتهاب، پیشرفت شما در یک Secret Gist خصوصی ذخیره
-              می‌شود تا روی همه دستگاه‌هایتان همگام باشد.
-            </p>
-          </div>
-
+        <div className="mx-auto flex max-w-sm flex-col items-center gap-4">
           <a
             href="/api/github-login"
-            className="focus-ring-geist inline-flex h-10 items-center gap-2 rounded-[4px] bg-fg px-5 text-xs font-bold text-canvas transition-opacity duration-150 hover:opacity-90"
+            className="focus-ring-geist inline-flex h-10 items-center gap-2.5 rounded-[2px] bg-fg px-5 text-xs font-bold text-canvas transition-opacity duration-150 hover:opacity-90"
           >
             <GitHubIcon className="h-4 w-4" />
             <span>{busy ? "در حال اتصال..." : "اتصال به گیتهاب"}</span>
           </a>
 
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-1 text-xs text-fg-muted">
+          <p className="text-xs text-fg-muted">
+            ذخیره و همگام‌سازی پیشرفت بین دستگاه‌ها از طریق GitHub Gist
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 text-[11px] text-fg-muted">
             <button
               type="button"
               onClick={handleCopyTransferLink}
-              className="focus-ring-geist inline-flex cursor-pointer items-center gap-1.5 transition-colors hover:text-fg"
+              className="focus-ring-geist inline-flex cursor-pointer items-center gap-1 transition-colors hover:text-fg"
             >
               {copiedLink ? (
-                <Check className="h-3.5 w-3.5" strokeWidth={2.2} />
+                <Check className="h-3 w-3" strokeWidth={2.2} />
               ) : (
-                <Link2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <Link2 className="h-3 w-3" strokeWidth={1.75} />
               )}
-              <span>
-                {copiedLink ? "لینک کپی شد" : "کپی لینک انتقال سریع"}
-              </span>
+              <span>{copiedLink ? "لینک کپی شد" : "لینک انتقال سریع"}</span>
             </button>
 
-            <span aria-hidden="true" className="text-hairline-strong">
-              ·
-            </span>
+            <span aria-hidden="true">·</span>
 
             <button
               type="button"
               onClick={() => setShowManualToken((v) => !v)}
-              className="focus-ring-geist inline-flex cursor-pointer items-center gap-1.5 transition-colors hover:text-fg"
+              className="focus-ring-geist inline-flex cursor-pointer items-center gap-1 transition-colors hover:text-fg"
             >
-              <KeyRound className="h-3.5 w-3.5" strokeWidth={1.75} />
-              <span>اتصال دستی با توکن</span>
+              <KeyRound className="h-3 w-3" strokeWidth={1.75} />
+              <span>اتصال با توکن</span>
             </button>
           </div>
 
           {showManualToken && (
             <form
               onSubmit={handleManualConnect}
-              className="mt-2 flex w-full flex-col gap-2 border-t border-hairline pt-4 sm:flex-row sm:items-center"
+              className="mt-1 flex w-full flex-col gap-2 border-t border-hairline pt-4 sm:flex-row sm:items-center"
             >
               <input
                 type="password"
@@ -424,12 +417,12 @@ export function GitHubSyncCard() {
                 onChange={(e) => setManualToken(e.target.value)}
                 placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
                 aria-label="توکن گیتهاب با دسترسی gist"
-                className="focus-ring-geist h-9 min-w-0 flex-1 rounded-[4px] border border-hairline bg-canvas-alt px-3 font-mono text-xs text-fg placeholder:text-fg-muted"
+                className="focus-ring-geist h-8 min-w-0 flex-1 rounded-[2px] border border-hairline bg-canvas-alt px-3 font-mono text-xs text-fg placeholder:text-fg-muted"
               />
               <button
                 type="submit"
                 disabled={busy || !manualToken.trim()}
-                className="focus-ring-geist inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-[4px] bg-fg px-4 text-xs font-semibold text-canvas disabled:opacity-50"
+                className="focus-ring-geist inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-[2px] bg-fg px-3.5 text-xs font-semibold text-canvas disabled:opacity-50"
               >
                 اتصال
               </button>
@@ -437,7 +430,7 @@ export function GitHubSyncCard() {
                 href="https://github.com/settings/tokens/new?scopes=gist&description=LinuxCMD+Sync"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1 text-xs text-fg-secondary underline underline-offset-4 hover:text-fg"
+                className="inline-flex items-center justify-center gap-1 text-[11px] text-fg-secondary underline underline-offset-4 hover:text-fg"
               >
                 <span>ساخت توکن</span>
                 <ExternalLink className="h-3 w-3" />
@@ -461,35 +454,38 @@ export function GitHubSyncCard() {
     );
   }
 
-  // CONNECTED STATE: Full GitHub Profile Details + Live Sync Status & Actions
+  // CONNECTED STATE: Crisp, minimal profile bar (no bio, no clutter)
   return (
     <section
       id="github-sync"
-      className="scroll-mt-24 space-y-5 rounded-xl border border-hairline bg-surface p-6"
+      className="scroll-mt-24 border border-hairline bg-surface px-5 py-4"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        {/* GitHub User Profile Info */}
-        <div className="flex items-center gap-4">
+        {/* Identity + Status */}
+        <div className="flex items-center gap-3.5">
           {config.avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={config.avatarUrl}
               alt={config.name ?? config.username}
-              width={52}
-              height={52}
-              className="h-13 w-13 shrink-0 rounded-full border border-hairline object-cover"
+              width={40}
+              height={40}
+              className="h-10 w-10 shrink-0 rounded-full border border-hairline object-cover"
             />
           ) : (
-            <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-full border border-hairline bg-canvas-alt text-fg">
-              <GitHubIcon className="h-6 w-6" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-hairline bg-canvas-alt text-fg">
+              <GitHubIcon className="h-5 w-5" />
             </div>
           )}
 
-          <div className="min-w-0 space-y-0.5 text-start">
+          <div className="min-w-0 space-y-1 text-start">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="truncate text-base font-bold text-fg">
+              <span
+                dir="ltr"
+                className="truncate text-sm font-bold text-fg [unicode-bidi:isolate]"
+              >
                 {config.name ?? config.username}
-              </h2>
+              </span>
               <a
                 href={
                   config.profileUrl ?? `https://github.com/${config.username}`
@@ -497,67 +493,60 @@ export function GitHubSyncCard() {
                 target="_blank"
                 rel="noopener noreferrer"
                 dir="ltr"
-                className="inline-flex items-center gap-1 font-mono text-xs text-fg-muted transition-colors hover:text-fg"
+                className="font-mono text-xs text-fg-muted transition-colors hover:text-fg [unicode-bidi:isolate]"
               >
-                <span>@{config.username}</span>
-                <ExternalLink className="h-3 w-3" />
+                @{config.username}
               </a>
             </div>
-            {config.bio && (
-              <p className="line-clamp-1 text-xs text-fg-secondary">
-                {config.bio}
-              </p>
-            )}
-            <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] text-fg-muted">
+
+            <div className="flex flex-wrap items-center gap-2 text-[11px] text-fg-muted">
               <span
                 aria-hidden="true"
                 className={
                   busy
-                    ? "h-2 w-2 animate-pulse rounded-full bg-amber-400"
+                    ? "h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400"
                     : config.lastSyncedAt
-                      ? "h-2 w-2 rounded-full bg-emerald-500"
-                      : "h-2 w-2 rounded-full bg-amber-400"
+                      ? "h-1.5 w-1.5 rounded-full bg-emerald-500"
+                      : "h-1.5 w-1.5 rounded-full bg-amber-400"
                 }
               />
-              <span className="font-medium text-fg">
+              <span>
                 {busy
                   ? "در حال همگام‌سازی..."
                   : config.lastSyncedAt
-                    ? "متصل و سینک‌شده"
-                    : "متصل (آماده سینک)"}
+                    ? "سینک‌شده"
+                    : "آماده همگام‌سازی"}
               </span>
               {formattedLastSync && (
                 <>
-                  <span>·</span>
-                  <span className="tabular-nums">
-                    آخرین سینک: {formattedLastSync}
-                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span className="tabular-nums">{formattedLastSync}</span>
                 </>
               )}
             </div>
           </div>
         </div>
 
-        {/* Sync Actions */}
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Clean Minimal Actions */}
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             disabled={busy}
             onClick={handlePush}
-            className="focus-ring-geist inline-flex h-9 cursor-pointer items-center gap-2 rounded-[4px] bg-fg px-4 text-xs font-bold text-canvas transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
+            className="focus-ring-geist inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[2px] bg-fg px-3.5 text-xs font-semibold text-canvas transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
           >
             <RefreshCw
               className={busy ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"}
               strokeWidth={2}
             />
-            <span>{busy ? "در حال سینک..." : "همگام‌سازی (Sync)"}</span>
+            <span>{busy ? "در حال سینک..." : "همگام‌سازی"}</span>
           </button>
 
           <button
             type="button"
             disabled={busy}
             onClick={handlePull}
-            className="focus-ring-geist inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[4px] border border-hairline bg-canvas-alt px-3 text-xs font-medium text-fg transition-colors duration-150 hover:bg-raised disabled:opacity-50"
+            className="focus-ring-geist inline-flex h-8 cursor-pointer items-center gap-1 text-xs text-fg-secondary transition-colors hover:text-fg disabled:opacity-50"
           >
             <CloudDownload className="h-3.5 w-3.5" strokeWidth={1.75} />
             <span>دریافت</span>
@@ -568,7 +557,8 @@ export function GitHubSyncCard() {
               href={config.gistUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="focus-ring-geist inline-flex h-9 items-center gap-1 rounded-[4px] border border-hairline bg-canvas-alt px-3 text-xs text-fg-secondary transition-colors hover:text-fg"
+              dir="ltr"
+              className="focus-ring-geist inline-flex h-8 items-center gap-1 font-mono text-xs text-fg-muted transition-colors hover:text-fg"
             >
               <span>Gist</span>
               <ExternalLink className="h-3 w-3" />
@@ -579,10 +569,10 @@ export function GitHubSyncCard() {
             type="button"
             onClick={handleDisconnect}
             title="قطع اتصال گیتهاب"
-            className="focus-ring-geist inline-flex h-9 cursor-pointer items-center gap-1 px-2 text-xs text-fg-muted transition-colors hover:text-fg"
+            aria-label="قطع اتصال گیتهاب"
+            className="focus-ring-geist inline-flex h-8 cursor-pointer items-center text-fg-muted transition-colors hover:text-fg"
           >
             <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} />
-            <span>خروج</span>
           </button>
         </div>
       </div>
@@ -591,8 +581,8 @@ export function GitHubSyncCard() {
         <p
           className={
             feedback.type === "error"
-              ? "border-t border-hairline pt-3 text-xs text-rose-500"
-              : "border-t border-hairline pt-3 text-xs text-fg-secondary"
+              ? "mt-3 text-xs text-rose-500"
+              : "mt-3 text-xs text-fg-muted"
           }
         >
           {feedback.text}
