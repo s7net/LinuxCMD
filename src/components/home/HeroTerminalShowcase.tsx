@@ -1,10 +1,14 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { ArrowUpLeft, Terminal } from "lucide-react";
+import { ArrowUpLeft, RotateCcw, Terminal } from "lucide-react";
 import type { CommandDoc } from "@/types/schema";
-import { createInitialShellState, formatPrompt, type ShellState } from "@/lib/vfs/shell-state";
+import {
+  createInitialShellState,
+  formatPrompt,
+  type ShellState,
+} from "@/lib/vfs/shell-state";
 import { executeCommandLine } from "@/lib/vfs/executor";
 
 export interface HeroTerminalShowcaseProps {
@@ -22,23 +26,121 @@ function containsPersian(text: string): boolean {
   return /[\u0600-\u06FF]/.test(text);
 }
 
+function renderColoredPrompt(promptText: string) {
+  // Format: student@linucmd:~$
+  const match = promptText.match(/^([^:]+):(.+)\$$/);
+  if (!match) {
+    return <span className="font-semibold text-emerald-400">{promptText}</span>;
+  }
+  const [, userHost, cwd] = match;
+  return (
+    <span className="inline-flex shrink-0 items-baseline gap-1 font-medium">
+      <span className="text-emerald-400">{userHost}</span>
+      <span className="text-zinc-600">:</span>
+      <span className="text-sky-400">{cwd}</span>
+      <span className="ms-0.5 text-zinc-400">❯</span>
+    </span>
+  );
+}
+
+function renderColoredCommand(cmd: string) {
+  const parts = cmd.split(/(\s+)/);
+  let seenWord = false;
+  return parts.map((part, i) => {
+    if (/^\s+$/.test(part)) return part;
+    if (!seenWord) {
+      seenWord = true;
+      return (
+        <span key={i} className="font-semibold text-zinc-100">
+          {part}
+        </span>
+      );
+    }
+    if (part.startsWith("-")) {
+      return (
+        <span key={i} className="text-amber-300">
+          {part}
+        </span>
+      );
+    }
+    if (part === "|" || part === ">" || part === ">>" || part === "&&") {
+      return (
+        <span key={i} className="font-semibold text-violet-400">
+          {part}
+        </span>
+      );
+    }
+    if (part.startsWith('"') || part.startsWith("'")) {
+      return (
+        <span key={i} className="text-emerald-300">
+          {part}
+        </span>
+      );
+    }
+    return (
+      <span key={i} className="text-zinc-300">
+        {part}
+      </span>
+    );
+  });
+}
+
+function renderColorizedOutput(text: string) {
+  const lines = text.split("\n");
+  return lines.map((line, i) => {
+    // ls -l style lines
+    const isDir = /^d[rwx-]{9}/.test(line);
+    const isExec = /^-[rwx-]{2}x/.test(line);
+    const hasError = /\bERROR\b/.test(line);
+    const hasWarn = /\bWARN(ING)?\b/i.test(line);
+
+    let colorClass = "text-zinc-300";
+    if (hasError) colorClass = "text-rose-400";
+    else if (hasWarn) colorClass = "text-amber-300";
+    else if (isDir) colorClass = "text-sky-300";
+    else if (isExec) colorClass = "text-emerald-300";
+
+    return (
+      <div key={i} className={colorClass}>
+        {line || "\u00A0"}
+      </div>
+    );
+  });
+}
+
 export function HeroTerminalShowcase({ commands }: HeroTerminalShowcaseProps) {
   const [shellState, setShellState] = useState<ShellState>(() => {
     const initial = createInitialShellState({
       welcomeMessage:
-        "به ترمینال زنده LinuCMD خوش آمدید — دستور دلخواهتان را تایپ کنید (مثلاً: ls -la یا help)",
+        "LinuCMD Interactive Shell — دستور دلخواهتان را تایپ کنید (مثلاً: tree، ls -la یا help)",
     });
     return executeCommandLine("ls -la", initial, commands).nextState;
   });
 
   const [input, setInput] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (el) {
+      el.scrollTop = el.scrollHeight;
+    }
+  }, [shellState.entries.length]);
 
   const prompt = formatPrompt(shellState);
 
   function runCmd(cmd: string) {
     const outcome = executeCommandLine(cmd, shellState, commands);
     setShellState(outcome.nextState);
+    setInput("");
+  }
+
+  function handleReset() {
+    const initial = createInitialShellState({
+      welcomeMessage: "ترمینال بازنشانی شد. دستور جدیدی امتحان کنید!",
+    });
+    setShellState(executeCommandLine("ls -la", initial, commands).nextState);
     setInput("");
   }
 
@@ -52,18 +154,22 @@ export function HeroTerminalShowcase({ commands }: HeroTerminalShowcaseProps) {
 
   return (
     <div className="mx-auto w-full">
-      {/* Outer Translucent Monochrome Bezel (Inspired by elevated hero window) */}
-      <div className="rounded-t-2xl border border-b-0 border-hairline-strong/80 bg-fg/[0.04] p-2 pb-0 shadow-[0_-20px_80px_-20px_rgba(255,255,255,0.12)] backdrop-blur-md">
-        <div className="overflow-hidden rounded-t-xl border border-b-0 border-hairline bg-canvas text-fg">
-          {/* Terminal Top Bar */}
+      {/* Outer Translucent Architectural Bezel */}
+      <div className="rounded-t-2xl border border-b-0 border-zinc-700/60 bg-zinc-900/50 p-2 pb-0 shadow-[0_-24px_90px_-20px_rgba(255,255,255,0.14)] backdrop-blur-md">
+        <div className="overflow-hidden rounded-t-xl border border-b-0 border-zinc-800 bg-[#09090b] text-zinc-100">
+          {/* Pro Terminal Top Bar */}
           <div
             dir="ltr"
-            className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline bg-canvas-alt px-4 py-2.5"
+            className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/90 bg-[#111114] px-4 py-2.5"
           >
-            <div className="flex items-center gap-2">
-              <Terminal className="h-3.5 w-3.5 text-fg-muted" strokeWidth={1.75} />
-              <span className="font-mono text-xs font-medium text-fg-secondary">
-                student@linucmd: ~
+            <div className="flex items-center gap-3">
+              {/* Subtle Live Session Indicator */}
+              <span className="inline-flex items-center gap-2 rounded-[3px] border border-zinc-800 bg-zinc-900/90 px-2.5 py-1 font-mono text-[11px] text-zinc-200">
+                <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]" />
+                <Terminal className="h-3 w-3 text-zinc-400" strokeWidth={1.75} />
+                <span>student@linucmd</span>
+                <span className="text-zinc-500">·</span>
+                <span className="text-sky-400">bash</span>
               </span>
             </div>
 
@@ -73,16 +179,26 @@ export function HeroTerminalShowcase({ commands }: HeroTerminalShowcaseProps) {
                   key={cmd}
                   type="button"
                   onClick={() => runCmd(cmd)}
-                  className="focus-ring-geist cursor-pointer rounded-[2px] border border-hairline bg-surface px-2 py-0.5 font-mono text-[11px] text-fg-secondary transition-colors duration-150 hover:border-hairline-strong hover:bg-raised hover:text-fg"
+                  className="focus-ring-geist cursor-pointer rounded-[3px] border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 font-mono text-[11px] text-zinc-300 transition-colors duration-150 hover:border-zinc-600 hover:bg-zinc-800 hover:text-white"
                 >
-                  {cmd}
+                  $ {cmd}
                 </button>
               ))}
+
+              <button
+                type="button"
+                onClick={handleReset}
+                title="شروع مجدد"
+                aria-label="بازنشانی ترمینال"
+                className="focus-ring-geist inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[3px] border border-zinc-800 bg-zinc-900/80 text-zinc-400 transition-colors duration-150 hover:border-zinc-600 hover:text-white"
+              >
+                <RotateCcw className="h-3 w-3" strokeWidth={1.75} />
+              </button>
 
               <Link
                 href="/playground"
                 dir="rtl"
-                className="focus-ring-geist ms-1 inline-flex items-center gap-1 rounded-[2px] bg-fg px-2.5 py-0.5 text-[11px] font-semibold text-canvas transition-opacity duration-150 hover:opacity-90"
+                className="focus-ring-geist ms-1 inline-flex items-center gap-1 rounded-[3px] bg-white px-2.5 py-1 text-[11px] font-bold text-zinc-950 transition-opacity duration-150 hover:opacity-90"
               >
                 <span>آزمایشگاه کامل</span>
                 <ArrowUpLeft className="h-3 w-3" strokeWidth={2} />
@@ -92,9 +208,10 @@ export function HeroTerminalShowcase({ commands }: HeroTerminalShowcaseProps) {
 
           {/* Live Interactive CLI Screen */}
           <div
+            ref={bodyRef}
             dir="ltr"
             onClick={() => inputRef.current?.focus()}
-            className="h-64 cursor-text overflow-y-auto px-5 py-4 text-start font-mono text-[13px] leading-6 text-fg sm:h-72"
+            className="h-72 cursor-text overflow-y-auto bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.025),transparent_60%)] px-5 py-4 text-start font-mono text-[13px] leading-6 text-zinc-100 sm:h-80"
           >
             <div className="space-y-1.5">
               {shellState.entries.map((entry) => {
@@ -104,11 +221,9 @@ export function HeroTerminalShowcase({ commands }: HeroTerminalShowcaseProps) {
                       key={entry.id}
                       className="flex flex-wrap items-baseline gap-2"
                     >
-                      <span className="shrink-0 font-semibold text-fg">
-                        {entry.prompt}
-                      </span>
-                      <span className="break-all text-fg-secondary">
-                        {entry.text}
+                      {renderColoredPrompt(entry.prompt ?? prompt)}
+                      <span className="break-all">
+                        {renderColoredCommand(entry.text)}
                       </span>
                     </div>
                   );
@@ -130,7 +245,7 @@ export function HeroTerminalShowcase({ commands }: HeroTerminalShowcaseProps) {
                     <p
                       key={entry.id}
                       dir="rtl"
-                      className="whitespace-pre-wrap font-sans text-xs leading-[1.8] text-fg-muted"
+                      className="whitespace-pre-wrap font-sans text-xs leading-[1.8] text-zinc-400"
                     >
                       {entry.text}
                     </p>
@@ -138,18 +253,18 @@ export function HeroTerminalShowcase({ commands }: HeroTerminalShowcaseProps) {
                 }
 
                 return (
-                  <pre
+                  <div
                     key={entry.id}
-                    className="whitespace-pre-wrap break-words font-mono text-xs leading-5 text-fg-secondary"
+                    className="whitespace-pre-wrap break-words font-mono text-xs leading-5"
                   >
-                    {entry.text}
-                  </pre>
+                    {renderColorizedOutput(entry.text)}
+                  </div>
                 );
               })}
 
               {/* Interactive Input Prompt */}
               <div className="flex items-center gap-2 pt-1">
-                <span className="shrink-0 font-semibold text-fg">{prompt}</span>
+                {renderColoredPrompt(prompt)}
                 <input
                   ref={inputRef}
                   type="text"
@@ -162,10 +277,29 @@ export function HeroTerminalShowcase({ commands }: HeroTerminalShowcaseProps) {
                   autoCorrect="off"
                   spellCheck={false}
                   aria-label="خط فرمان تعاملی صفحه اصلی"
-                  placeholder="تایپ کنید: tree یا help"
-                  className="min-w-0 flex-1 bg-transparent font-mono text-[13px] text-fg placeholder:font-sans placeholder:text-xs placeholder:text-fg-muted/60 focus:outline-none"
+                  placeholder="تایپ کنید: tree یا grep ERROR logs/app.log"
+                  className="min-w-0 flex-1 bg-transparent font-mono text-[13px] text-white caret-emerald-400 placeholder:font-sans placeholder:text-xs placeholder:text-zinc-500 focus:outline-none"
                 />
               </div>
+            </div>
+          </div>
+
+          {/* Authentic tmux-style Bottom Status Bar */}
+          <div
+            dir="ltr"
+            className="flex items-center justify-between border-t border-zinc-800/90 bg-[#111114] px-4 py-1.5 font-mono text-[11px] text-zinc-500"
+          >
+            <div className="flex items-center gap-3">
+              <span className="rounded-[2px] bg-zinc-800 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-200">
+                [0] 0:bash*
+              </span>
+              <span className="hidden sm:inline">VFS · 30 commands ready</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="hidden sm:inline">UTF-8</span>
+              <span className="text-zinc-400">
+                cwd: {shellState.cwd.replace("/home/student", "~")}
+              </span>
             </div>
           </div>
         </div>

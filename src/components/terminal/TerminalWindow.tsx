@@ -38,6 +38,26 @@ function containsPersian(text: string): boolean {
   return /[\u0600-\u06FF]/.test(text);
 }
 
+function renderPromptBadge(promptText: string) {
+  const match = promptText.match(/^([^:]+):(.+)\$$/);
+  if (!match) {
+    return (
+      <span className="shrink-0 font-semibold text-emerald-400">
+        {promptText}
+      </span>
+    );
+  }
+  const [, userHost, cwd] = match;
+  return (
+    <span className="inline-flex shrink-0 items-baseline gap-0.5 font-medium">
+      <span className="text-emerald-400">{userHost}</span>
+      <span className="text-zinc-500">:</span>
+      <span className="text-sky-400">{cwd}</span>
+      <span className="ms-1 text-zinc-400">❯</span>
+    </span>
+  );
+}
+
 export function TerminalWindow({
   shellState,
   onStateChange,
@@ -146,23 +166,24 @@ export function TerminalWindow({
   return (
     <div
       className={cn(
-        "flex flex-col bg-canvas",
-        !embedded && "overflow-hidden rounded-[10px] border border-hairline",
+        "flex flex-col bg-[#09090b] text-zinc-100",
+        !embedded && "overflow-hidden rounded-[10px] border border-zinc-800",
         className
       )}
     >
-      {/* Clean Geist Terminal Header (No fake traffic-light dots) */}
-      <div className="flex h-10 shrink-0 items-center justify-between border-b border-hairline bg-canvas-alt px-4">
-        <span dir="ltr" className="font-mono text-xs text-fg-muted">
-          {title}
-        </span>
+      {/* Pro Terminal Header */}
+      <div className="flex h-10 shrink-0 items-center justify-between border-b border-zinc-800 bg-[#111114] px-4">
+        <div dir="ltr" className="flex items-center gap-2 font-mono text-xs text-zinc-300">
+          <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]" />
+          <span>{title}</span>
+        </div>
 
         {onReset && (
           <button
             type="button"
             onClick={onReset}
             title="بازنشانی ترمینال"
-            className="focus-ring-geist inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[5px] border border-hairline bg-surface px-2 text-xs text-fg-secondary transition-colors duration-150 hover:bg-raised hover:text-fg"
+            className="focus-ring-geist inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[5px] border border-zinc-800 bg-zinc-900 px-2 text-xs text-zinc-300 transition-colors duration-150 hover:bg-zinc-800 hover:text-white"
           >
             <RotateCcw className="h-3 w-3" strokeWidth={1.5} />
             <span>ریست</span>
@@ -174,17 +195,15 @@ export function TerminalWindow({
       <div
         dir="ltr"
         onClick={() => inputRef.current?.focus()}
-        className="h-80 flex-1 cursor-text overflow-y-auto p-4 font-mono text-[13px] leading-6 text-fg sm:h-[380px]"
+        className="h-80 flex-1 cursor-text overflow-y-auto p-4 font-mono text-[13px] leading-6 text-zinc-100 sm:h-[380px]"
       >
         <div className="space-y-1.5">
           {shellState.entries.map((entry) => {
             if (entry.type === "command") {
               return (
                 <div key={entry.id} className="flex flex-wrap items-baseline gap-2">
-                  <span className="shrink-0 font-medium text-geist-green">
-                    {entry.prompt}
-                  </span>
-                  <span className="break-all text-fg">{entry.text}</span>
+                  {renderPromptBadge(entry.prompt ?? prompt)}
+                  <span className="break-all text-zinc-100">{entry.text}</span>
                 </div>
               );
             }
@@ -193,7 +212,7 @@ export function TerminalWindow({
               return (
                 <pre
                   key={entry.id}
-                  className="whitespace-pre-wrap break-words font-mono text-geist-red"
+                  className="whitespace-pre-wrap break-words font-mono text-rose-400"
                 >
                   {entry.text}
                 </pre>
@@ -205,14 +224,14 @@ export function TerminalWindow({
                 <div
                   key={entry.id}
                   dir="rtl"
-                  className="flex items-start gap-2 rounded-[6px] border border-hairline bg-canvas-alt px-3 py-2 font-sans text-xs leading-[1.7] text-fg-secondary"
+                  className="flex items-start gap-2 rounded-[6px] border border-zinc-800 bg-zinc-900/80 px-3 py-2 font-sans text-xs leading-[1.7] text-zinc-300"
                 >
                   <Lightbulb
-                    className="mt-0.5 h-4 w-4 shrink-0 text-geist-amber"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-amber-400"
                     strokeWidth={1.5}
                   />
                   <div>
-                    <span className="font-medium text-fg">راهنما: </span>
+                    <span className="font-medium text-white">راهنما: </span>
                     {renderBidiText(entry.text)}
                   </div>
                 </div>
@@ -225,7 +244,7 @@ export function TerminalWindow({
                 <p
                   key={entry.id}
                   dir="rtl"
-                  className="whitespace-pre-wrap font-sans text-xs leading-[1.8] text-fg-secondary"
+                  className="whitespace-pre-wrap font-sans text-xs leading-[1.8] text-zinc-300"
                 >
                   {entry.text}
                 </p>
@@ -235,7 +254,7 @@ export function TerminalWindow({
             return (
               <pre
                 key={entry.id}
-                className="whitespace-pre-wrap break-words font-mono text-fg-secondary"
+                className="whitespace-pre-wrap break-words font-mono text-zinc-300"
               >
                 {entry.text}
               </pre>
@@ -243,7 +262,7 @@ export function TerminalWindow({
           })}
 
           {suggestions.length > 1 && (
-            <div className="flex flex-wrap gap-3 py-1 text-accent-text">
+            <div className="flex flex-wrap gap-3 py-1 text-sky-400">
               {suggestions.map((item) => (
                 <span key={item}>{item}</span>
               ))}
@@ -252,9 +271,7 @@ export function TerminalWindow({
 
           {/* Active Input Line */}
           <div className="flex items-center gap-2 pt-1">
-            <span className="shrink-0 font-medium text-geist-green">
-              {prompt}
-            </span>
+            {renderPromptBadge(prompt)}
             <input
               ref={inputRef}
               type="text"
@@ -271,7 +288,7 @@ export function TerminalWindow({
               spellCheck={false}
               aria-label="خط فرمان ترمینال لینوکس"
               placeholder="help"
-              className="min-w-0 flex-1 bg-transparent font-mono text-[13px] text-fg placeholder:text-fg-muted/60 focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent font-mono text-[13px] text-white caret-emerald-400 placeholder:text-zinc-600 focus:outline-none"
             />
           </div>
           <div ref={outputEndRef} />
@@ -281,14 +298,14 @@ export function TerminalWindow({
       {/* Touch Helper Toolbar — Mobile Only */}
       <div
         dir="ltr"
-        className="flex items-center gap-1.5 overflow-x-auto border-t border-hairline bg-canvas-alt px-3 py-2 md:hidden"
+        className="flex items-center gap-1.5 overflow-x-auto border-t border-zinc-800 bg-[#111114] px-3 py-2 md:hidden"
       >
         {MOBILE_KEYS.map((item) => (
           <button
             key={item.label}
             type="button"
             onClick={() => handleMobileKey(item)}
-            className="shrink-0 cursor-pointer rounded-[5px] border border-hairline bg-surface px-2.5 py-1 font-mono text-xs text-fg-secondary active:bg-raised"
+            className="shrink-0 cursor-pointer rounded-[5px] border border-zinc-800 bg-zinc-900 px-2.5 py-1 font-mono text-xs text-zinc-300 active:bg-zinc-800"
           >
             {item.label}
           </button>
