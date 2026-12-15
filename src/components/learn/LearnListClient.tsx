@@ -39,6 +39,9 @@ export function LearnListClient({ scenarios }: LearnListClientProps) {
   const [query, setQuery] = useState("");
   const completedSteps = useProgressStore((s) => s.completedSteps);
   const completedScenarios = useProgressStore((s) => s.completedScenarios);
+  const lastVisitedScenarioId = useProgressStore(
+    (s) => s.lastVisitedScenarioId
+  );
 
   useEffect(() => {
     setMounted(true);
@@ -250,6 +253,7 @@ export function LearnListClient({ scenarios }: LearnListClientProps) {
               scenarios={filteredScenarios.map((x) => x.scenario)}
               completedScenarios={completedScenarios}
               completedSteps={completedSteps}
+              lastVisitedScenarioId={lastVisitedScenarioId}
               mounted={mounted}
             />
           ) : (

@@ -37,10 +37,23 @@ export function ScenarioRunner({
   const completedStepsMap = useProgressStore((s) => s.completedSteps);
   const markStepCompleted = useProgressStore((s) => s.markStepCompleted);
   const markScenarioCompleted = useProgressStore((s) => s.markScenarioCompleted);
+  const setLastVisitedScenario = useProgressStore(
+    (s) => s.setLastVisitedScenario
+  );
 
   useEffect(() => {
     setMounted(true);
-  }, []);
+    setLastVisitedScenario(scenario.id);
+    const savedSteps = useProgressStore.getState().completedSteps[scenario.id] ?? [];
+    if (savedSteps.length > 0 && savedSteps.length < scenario.steps.length) {
+      const nextIdx = scenario.steps.findIndex(
+        (s) => !savedSteps.includes(s.stepNumber)
+      );
+      if (nextIdx >= 0) {
+        setCurrentStepIndex(nextIdx);
+      }
+    }
+  }, [scenario.id, scenario.steps, setLastVisitedScenario]);
 
   const completedStepNumbers = mounted
     ? (completedStepsMap[scenario.id] ?? [])

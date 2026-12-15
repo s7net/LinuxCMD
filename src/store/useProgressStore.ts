@@ -11,6 +11,7 @@ const ProgressSnapshotSchema = z.object({
   learnedCommands: z.array(z.string()),
   completedSteps: z.record(z.string(), z.array(z.number().int().positive())),
   completedScenarios: z.array(z.string()),
+  lastVisitedScenarioId: z.string().nullable().optional(),
 });
 
 export type ProgressSnapshot = z.infer<typeof ProgressSnapshotSchema>;
@@ -21,12 +22,14 @@ export interface ProgressState {
   learnedCommands: string[];
   completedSteps: Record<string, number[]>;
   completedScenarios: string[];
+  lastVisitedScenarioId: string | null;
 
   addXp: (amount: number) => void;
   toggleBookmark: (commandName: string) => void;
   toggleLearnedCommand: (commandName: string, xpReward?: number) => void;
   markStepCompleted: (scenarioId: string, stepNumber: number, xpReward?: number) => void;
   markScenarioCompleted: (scenarioId: string, xpReward?: number) => void;
+  setLastVisitedScenario: (scenarioId: string) => void;
   resetProgress: () => void;
   exportProgress: () => string;
   importProgress: (rawJson: string) => { ok: true } | { ok: false; error: string };
@@ -38,6 +41,7 @@ const INITIAL_PROGRESS = {
   learnedCommands: [] as string[],
   completedSteps: {} as Record<string, number[]>,
   completedScenarios: [] as string[],
+  lastVisitedScenarioId: null as string | null,
 };
 
 export const useProgressStore = create<ProgressState>()(
@@ -95,13 +99,22 @@ export const useProgressStore = create<ProgressState>()(
       markScenarioCompleted: (scenarioId, xpReward = 50) => {
         set((state) => {
           if (state.completedScenarios.includes(scenarioId)) {
-            return state;
+            return { lastVisitedScenarioId: scenarioId };
           }
           return {
             completedScenarios: [...state.completedScenarios, scenarioId],
+            lastVisitedScenarioId: scenarioId,
             xp: state.xp + xpReward,
           };
         });
+      },
+
+      setLastVisitedScenario: (scenarioId) => {
+        set((state) =>
+          state.lastVisitedScenarioId === scenarioId
+            ? state
+            : { lastVisitedScenarioId: scenarioId }
+        );
       },
 
       resetProgress: () => {
@@ -117,6 +130,7 @@ export const useProgressStore = create<ProgressState>()(
           learnedCommands: state.learnedCommands,
           completedSteps: state.completedSteps,
           completedScenarios: state.completedScenarios,
+          lastVisitedScenarioId: state.lastVisitedScenarioId,
         };
         return JSON.stringify(snapshot, null, 2);
       },
@@ -138,6 +152,7 @@ export const useProgressStore = create<ProgressState>()(
             learnedCommands: data.learnedCommands,
             completedSteps: data.completedSteps,
             completedScenarios: data.completedScenarios,
+            lastVisitedScenarioId: data.lastVisitedScenarioId ?? null,
           });
           return { ok: true };
         } catch {
