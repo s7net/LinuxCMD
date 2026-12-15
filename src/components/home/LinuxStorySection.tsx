@@ -1,4 +1,8 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import { renderBidiText } from "@/components/ui/Latin";
+import { cn, toFarsiDigits } from "@/lib/utils";
 
 const CHAPTERS = [
   {
@@ -64,23 +68,84 @@ const FUN_FACTS = [
 ] as const;
 
 export function LinuxStorySection() {
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<(HTMLElement | null)[]>([]);
+  const [fillPercent, setFillPercent] = useState(0);
+  const [reachedIndex, setReachedIndex] = useState(0);
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced) {
+      setFillPercent(100);
+      setReachedIndex(CHAPTERS.length - 1);
+      return;
+    }
+
+    let rafId = 0;
+
+    function updateProgress() {
+      const container = timelineRef.current;
+      if (!container) return;
+
+      const triggerY = window.innerHeight * 0.68;
+      const rect = container.getBoundingClientRect();
+      const rawProgress = (triggerY - rect.top) / Math.max(1, rect.height);
+      const clamped = Math.min(1, Math.max(0, rawProgress));
+      setFillPercent(clamped * 100);
+
+      let latestReached = 0;
+      itemRefs.current.forEach((el, idx) => {
+        if (!el) return;
+        const itemRect = el.getBoundingClientRect();
+        if (itemRect.top <= triggerY) {
+          latestReached = idx;
+        }
+      });
+      setReachedIndex(latestReached);
+    }
+
+    function onScroll() {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updateProgress);
+    }
+
+    updateProgress();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
   return (
-    <section className="space-y-8">
-      <div className="space-y-2">
-        <span
-          dir="ltr"
-          className="block font-mono text-[11px] font-medium text-fg-muted"
-        >
-          04 // ORIGIN STORY
+    <section className="space-y-10">
+      {/* Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2">
+          <span
+            dir="ltr"
+            className="block font-mono text-[11px] font-medium text-fg-muted"
+          >
+            04 // ORIGIN TIMELINE
+          </span>
+          <h2 className="text-2xl font-extrabold leading-[1.35] text-fg sm:text-3xl">
+            داستان لینوکس؛ از یک ایمیل دانشجویی تا تسخیر اینترنت و مریخ
+          </h2>
+          <p className="max-w-2xl text-sm leading-[1.9] text-fg-secondary">
+            با اسکرول کردن، مسیر ۴۰ ساله شکل‌گیری لینوکس را قدم‌به‌قدم دنبال کنید.
+          </p>
+        </div>
+
+        <span className="rounded-[2px] border border-hairline bg-canvas-alt px-2.5 py-1 text-xs tabular-nums text-fg-muted">
+          فصل {toFarsiDigits(reachedIndex + 1)} از{" "}
+          {toFarsiDigits(CHAPTERS.length)}
         </span>
-        <h2 className="text-2xl font-extrabold leading-[1.35] text-fg sm:text-3xl">
-          داستان لینوکس؛ از یک ایمیل دانشجویی تا تسخیر اینترنت و مریخ
-        </h2>
-        <p className="max-w-3xl text-sm leading-[1.9] text-fg-secondary">
-          لینوکس محصول یک شرکت چندمیلیارددلاری نبود؛ بلکه نتیجه کنجکاوی یک
-          دانشجو، فلسفه نرم‌افزار آزاد و همکاری هزاران برنامه‌نویس داوطلب در
-          سراسر دنیا بود که مسیر تاریخ کامپیوتر را عوض کرد.
-        </p>
       </div>
 
       {/* Original 1991 Quote + Persian Translation */}
@@ -106,34 +171,84 @@ export function LinuxStorySection() {
         </footer>
       </blockquote>
 
-      {/* 6 Detailed Chapters in Clean 2-Column Architectural Grid */}
-      <div className="grid grid-cols-1 border-t border-s border-hairline bg-surface md:grid-cols-2">
-        {CHAPTERS.map((chapter) => (
-          <article
-            key={chapter.year}
-            className="flex flex-col gap-3 border-e border-b border-hairline p-6 sm:p-7"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span
-                dir="ltr"
-                className="rounded-[2px] bg-fg px-2 py-0.5 font-mono text-xs font-bold text-canvas"
+      {/* Scroll-Driven Top-to-Bottom Vertical Timeline */}
+      <div ref={timelineRef} className="relative ps-9 sm:ps-12">
+        {/* Static Background Spine */}
+        <div
+          aria-hidden="true"
+          className="absolute top-3 bottom-3 start-3.5 w-[2px] bg-hairline sm:start-4"
+        />
+
+        {/* Animated Scroll-Filled Progress Spine */}
+        <div
+          aria-hidden="true"
+          style={{ height: `${fillPercent}%` }}
+          className="absolute top-3 start-3.5 w-[2px] bg-fg transition-[height] duration-100 ease-out sm:start-4"
+        />
+
+        <div className="space-y-8">
+          {CHAPTERS.map((chapter, idx) => {
+            const isReached = idx <= reachedIndex;
+            const isCurrent = idx === reachedIndex;
+
+            return (
+              <article
+                key={chapter.year}
+                ref={(el) => {
+                  itemRefs.current[idx] = el;
+                }}
+                className="relative"
               >
-                {chapter.year}
-              </span>
-              <span className="text-[11px] font-medium text-fg-muted">
-                {chapter.subtitle}
-              </span>
-            </div>
+                {/* Node Marker on the Spine */}
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute top-6 -start-[29px] flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 transition-all duration-300 sm:-start-[39px]",
+                    isReached
+                      ? "border-fg bg-fg scale-110"
+                      : "border-hairline-strong bg-canvas",
+                    isCurrent && "ring-4 ring-fg/15"
+                  )}
+                />
 
-            <h3 className="text-base font-bold leading-[1.5] text-fg sm:text-[17px]">
-              {renderBidiText(chapter.titleFa)}
-            </h3>
+                {/* Chapter Card (Reveals & Sharpens as You Scroll) */}
+                <div
+                  className={cn(
+                    "rounded-xl border p-5 transition-all duration-500 ease-out sm:p-6",
+                    isReached
+                      ? "translate-y-0 border-hairline-strong bg-surface opacity-100"
+                      : "translate-y-3 border-hairline bg-canvas-alt/40 opacity-35"
+                  )}
+                >
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      dir="ltr"
+                      className={cn(
+                        "rounded-[2px] px-2.5 py-0.5 font-mono text-xs font-bold transition-colors duration-300",
+                        isReached
+                          ? "bg-fg text-canvas"
+                          : "border border-hairline bg-canvas text-fg-muted"
+                      )}
+                    >
+                      {chapter.year}
+                    </span>
+                    <span className="text-xs font-medium text-fg-muted">
+                      {chapter.subtitle}
+                    </span>
+                  </div>
 
-            <p className="text-sm leading-[1.9] text-fg-secondary">
-              {renderBidiText(chapter.bodyFa)}
-            </p>
-          </article>
-        ))}
+                  <h3 className="text-base font-bold leading-[1.5] text-fg sm:text-lg">
+                    {renderBidiText(chapter.titleFa)}
+                  </h3>
+
+                  <p className="mt-2.5 max-w-3xl text-sm leading-[1.95] text-fg-secondary">
+                    {renderBidiText(chapter.bodyFa)}
+                  </p>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </div>
 
       {/* 3 Quick Fun Facts Strip */}
