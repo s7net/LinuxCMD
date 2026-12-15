@@ -95,7 +95,7 @@ export function ScrollRuler() {
       dir="ltr"
       className={
         scrollable
-          ? "fixed top-14 bottom-0 end-0 z-30 hidden w-14 select-none py-6 lg:block"
+          ? "fixed top-14 bottom-0 end-0 z-30 hidden w-14 select-none py-6 lg:block print:hidden"
           : "hidden"
       }
     >

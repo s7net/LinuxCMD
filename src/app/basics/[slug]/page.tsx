@@ -7,6 +7,7 @@ import {
 } from "@/lib/data-loader";
 import { PageHeader } from "@/components/basics/PageHeader";
 import { CategoryDetailClient } from "@/components/basics/CategoryDetailClient";
+import { PrintCheatsheetView } from "@/components/basics/PrintCheatsheetView";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   buildBreadcrumbJsonLd,
@@ -61,10 +62,13 @@ export default async function CategoryDetailPage({ params }: PageProps) {
   ];
 
   return (
-    <div className="mx-auto max-w-[1100px] space-y-10 px-4 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto max-w-[1100px] px-4 py-8 sm:px-6 sm:py-10 print:max-w-none print:p-0">
       <JsonLd data={jsonLd} />
-      <PageHeader category={category} />
-      <CategoryDetailClient category={category} commands={commands} />
+      <div className="space-y-10 print:hidden">
+        <PageHeader category={category} />
+        <CategoryDetailClient category={category} commands={commands} />
+      </div>
+      <PrintCheatsheetView category={category} />
     </div>
   );
 }

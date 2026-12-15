@@ -396,25 +396,45 @@
   }
 }
 
-/* Clean Print / PDF Cheatsheet Mode */
+/* Clean A4 Print / PDF Cheatsheet Mode (preserves active site theme) */
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
 @media print {
-  header,
-  footer,
-  aside,
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body > header,
+  body > footer,
   .no-print {
     display: none !important;
   }
 
   html,
   body {
-    background: #ffffff !important;
-    color: #09090b !important;
-    font-size: 12px !important;
+    background: var(--color-canvas) !important;
+    color: var(--color-fg) !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
-  * {
-    box-shadow: none !important;
-    text-shadow: none !important;
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-keep-with-next {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }
 
