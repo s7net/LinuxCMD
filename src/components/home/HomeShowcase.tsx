@@ -651,50 +651,62 @@ export function HomeShowcase({
 
           <HomeFaqAccordion />
         </section>
-
-        {/* 7. Final CTA on Architectural GridBackground */}
-        <section className="relative overflow-hidden rounded-2xl border border-hairline bg-surface px-6 py-16 text-center sm:px-12">
-          <div
-            aria-hidden="true"
-            style={{
-              backgroundImage:
-                "linear-gradient(to right, var(--border-subtle) 1px, transparent 1px), linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px)",
-              backgroundSize: "36px 36px",
-              maskImage:
-                "radial-gradient(ellipse 75% 80% at 50% 50%, black 25%, transparent 100%)",
-              WebkitMaskImage:
-                "radial-gradient(ellipse 75% 80% at 50% 50%, black 25%, transparent 100%)",
-            }}
-            className="pointer-events-none absolute inset-0 opacity-70"
-          />
-
-          <div className="relative z-10 mx-auto max-w-xl space-y-5">
-            <h2 className="text-2xl font-black leading-[1.35] text-fg sm:text-3xl">
-              آماده تسلط بر ترمینال لینوکس هستید؟
-            </h2>
-            <p className="text-sm leading-[1.9] text-fg-secondary">
-              بدون نیاز به ثبت‌نام و نصب، همین الان اولین ماموریت تعاملی را شروع
-              کنید یا در آزمایشگاه آزاد تمرین کنید.
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <Link
-                href="/learn"
-                className="focus-ring-geist inline-flex h-10 items-center gap-2 rounded-[2px] bg-fg px-6 text-sm font-bold text-canvas transition-opacity duration-150 hover:opacity-90"
-              >
-                <span>شروع اولین ماموریت</span>
-                <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
-              </Link>
-              <Link
-                href="/playground"
-                className="focus-ring-geist inline-flex h-10 items-center gap-2 rounded-[2px] border border-hairline-strong bg-canvas px-5 text-sm font-medium text-fg transition-colors duration-150 hover:bg-raised"
-              >
-                <Terminal className="h-4 w-4 text-fg-muted" strokeWidth={1.6} />
-                <span>باز کردن آزمایشگاه</span>
-              </Link>
-            </div>
-          </div>
-        </section>
       </div>
+
+      {/* 9. Full-Bleed Final CTA Flush with Footer (Grid Fades Upward, Zero Box) */}
+      <section className="relative w-full overflow-hidden pt-20 pb-24 text-center sm:pt-24 sm:pb-28">
+        {/* Bottom-Anchored Architectural Grid Fading Smoothly Upward */}
+        <div
+          aria-hidden="true"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, var(--border-strong) 1px, transparent 1px), linear-gradient(to bottom, var(--border-strong) 1px, transparent 1px)",
+            backgroundSize: "40px 40px",
+            backgroundPosition: "bottom center",
+            maskImage:
+              "linear-gradient(to top, black 0%, rgba(0, 0, 0, 0.7) 42%, transparent 100%)",
+            WebkitMaskImage:
+              "linear-gradient(to top, black 0%, rgba(0, 0, 0, 0.7) 42%, transparent 100%)",
+          }}
+          className="pointer-events-none absolute inset-0 opacity-55"
+        />
+
+        {/* Subtle Bottom Horizon Glow Touching the Footer */}
+        <div
+          aria-hidden="true"
+          style={{
+            background:
+              "radial-gradient(ellipse 65% 55% at 50% 100%, color-mix(in srgb, var(--text-primary) 10%, transparent) 0%, transparent 72%)",
+          }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-64"
+        />
+
+        <div className="relative z-10 mx-auto max-w-xl space-y-5 px-4 sm:px-6">
+          <h2 className="text-2xl font-black leading-[1.35] text-fg sm:text-4xl">
+            آماده تسلط بر ترمینال لینوکس هستید؟
+          </h2>
+          <p className="text-sm leading-[1.9] text-fg-secondary sm:text-base">
+            بدون نیاز به ثبت‌نام و نصب، همین الان اولین ماموریت را شروع کنید یا
+            در آزمایشگاه تمرین کنید.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <Link
+              href="/learn"
+              className="focus-ring-geist inline-flex h-10 items-center gap-2 rounded-[2px] bg-fg px-6 text-sm font-bold text-canvas transition-opacity duration-150 hover:opacity-90"
+            >
+              <span>شروع اولین ماموریت</span>
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
+            </Link>
+            <Link
+              href="/playground"
+              className="focus-ring-geist inline-flex h-10 items-center gap-2 rounded-[2px] border border-hairline-strong bg-canvas/85 px-5 text-sm font-medium text-fg backdrop-blur-xs transition-colors duration-150 hover:bg-raised"
+            >
+              <Terminal className="h-4 w-4 text-fg-muted" strokeWidth={1.6} />
+              <span>باز کردن آزمایشگاه</span>
+            </Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
