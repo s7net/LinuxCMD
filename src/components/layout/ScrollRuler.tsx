@@ -51,7 +51,7 @@ export function ScrollRuler() {
     <aside
       aria-hidden="true"
       dir="ltr"
-      className="pointer-events-none fixed top-14 bottom-0 end-0 z-30 hidden w-14 select-none py-6 xl:block"
+      className="pointer-events-none fixed top-14 bottom-0 end-0 z-30 hidden w-12 select-none py-6 lg:block"
     >
       <div className="relative h-full w-full">
         {/* Precision Ruler Ticks along the outer viewport edge */}
