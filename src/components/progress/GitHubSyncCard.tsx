@@ -356,7 +356,7 @@ export function GitHubSyncCard() {
       <section
         id="github-sync"
         aria-live="polite"
-        className="scroll-mt-24 border border-hairline bg-surface px-6 py-9 text-center"
+        className="scroll-mt-24 bg-surface px-6 py-10 text-center"
       >
         <div className="mx-auto flex max-w-sm flex-col items-center gap-5">
           {/* Animated Bridge: LinuxCMD <---[beam]---> GitHub */}
@@ -393,7 +393,7 @@ export function GitHubSyncCard() {
     return (
       <section
         id="github-sync"
-        className="scroll-mt-24 border border-hairline bg-surface px-6 py-9 text-center"
+        className="scroll-mt-24 bg-surface px-6 py-10 text-center"
       >
         <div className="mx-auto flex max-w-sm flex-col items-center gap-4">
           <a
@@ -490,7 +490,7 @@ export function GitHubSyncCard() {
   return (
     <section
       id="github-sync"
-      className="scroll-mt-24 border border-hairline bg-surface px-5 py-4"
+      className="scroll-mt-24 bg-surface px-6 py-5"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         {/* Identity + Status */}
