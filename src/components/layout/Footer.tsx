@@ -73,16 +73,16 @@ export function Footer() {
       <div
         aria-hidden="true"
         dir="ltr"
-        className="pointer-events-none flex w-full select-none justify-center overflow-hidden pt-2"
+        className="pointer-events-none flex w-full select-none justify-center overflow-hidden pt-4"
       >
         <span
           style={{
             WebkitMaskImage:
-              "linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.35) 68%, transparent 100%)",
+              "linear-gradient(to bottom, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.35) 72%, transparent 100%)",
             maskImage:
-              "linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.35) 68%, transparent 100%)",
+              "linear-gradient(to bottom, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.35) 72%, transparent 100%)",
           }}
-          className="translate-y-[16%] whitespace-nowrap font-mono text-[clamp(3.75rem,16vw,13.5rem)] font-black leading-[0.82] tracking-[-0.06em] text-fg/[0.09]"
+          className="translate-y-[24%] whitespace-nowrap font-mono text-[clamp(3.75rem,16vw,13.5rem)] font-black leading-[1.05] tracking-[-0.06em] text-fg/[0.09]"
         >
           LinuxCMD
         </span>
