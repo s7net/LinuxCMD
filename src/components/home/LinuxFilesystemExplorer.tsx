@@ -353,8 +353,8 @@ export function LinuxFilesystemExplorer() {
         </p>
       </div>
 
-      {/* Unified Split-Pane Architectural Explorer */}
-      <div className="grid border border-hairline bg-surface lg:grid-cols-[260px_1fr]">
+      {/* Unified Split-Pane Architectural Explorer (fixed desktop height to prevent full-page reflow lag) */}
+      <div className="grid border border-hairline bg-surface [contain:layout_style] lg:grid-cols-[260px_1fr]">
         {/* Complete 18-Directory Tree Column */}
         <div className="border-b border-hairline lg:border-e lg:border-b-0">
           <div
@@ -368,7 +368,7 @@ export function LinuxFilesystemExplorer() {
           <div
             role="tablist"
             aria-label="همه پوشه‌های ریشه لینوکس"
-            className="grid grid-cols-2 divide-y divide-hairline sm:grid-cols-3 lg:max-h-[520px] lg:grid-cols-1 lg:overflow-y-auto"
+            className="grid grid-cols-2 divide-y divide-hairline sm:grid-cols-3 lg:h-[520px] lg:grid-cols-1 lg:overflow-y-auto"
           >
             {ROOT_DIRS.map((dir, idx) => {
               const isSelected = dir.path === active.path;
@@ -415,7 +415,7 @@ export function LinuxFilesystemExplorer() {
         {/* Selected Directory Inspector */}
         <div
           role="tabpanel"
-          className="flex flex-col justify-between gap-6 p-6 sm:p-7"
+          className="flex flex-col justify-between gap-6 p-6 sm:p-7 lg:min-h-[561px]"
         >
           <div className="space-y-5">
             {/* Inspector Header */}
