@@ -8,7 +8,9 @@ export type DistroId =
   | "opensuse"
   | "alpine"
   | "arch"
-  | "gentoo";
+  | "gentoo"
+  | "nixos"
+  | "lfs";
 
 export const DISTRO_COLORS: Record<DistroId, string> = {
   mint: "#52b74a",
@@ -19,6 +21,8 @@ export const DISTRO_COLORS: Record<DistroId, string> = {
   alpine: "#0d8abc",
   arch: "#1793d1",
   gentoo: "#8b6fd6",
+  nixos: "#5277c3",
+  lfs: "#e5a50a",
 };
 
 export interface DistroLogoProps extends SVGProps<SVGSVGElement> {
@@ -232,6 +236,70 @@ export function DistroLogo({ distro, className, ...props }: DistroLogoProps) {
             ry="1.5"
             transform="rotate(-24 12.6 11.6)"
             fill="currentColor"
+          />
+        </svg>
+      );
+
+    case "nixos":
+      // NixOS: Iconic hexagonal snowflake / interlocking lambdas
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+          className={className}
+          {...props}
+        >
+          <path
+            d="M12 3.2L12 8.2M12 15.8L12 20.8M4.4 7.6L8.7 10.1M15.3 13.9L19.6 16.4M19.6 7.6L15.3 10.1M8.7 13.9L4.4 16.4"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+          />
+          <polygon
+            points="12,8.2 15.3,10.1 15.3,13.9 12,15.8 8.7,13.9 8.7,10.1"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M9.8 4.4L12 5.8L14.2 4.4M9.8 19.6L12 18.2L14.2 19.6"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+
+    case "lfs":
+      // Linux From Scratch: Minimalist kernel-core hexagon with terminal prompt ">_"
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+          className={className}
+          {...props}
+        >
+          <polygon
+            points="12,2.8 20,7.4 20,16.6 12,21.2 4,16.6 4,7.4"
+            stroke="currentColor"
+            strokeWidth="1.85"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M8.4 9.6L11.4 12L8.4 14.4"
+            stroke="currentColor"
+            strokeWidth="1.95"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M12.8 14.4H16"
+            stroke="currentColor"
+            strokeWidth="1.95"
+            strokeLinecap="round"
           />
         </svg>
       );

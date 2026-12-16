@@ -1,0 +1,145 @@
+{
+  "id": "70-payment-outage-war-room",
+  "titleFa": "ماموریت ۷۰: اتاق بحران قطعی درگاه پرداخت (Principal SRE)",
+  "descriptionFa": "کاربران در مرحله پرداخت (/checkout) با خطای ۵۰۲ مواجه شده‌اند. در لاگ شلوغ پروکسی که شامل سرویس‌های متعدد و تله‌های گمراه‌کننده است، نود مقصر را جدا کنید، آمار خطاها را استخراج کنید و تایم‌اوت سرویس را اصلاح نمایید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 19,
+  "xpReward": 480,
+  "taughtCommands": ["grep", "cut", "sort", "uniq", "head", "wc", "sed", "chmod", "echo"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "warroom": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "logs": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "edge_proxy.log": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "10:01:01 pay-node-01 502 /auth\n10:01:02 pay-node-03 502 /checkout\n10:01:03 pay-node-01 502 /auth\n10:01:04 pay-node-02 200 /checkout\n10:01:05 pay-node-03 502 /checkout\n10:01:06 pay-node-01 502 /auth\n10:01:07 pay-node-04 504 /checkout\n10:01:08 pay-node-03 502 /checkout\n10:01:09 pay-node-01 502 /auth\n10:01:10 pay-node-02 502 /checkout\n10:01:11 pay-node-03 502 /checkout\n10:01:12 pay-node-01 502 /auth\n10:01:13 pay-node-04 200 /health\n10:01:14 pay-node-03 502 /checkout\n10:01:15 pay-node-01 502 /auth\n10:01:16 pay-node-02 500 /checkout\n10:01:17 pay-node-03 200 /catalog\n"
+                      },
+                      "metrics.log": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "CPU_LOAD=42%\nMEM_USED=61%\nACTIVE_CONNS=1840\n"
+                      }
+                    }
+                  },
+                  "config": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "upstream.conf": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "UPSTREAM_POOL=payment-cluster\nFALLBACK_TIMEOUT=2s\nRETRY_LIMIT=1\nUPSTREAM_MODE=strict\n"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: شناسایی نود شماره ۱ خطای ۵۰۲ روی مسیر /checkout",
+      "lessonFa": "مراقب تله لاگ باشید! در warroom/logs/edge_proxy.log نود pay-node-01 بیشترین خطای 502 را دارد اما همه آن‌ها روی مسیر /auth هستند، نه /checkout. با یک خط لوله چندمرحله‌ای، فقط خطاهای 502 روی مسیر /checkout را جدا کنید، نام نود (ستون دوم) را استخراج و شمارش کنید و رتبه اول را در warroom/top_node.txt ذخیره نمایید.",
+      "taskFa": "نود با بیشترین خطای 502 روی /checkout را در warroom/top_node.txt ذخیره کنید.",
+      "hintsFa": [
+        "دو grep متوالی (برای 502 و /checkout)، سپس cut -d \" \" -f 2 | sort | uniq -c | sort -nr | head -n 1 را به فایل خروجی هدایت کنید.",
+        "دستور grep \"502\" warroom/logs/edge_proxy.log | grep \"/checkout\" | cut -d \" \" -f 2 | sort | uniq -c | sort -nr | head -n 1 > warroom/top_node.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"502\" warroom/logs/edge_proxy.log | grep \"/checkout\" | cut -d \" \" -f 2 | sort | uniq -c | sort -nr | head -n 1 > warroom/top_node.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/warroom/top_node.txt" },
+        { "type": "file_contains", "target": "/home/student/warroom/top_node.txt", "expectedValue": "5 pay-node-03" }
+      ],
+      "successMessageFa": "تله را دور زدید! نود pay-node-03 با ۵ خطای ۵۰۲ روی مسیر /checkout به‌درستی شکار شد."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: شمارش کل خطاهای مسیر /checkout (غیر از ۲۰۰)",
+      "lessonFa": "فرمانده اتاق بحران می‌خواهد بداند در مجموع چند درخواست روی مسیر /checkout با هر کد خطایی (500، 502 یا 504 و هر چیزی غیر از 200) شکست خورده است. با فیلتر مسیر و حذف وضعیت 200، تعداد کل خطاها را محاسبه کنید.",
+      "taskFa": "تعداد کل درخواست‌های ناموفق (غیر از 200) روی مسیر /checkout را از edge_proxy.log بشمارید.",
+      "hintsFa": [
+        "ابتدا خطوط /checkout را با grep جدا کنید، سپس با grep -v \"200\" و wc -l بشمارید.",
+        "دستور grep \"/checkout\" warroom/logs/edge_proxy.log | grep -v \"200\" | wc -l را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"/checkout\" warroom/logs/edge_proxy.log | grep -v \"200\" | wc -l",
+      "checks": [
+        { "type": "stdout_contains", "target": "8" }
+      ],
+      "successMessageFa": "دقیقاً ۸ درخواست ناموفق (شامل 502، 504 و 500) روی /checkout ثبت شده است."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: اصلاح دوگانه تایم‌اوت و سقف تلاش مجدد در تنظیمات",
+      "lessonFa": "تایم‌اوت ۲ ثانیه‌ای در warroom/config/upstream.conf باعث قطع زودهنگام تراکنش‌ها شده است. در یک پایپ دو مرحله‌ای، مقدار FALLBACK_TIMEOUT=2s را به FALLBACK_TIMEOUT=15s و مقدار RETRY_LIMIT=1 را به RETRY_LIMIT=3 تغییر دهید و نسخه اصلاح‌شده را در warroom/config/upstream_patched.conf ذخیره کنید.",
+      "taskFa": "نسخه اصلاح‌شده تنظیمات را با تغییر تایم‌اوت به 15s و سقف تلاش مجدد به 3 در warroom/config/upstream_patched.conf بسازید.",
+      "hintsFa": [
+        "دو دستور sed را با پایپ | پشت هم بگذارید و خروجی را با > در فایل جدید بنویسید.",
+        "دستور sed \"s/FALLBACK_TIMEOUT=2s/FALLBACK_TIMEOUT=15s/g\" warroom/config/upstream.conf | sed \"s/RETRY_LIMIT=1/RETRY_LIMIT=3/g\" > warroom/config/upstream_patched.conf را اجرا کنید."
+      ],
+      "solutionCommand": "sed \"s/FALLBACK_TIMEOUT=2s/FALLBACK_TIMEOUT=15s/g\" warroom/config/upstream.conf | sed \"s/RETRY_LIMIT=1/RETRY_LIMIT=3/g\" > warroom/config/upstream_patched.conf",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/warroom/config/upstream_patched.conf" },
+        { "type": "file_contains", "target": "/home/student/warroom/config/upstream_patched.conf", "expectedValue": "FALLBACK_TIMEOUT=15s" },
+        { "type": "file_contains", "target": "/home/student/warroom/config/upstream_patched.conf", "expectedValue": "RETRY_LIMIT=3" }
+      ],
+      "successMessageFa": "تنظیمات جدید پروکسی با تایم‌اوت ۱۵ ثانیه و ۳ تلاش مجدد تولید شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: راستی‌آزمایی حذف تایم‌اوت قدیمی",
+      "lessonFa": "پیش از اعمال تنظیمات جدید، در یک دستور زنجیره‌ای تایید کنید که تعداد رخداد FALLBACK_TIMEOUT=2s در فایل upstream_patched.conf برابر صفر است و خط RETRY_LIMIT=3 در آن وجود دارد.",
+      "taskFa": "صفر بودن FALLBACK_TIMEOUT=2s و وجود RETRY_LIMIT=3 را در warroom/config/upstream_patched.conf بررسی کنید.",
+      "hintsFa": [
+        "از grep -c برای بررسی مقدار قدیمی و && grep برای بررسی مقدار جدید استفاده کنید.",
+        "دستور grep -c \"FALLBACK_TIMEOUT=2s\" warroom/config/upstream_patched.conf && grep \"RETRY_LIMIT=3\" warroom/config/upstream_patched.conf را اجرا کنید."
+      ],
+      "solutionCommand": "grep -c \"FALLBACK_TIMEOUT=2s\" warroom/config/upstream_patched.conf && grep \"RETRY_LIMIT=3\" warroom/config/upstream_patched.conf",
+      "checks": [
+        { "type": "stdout_contains", "target": "0" },
+        { "type": "stdout_contains", "target": "RETRY_LIMIT=3" }
+      ],
+      "successMessageFa": "تنظیمات جدید بدون هیچ اثری از تایم‌اوت ۲ ثانیه‌ای تایید شد."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: پلمب گزارش اتاق بحران و تنظیم مجوزها",
+      "lessonFa": "برای بستن جلسه اتاق بحران، عبارت OUTAGE_70_MITIGATED_PAY_NODE_03 را در warroom/WAR_ROOM_70.txt ثبت کنید، مجوز آن را روی 600 قفل کنید و مجوز warroom/config/upstream_patched.conf را روی 644 بگذارید — همه در یک زنجیره &&.",
+      "taskFa": "گزارش WAR_ROOM_70.txt را بسازید و مجوز آن را 600 و مجوز upstream_patched.conf را 644 تنظیم کنید.",
+      "hintsFa": [
+        "دستورهای echo ... >، chmod 600 و chmod 644 را با && به هم متصل کنید.",
+        "دستور echo \"OUTAGE_70_MITIGATED_PAY_NODE_03\" > warroom/WAR_ROOM_70.txt && chmod 600 warroom/WAR_ROOM_70.txt && chmod 644 warroom/config/upstream_patched.conf را اجرا کنید."
+      ],
+      "solutionCommand": "echo \"OUTAGE_70_MITIGATED_PAY_NODE_03\" > warroom/WAR_ROOM_70.txt && chmod 600 warroom/WAR_ROOM_70.txt && chmod 644 warroom/config/upstream_patched.conf",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/warroom/WAR_ROOM_70.txt" },
+        { "type": "file_contains", "target": "/home/student/warroom/WAR_ROOM_70.txt", "expectedValue": "OUTAGE_70_MITIGATED_PAY_NODE_03" },
+        { "type": "permission_equals", "target": "/home/student/warroom/WAR_ROOM_70.txt", "expectedValue": "rw-------" },
+        { "type": "permission_equals", "target": "/home/student/warroom/config/upstream_patched.conf", "expectedValue": "rw-r--r--" }
+      ],
+      "successMessageFa": "فوق‌العاده! بحران درگاه پرداخت مهار و گزارش اتاق بحران با استاندارد Principal SRE پلمب شد."
+    }
+  ]
+}

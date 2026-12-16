@@ -1,0 +1,185 @@
+{
+  "id": "71-compliance-hardening-sprint",
+  "titleFa": "ماموریت ۷۱: اسپرینت سخت‌سازی امنیتی و انطباق (Compliance Audit)",
+  "descriptionFa": "ممیز امنیتی تا چند دقیقه دیگر سرور را بررسی می‌کند: مجوزهای ssh، گواهی‌های SSL و اسکریپت‌ها غیراستانداردند، فایل‌های .bak و .old جا مانده‌اند و حالت DEBUG=true هنوز در تنظیمات پروداکشن روشن است.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 19,
+  "xpReward": 490,
+  "taughtCommands": ["find", "sed", "mv", "chmod", "rm", "grep", "echo"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "audit": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "ssh": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "id_ed25519": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "-----BEGIN OPENSSH PRIVATE KEY-----\nPROD_SSH_KEY_71\n-----END OPENSSH PRIVATE KEY-----\n"
+                      }
+                    }
+                  },
+                  "certs": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "prod.key": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "-----BEGIN PRIVATE KEY-----\nTLS_PRIVATE_KEY_71\n-----END PRIVATE KEY-----\n"
+                      },
+                      "prod.crt": {
+                        "type": "file",
+                        "permissions": "rw-rw-rw-",
+                        "content": "-----BEGIN CERTIFICATE-----\nTLS_PUBLIC_CERT_71\n-----END CERTIFICATE-----\n"
+                      }
+                    }
+                  },
+                  "scripts": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "rotate_keys.sh": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "#!/bin/bash\necho \"Rotating keys safely\"\n"
+                      }
+                    }
+                  },
+                  "config": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "app.env": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "APP_ENV=production\nDEBUG=true\nLOG_LEVEL=debug\nTLS_VERIFY=true\n"
+                      },
+                      "app.env.bak": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "DB_PASS=LEGACY_LEAK_71\nDEBUG=true\n"
+                      },
+                      "secrets.old": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "JWT_SECRET=EXPOSED_OLD_71\n"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: فهرست‌برداری کامل از دارایی‌های زیرمجموعه ممیزی",
+      "lessonFa": "پیش از شروع سخت‌سازی، تمام فایل‌های معمولی موجود در زیرشاخه‌های پوشه audit را استخراج کنید تا فایل‌های بکاپ و قدیمی (.bak و .old) و کلیدهای حساس دقیقاً مشخص شوند.",
+      "taskFa": "لیست کامل تمام فایل‌های داخل پوشه audit را نمایش دهید.",
+      "hintsFa": [
+        "از دستور find با فیلتر نوع فایل (-type f) روی پوشه audit استفاده کنید.",
+        "دستور find audit -type f را اجرا کنید."
+      ],
+      "solutionCommand": "find audit -type f",
+      "checks": [
+        { "type": "command_matches", "target": "find\\s+audit\\s+-type\\s+f" },
+        { "type": "stdout_contains", "target": "app.env.bak" },
+        { "type": "stdout_contains", "target": "secrets.old" },
+        { "type": "stdout_contains", "target": "prod.key" }
+      ],
+      "successMessageFa": "تمام دارایی‌ها شامل کلیدها، گواهی‌ها و دو فایل نشت‌زا (.bak و .old) شناسایی شدند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: غیرفعال‌سازی حالت دیباگ در تنظیمات پروداکشن",
+      "lessonFa": "در فایل audit/config/app.env دو خط غیرمجاز برای محیط تولید وجود دارد: DEBUG=true باید به DEBUG=false و LOG_LEVEL=debug باید به LOG_LEVEL=warn تغییر کند. هر دو جایگزینی را در یک پایپ به فایل موقت بنویسید و بلافاصله جایگزین app.env کنید.",
+      "taskFa": "تنظیمات DEBUG=false و LOG_LEVEL=warn را در audit/config/app.env اعمال کنید.",
+      "hintsFa": [
+        "دو sed را با پایپ | به audit/config/app.env.hardened هدایت کرده و سپس با && mv جایگزین کنید.",
+        "دستور sed \"s/DEBUG=true/DEBUG=false/g\" audit/config/app.env | sed \"s/LOG_LEVEL=debug/LOG_LEVEL=warn/g\" > audit/config/app.env.hardened && mv audit/config/app.env.hardened audit/config/app.env را اجرا کنید."
+      ],
+      "solutionCommand": "sed \"s/DEBUG=true/DEBUG=false/g\" audit/config/app.env | sed \"s/LOG_LEVEL=debug/LOG_LEVEL=warn/g\" > audit/config/app.env.hardened && mv audit/config/app.env.hardened audit/config/app.env",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/audit/config/app.env" },
+        { "type": "path_not_exists", "target": "/home/student/audit/config/app.env.hardened" },
+        { "type": "file_contains", "target": "/home/student/audit/config/app.env", "expectedValue": "DEBUG=false" },
+        { "type": "file_contains", "target": "/home/student/audit/config/app.env", "expectedValue": "LOG_LEVEL=warn" }
+      ],
+      "successMessageFa": "حالت دیباگ خاموش شد و سطح لاگ به warn ارتقا یافت."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: سخت‌سازی ۵گانه مجوزها در یک زنجیره اتمی",
+      "lessonFa": "استاندارد انطباق الزام می‌کند تمام مجوزهای زیر بدون استثنا و در یک دستور زنجیره‌ای با && اعمال شوند: پوشه audit/ssh روی 700، کلید خصوصی audit/ssh/id_ed25519 روی 600، کلید خصوصی audit/certs/prod.key روی 600، گواهی عمومی audit/certs/prod.crt روی 644 و اسکریپت audit/scripts/rotate_keys.sh روی 755.",
+      "taskFa": "در یک خط با && هر ۵ مجوز امنیتی (700، 600، 600، 644 و 755) را اعمال کنید.",
+      "hintsFa": [
+        "پنج دستور chmod را با عملگر && پشت سر هم اجرا کنید.",
+        "دستور chmod 700 audit/ssh && chmod 600 audit/ssh/id_ed25519 && chmod 600 audit/certs/prod.key && chmod 644 audit/certs/prod.crt && chmod 755 audit/scripts/rotate_keys.sh را اجرا کنید."
+      ],
+      "solutionCommand": "chmod 700 audit/ssh && chmod 600 audit/ssh/id_ed25519 && chmod 600 audit/certs/prod.key && chmod 644 audit/certs/prod.crt && chmod 755 audit/scripts/rotate_keys.sh",
+      "checks": [
+        { "type": "permission_equals", "target": "/home/student/audit/ssh", "expectedValue": "rwx------" },
+        { "type": "permission_equals", "target": "/home/student/audit/ssh/id_ed25519", "expectedValue": "rw-------" },
+        { "type": "permission_equals", "target": "/home/student/audit/certs/prod.key", "expectedValue": "rw-------" },
+        { "type": "permission_equals", "target": "/home/student/audit/certs/prod.crt", "expectedValue": "rw-r--r--" },
+        { "type": "permission_equals", "target": "/home/student/audit/scripts/rotate_keys.sh", "expectedValue": "rwxr-xr-x" }
+      ],
+      "successMessageFa": "هر ۵ کنترل دسترسی (700/600/644/755) در یک زنجیره اتمی و بدون خطا اعمال شدند."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: پاکسازی فایل‌های بکاپ لو‌رفته و قفل app.env",
+      "lessonFa": "فایل‌های audit/config/app.env.bak و audit/config/secrets.old حاوی رمزهای قدیمی هستند و در ممیزی مردود می‌شوند. در یک خط زنجیره‌ای هر دو را حذف کرده و مجوز audit/config/app.env را روی 600 قفل کنید.",
+      "taskFa": "فایل‌های app.env.bak و secrets.old را حذف و مجوز app.env را 600 کنید.",
+      "hintsFa": [
+        "دو دستور rm و یک دستور chmod 600 را با && ترکیب کنید.",
+        "دستور rm audit/config/app.env.bak && rm audit/config/secrets.old && chmod 600 audit/config/app.env را اجرا کنید."
+      ],
+      "solutionCommand": "rm audit/config/app.env.bak && rm audit/config/secrets.old && chmod 600 audit/config/app.env",
+      "checks": [
+        { "type": "path_not_exists", "target": "/home/student/audit/config/app.env.bak" },
+        { "type": "path_not_exists", "target": "/home/student/audit/config/secrets.old" },
+        { "type": "permission_equals", "target": "/home/student/audit/config/app.env", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "آثار نشت بکاپ‌ها پاک شدند و فایل app.env روی 600 قفل شد."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: اثبات صفر بودن DEBUG=true و صدور گواهی انطباق",
+      "lessonFa": "در گام پایانی، ابتدا با شمارش مستقیم اثبات کنید که عبارت DEBUG=true در audit/config/app.env صفر بار تکرار شده، سپس گواهی COMPLIANCE_71_PASSED را در audit/COMPLIANCE_71.txt نوشته و روی 600 قفل کنید — همه در یک زنجیره &&.",
+      "taskFa": "صفر بودن DEBUG=true را تایید کرده و فایل audit/COMPLIANCE_71.txt را با متن COMPLIANCE_71_PASSED و مجوز 600 ایجاد کنید.",
+      "hintsFa": [
+        "از grep -c \"DEBUG=true\" همراه با && echo ... > و && chmod 600 استفاده کنید.",
+        "دستور grep -c \"DEBUG=true\" audit/config/app.env && echo \"COMPLIANCE_71_PASSED\" > audit/COMPLIANCE_71.txt && chmod 600 audit/COMPLIANCE_71.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep -c \"DEBUG=true\" audit/config/app.env && echo \"COMPLIANCE_71_PASSED\" > audit/COMPLIANCE_71.txt && chmod 600 audit/COMPLIANCE_71.txt",
+      "checks": [
+        { "type": "stdout_contains", "target": "0" },
+        { "type": "path_exists", "target": "/home/student/audit/COMPLIANCE_71.txt" },
+        { "type": "file_contains", "target": "/home/student/audit/COMPLIANCE_71.txt", "expectedValue": "COMPLIANCE_71_PASSED" },
+        { "type": "permission_equals", "target": "/home/student/audit/COMPLIANCE_71.txt", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "تبریک! سرور با نمره کامل از ممیزی انطباق امنیتی عبور کرد."
+    }
+  ]
+}

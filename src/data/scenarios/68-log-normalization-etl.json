@@ -1,0 +1,136 @@
+{
+  "id": "68-log-normalization-etl",
+  "titleFa": "ماموریت ۶۸: خط لوله ۶مرحله‌ای نرمال‌سازی و ETL لاگ‌ها",
+  "descriptionFa": "داده خام رویدادها پر از خطوط کامنت (#)، حروف بزرگ و کوچک ناهماهنگ، جداکننده سمی‌کالن (;) و رکوردهای تکراری است. در ۵ مرحله یک خط لوله ETL کامل بسازید، داده‌ها را نرمال و یکتا کنید، کیفیت خروجی را تایید کرده و متادیتا را قفل نمایید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 20,
+  "xpReward": 480,
+  "taughtCommands": ["grep", "tr", "sed", "sort", "wc", "chmod", "echo"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "etl": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "raw": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "events.raw": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "# Exported raw feed v1\n# Do not ingest comments\nUSER_101;LOGIN;OK\nuser_101;login;ok\nUSER_202;PURCHASE;OK\nUSER_303;LOGIN;FAILED\nUser_202;Purchase;Ok\nUSER_404;LOGOUT;OK\n# End of batch\n"
+                      }
+                    }
+                  },
+                  "clean": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: شمارش خطوط کامنت (#) در ورودی خام",
+      "lessonFa": "فایل etl/raw/events.raw در ابتدا و انتهای خود خطوط توضیحی شروع‌شونده با # دارد که نباید وارد انبار داده شوند. پیش از اجرای خط لوله، تعداد خطوط دارای # را شمارش کنید.",
+      "taskFa": "تعداد خطوط شامل کاراکتر # را در etl/raw/events.raw محاسبه کنید.",
+      "hintsFa": [
+        "از grep -c \"#\" روی فایل events.raw استفاده کنید.",
+        "دستور grep -c \"#\" etl/raw/events.raw را اجرا کنید."
+      ],
+      "solutionCommand": "grep -c \"#\" etl/raw/events.raw",
+      "checks": [
+        { "type": "command_matches", "target": "grep.*#.*events\\.raw" },
+        { "type": "stdout_contains", "target": "3" }
+      ],
+      "successMessageFa": "دقیقاً ۳ خط کامنت که باید حذف شوند شناسایی گردید."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: اجرای خط لوله کامل ETL (فیلتر، حروف کوچک، کاما و یکتاسازی)",
+      "lessonFa": "مراقب ترتیب مراحل باشید! اگر قبل از کوچک کردن حروف، تکراری‌ها را حذف کنید، دو سطر USER_101;LOGIN;OK و user_101;login;ok به اشتباه متفاوت در نظر گرفته می‌شوند! در یک پایپ پیوسته: ۱) خطوط دارای # را حذف کنید، ۲) تمام حروف بزرگ انگلیسی را به کوچک تبدیل کنید، ۳) تمام کاراکترهای ; را به , تبدیل کنید، ۴) خروجی را مرتب و یکتا کنید و در etl/clean/events.csv ذخیره نمایید.",
+      "taskFa": "خط لوله نرمال‌سازی را روی etl/raw/events.raw اجرا کرده و خروجی CSV یکتا را در etl/clean/events.csv ذخیره کنید.",
+      "hintsFa": [
+        "زنجیره grep -v \"#\" | tr \"A-Z\" \"a-z\" | sed \"s/;/,/g\" | sort -u را با > به فایل مقصد بفرستید.",
+        "دستور grep -v \"#\" etl/raw/events.raw | tr \"A-Z\" \"a-z\" | sed \"s/;/,/g\" | sort -u > etl/clean/events.csv را اجرا کنید."
+      ],
+      "solutionCommand": "grep -v \"#\" etl/raw/events.raw | tr \"A-Z\" \"a-z\" | sed \"s/;/,/g\" | sort -u > etl/clean/events.csv",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/etl/clean/events.csv" },
+        { "type": "file_contains", "target": "/home/student/etl/clean/events.csv", "expectedValue": "user_101,login,ok" },
+        { "type": "file_contains", "target": "/home/student/etl/clean/events.csv", "expectedValue": "user_202,purchase,ok" },
+        { "type": "file_contains", "target": "/home/student/etl/clean/events.csv", "expectedValue": "user_303,login,failed" },
+        { "type": "file_contains", "target": "/home/student/etl/clean/events.csv", "expectedValue": "user_404,logout,ok" }
+      ],
+      "successMessageFa": "فوق‌العاده! تمام داده‌ها نرمال‌سازی، به CSV تبدیل و بدون تکرار ذخیره شدند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: شمارش رکوردهای تمیز در خروجی نهایی",
+      "lessonFa": "پس از حذف ۳ کامنت و ۲ رکورد تکراری با حروف متفاوت، تعداد دقیق سطرهای تمیز در etl/clean/events.csv را بشمارید.",
+      "taskFa": "تعداد خطوط فایل etl/clean/events.csv را با شمارش خطوط بررسی کنید.",
+      "hintsFa": [
+        "از wc -l روی فایل etl/clean/events.csv استفاده کنید.",
+        "دستور wc -l etl/clean/events.csv را اجرا کنید."
+      ],
+      "solutionCommand": "wc -l etl/clean/events.csv",
+      "checks": [
+        { "type": "stdout_contains", "target": "4" }
+      ],
+      "successMessageFa": "دقیقاً ۴ رکورد تمیز و یکتا در خروجی ETL تایید شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: کنترل کیفیت و اثبات نبود جداکننده قدیمی (;)",
+      "lessonFa": "برای اطمینان از سلامت کامل فایل CSV پیش از ارسال به سیستم تحلیل، بررسی کنید که تعداد کاراکتر ; در etl/clean/events.csv دقیقاً صفر باشد.",
+      "taskFa": "تعداد خطوط شامل کاراکتر ; را در etl/clean/events.csv شمارش کنید تا صفر باشد.",
+      "hintsFa": [
+        "از grep -c \";\" روی فایل events.csv استفاده کنید.",
+        "دستور grep -c \";\" etl/clean/events.csv را اجرا کنید."
+      ],
+      "solutionCommand": "grep -c \";\" etl/clean/events.csv",
+      "checks": [
+        { "type": "command_matches", "target": "grep.*-c.*events\\.csv" },
+        { "type": "stdout_contains", "target": "0" }
+      ],
+      "successMessageFa": "کیفیت CSV تایید شد؛ هیچ جداکننده قدیمی در فایل باقی نمانده است."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: مهروموم کردن خروجی ETL و ثبت متادیتا",
+      "lessonFa": "فایل داده etl/clean/events.csv باید با مجوز 644 برای پایپ‌لاین‌های بعدی قابل خواندن باشد، و فایل متادیتای etl/clean/manifest.meta شامل رشته ETL_ROWS=4 ساخته شده و روی 600 قفل شود. هر سه کار را در یک دستور زنجیره‌ای انجام دهید.",
+      "taskFa": "در یک خط با && مجوز events.csv را 644 کنید، ETL_ROWS=4 را در etl/clean/manifest.meta بنویسید و مجوز آن را 600 بگذارید.",
+      "hintsFa": [
+        "سه دستور chmod 644، echo ... > و chmod 600 را با && به هم متصل کنید.",
+        "دستور chmod 644 etl/clean/events.csv && echo \"ETL_ROWS=4\" > etl/clean/manifest.meta && chmod 600 etl/clean/manifest.meta را اجرا کنید."
+      ],
+      "solutionCommand": "chmod 644 etl/clean/events.csv && echo \"ETL_ROWS=4\" > etl/clean/manifest.meta && chmod 600 etl/clean/manifest.meta",
+      "checks": [
+        { "type": "permission_equals", "target": "/home/student/etl/clean/events.csv", "expectedValue": "rw-r--r--" },
+        { "type": "path_exists", "target": "/home/student/etl/clean/manifest.meta" },
+        { "type": "file_contains", "target": "/home/student/etl/clean/manifest.meta", "expectedValue": "ETL_ROWS=4" },
+        { "type": "permission_equals", "target": "/home/student/etl/clean/manifest.meta", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "ماموریت ۶۸ با موفقیت پایان یافت! خط لوله ETL کامل اجرا و خروجی‌ها مهروموم شدند."
+    }
+  ]
+}

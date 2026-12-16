@@ -1,0 +1,138 @@
+{
+  "id": "60-access-log-bot-hunter",
+  "titleFa": "ماموریت ۶۰: شکار ربات‌های اسکنر و تحلیل خطاهای ۴۰۴",
+  "descriptionFa": "لاگ‌های دسترسی سرور وب پر از ترافیک عادی و ربات‌های اسکنری است که به دنبال مسیرهای آسیب‌پذیر می‌گردند. در ۵ مرحله خطاهای ۴۰۴ را فیلتر کنید، مخرب‌ترین IP را شکار کنید و لیست مسدودسازی را ایمن نمایید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 17,
+  "xpReward": 410,
+  "taughtCommands": ["grep", "cut", "sort", "uniq", "head", "wc", "chmod"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "waf": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "logs": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "access.log": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "10.0.1.5 200 GET /index.html\n185.220.101.44 404 GET /wp-login.php\n10.0.1.5 200 GET /assets/app.js\n45.155.205.12 404 GET /.env\n185.220.101.44 404 GET /xmlrpc.php\n10.0.1.5 200 GET /pricing\n91.134.18.77 404 GET /phpmyadmin\n185.220.101.44 403 GET /admin\n10.0.1.5 200 GET /docs\n185.220.101.44 404 GET /wp-admin\n45.155.205.12 200 GET /robots.txt\n45.155.205.12 404 GET /.git/config\n172.16.0.9 500 POST /api/checkout\n185.220.101.44 404 GET /backup.sql\n10.0.1.5 200 GET /about\n91.134.18.77 404 GET /config.php\n45.155.205.12 404 GET /vendor/.env\n10.0.1.5 200 GET /contact\n185.220.101.44 404 GET /shell.php\n"
+                      },
+                      "health.log": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "2026-12-16 200 /healthz ok\n2026-12-16 200 /readyz ok\n"
+                      }
+                    }
+                  },
+                  "reports": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: برآورد حجم کل درخواست‌های ۴۰۴",
+      "lessonFa": "سیستم پایش WAF هشدار افزایش خطاهای 404 داده است، اما فایل waf/logs/access.log پر از درخواست‌های موفق 200، خطاهای 403 و حتی یک خطای 500 است. پیش از شکار IPها، باید دقیقاً بدانیم چند خط در این لاگ وضعیت 404 دارند.",
+      "taskFa": "تعداد کل خطوط دارای وضعیت 404 را در فایل waf/logs/access.log شمارش کنید.",
+      "hintsFa": [
+        "از دستور grep همراه با فلگ شمارش (-c) روی فایل waf/logs/access.log استفاده کنید.",
+        "دستور grep -c \"404\" waf/logs/access.log را اجرا کنید."
+      ],
+      "solutionCommand": "grep -c \"404\" waf/logs/access.log",
+      "checks": [
+        { "type": "command_matches", "target": "grep.*404.*access\\.log" },
+        { "type": "stdout_contains", "target": "10" }
+      ],
+      "successMessageFa": "دقیق است! در مجموع ۱۰ درخواست 404 مشکوک در لاگ ثبت شده است."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: شکار پرکارترین ربات اسکنر در پایپ چندمرحله‌ای",
+      "lessonFa": "تله کلاسیک در این لاگ، آدرس داخلی 10.0.1.5 است که بیشترین تعداد خط کل فایل را دارد، اما همه درخواست‌هایش 200 و سالم هستند! باید فقط ردیف‌های 404 را جدا کنید، ستون اول (IP) را ببرید، تعداد تکرار هر IP را بشمارید، به صورت عددی و نزولی مرتب کنید و فقط ردیف اول را در waf/reports/top_bot.txt ذخیره کنید.",
+      "taskFa": "پرتکرارترین IP عامل خطای 404 را با زنجیره پردازش متن پیدا کرده و در waf/reports/top_bot.txt ذخیره نمایید.",
+      "hintsFa": [
+        "ابتدا با grep \"404\" فیلتر کنید، سپس ستون اول را با cut -d \" \" -f 1 استخراج کرده و از sort | uniq -c | sort -nr | head -n 1 استفاده کنید.",
+        "دستور grep \"404\" waf/logs/access.log | cut -d \" \" -f 1 | sort | uniq -c | sort -nr | head -n 1 > waf/reports/top_bot.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"404\" waf/logs/access.log | cut -d \" \" -f 1 | sort | uniq -c | sort -nr | head -n 1 > waf/reports/top_bot.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/waf/reports/top_bot.txt" },
+        { "type": "file_contains", "target": "/home/student/waf/reports/top_bot.txt", "expectedValue": "5 185.220.101.44" }
+      ],
+      "successMessageFa": "عالی! ربات 185.220.101.44 با ۵ درخواست 404 بدون افتادن در تله ترافیک 200 شکار شد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: استخراج لیست یکتای تمام IPهای اسکنر",
+      "lessonFa": "فایروال نیاز به لیست تمیز و بدون تکرار همه IPهایی دارد که حداقل یک بار خطای 404 ایجاد کرده‌اند. این لیست باید مرتب‌شده و فاقد IPهای تکراری باشد و در waf/reports/blocklist.txt ذخیره شود.",
+      "taskFa": "تمام IPهای یکتای عامل خطای 404 را استخراج کرده و در waf/reports/blocklist.txt ذخیره کنید.",
+      "hintsFa": [
+        "پس از فیلتر 404 و استخراج ستون اول با cut، از sort -u برای حذف تکرارها و ریدایرکت > استفاده کنید.",
+        "دستور grep \"404\" waf/logs/access.log | cut -d \" \" -f 1 | sort -u > waf/reports/blocklist.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"404\" waf/logs/access.log | cut -d \" \" -f 1 | sort -u > waf/reports/blocklist.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/waf/reports/blocklist.txt" },
+        { "type": "file_contains", "target": "/home/student/waf/reports/blocklist.txt", "expectedValue": "185.220.101.44" },
+        { "type": "file_contains", "target": "/home/student/waf/reports/blocklist.txt", "expectedValue": "45.155.205.12" },
+        { "type": "file_contains", "target": "/home/student/waf/reports/blocklist.txt", "expectedValue": "91.134.18.77" }
+      ],
+      "successMessageFa": "لیست مسدودسازی شامل هر سه IP اسکنر بدون هیچ مورد اضافی آماده شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: شمارش تعداد IPهای یکتای مسدودشده",
+      "lessonFa": "برای ثبت در گزارش روزانه امنیت، باید تعداد دقیق IPهای یکتای موجود در فایل waf/reports/blocklist.txt را با شمارش خطوط آن به دست آورید.",
+      "taskFa": "تعداد خطوط فایل waf/reports/blocklist.txt را محاسبه کنید.",
+      "hintsFa": [
+        "از دستور wc با فلگ -l روی فایل blocklist.txt استفاده کنید.",
+        "دستور wc -l waf/reports/blocklist.txt را اجرا کنید."
+      ],
+      "solutionCommand": "wc -l waf/reports/blocklist.txt",
+      "checks": [
+        { "type": "stdout_contains", "target": "3" }
+      ],
+      "successMessageFa": "دقیقاً ۳ IP یکتا برای اعمال در قوانین فایروال شمارش شدند."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: سخت‌سازی مجوز فایل‌های گزارش WAF",
+      "lessonFa": "لیست مسدودسازی حساس است و فقط مالک فایل باید به آن دسترسی خواندن و نوشتن داشته باشد (600)، اما گزارش top_bot.txt برای تیم مانیتورینگ قابل خواندن است (644). هر دو مجوز را در یک زنجیره شرطی اعمال کنید.",
+      "taskFa": "در یک خط با && مجوز waf/reports/blocklist.txt را 600 و مجوز waf/reports/top_bot.txt را 644 تنظیم کنید.",
+      "hintsFa": [
+        "دو دستور chmod را با عملگر && به هم وصل کنید.",
+        "دستور chmod 600 waf/reports/blocklist.txt && chmod 644 waf/reports/top_bot.txt را اجرا کنید."
+      ],
+      "solutionCommand": "chmod 600 waf/reports/blocklist.txt && chmod 644 waf/reports/top_bot.txt",
+      "checks": [
+        { "type": "permission_equals", "target": "/home/student/waf/reports/blocklist.txt", "expectedValue": "rw-------" },
+        { "type": "permission_equals", "target": "/home/student/waf/reports/top_bot.txt", "expectedValue": "rw-r--r--" }
+      ],
+      "successMessageFa": "ماموریت ۶۰ با موفقیت کامل شد! ربات‌های اسکنر شناسایی و گزارش‌های WAF ایمن شدند."
+    }
+  ]
+}

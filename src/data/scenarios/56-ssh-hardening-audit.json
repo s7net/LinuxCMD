@@ -1,0 +1,153 @@
+{
+  "id": "56-ssh-hardening-audit",
+  "titleFa": "ماموریت ۵۶: سخت‌سازی کامل پیکربندی SSH سرور",
+  "descriptionFa": "سرور تازه‌راه‌اندازی‌شده با تنظیمات پیش‌فرض ناامن SSH (ورود مستقیم root و رمز عبور فعال) و مجوزهای باز روی کلیدهای خصوصی رها شده است. پیکربندی را ممیزی و سخت‌سازی کنید، نبود تنظیم ناامن را اثبات کنید و دسترسی کلیدها را قفل نمایید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 16,
+  "xpReward": 400,
+  "taughtCommands": ["grep", "sed", "wc", "chmod", "mv"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "ssh_audit": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "etc": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "sshd_config": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "# OpenSSH Server Configuration\n#PermitRootLogin prohibit-password\n#PasswordAuthentication no\nPort 22\nPermitRootLogin yes\nPasswordAuthentication yes\nX11Forwarding yes\nPubkeyAuthentication yes\nMaxAuthTries 3\n"
+                      }
+                    }
+                  },
+                  ".ssh": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "id_ed25519": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "-----BEGIN OPENSSH PRIVATE KEY-----\nPROD_SSH_KEY_MATERIAL\n-----END OPENSSH PRIVATE KEY-----\n"
+                      },
+                      "id_ed25519.pub": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIProdKey student@prod\n"
+                      },
+                      "authorized_keys": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAdminKey ops@bastion\n"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: کشف تنظیمات فعال و ناامن در sshd_config",
+      "lessonFa": "فایل ssh_audit/etc/sshd_config چند خط کامنت‌شده فریبنده دارد (مثل #PasswordAuthentication no) اما در ادامه تنظیمات فعال خطرناکی روشن مانده‌اند. تمام خطوط فعال (غیرکامنت) که مقدار yes دارند را—به‌جز PubkeyAuthentication که باید فعال بماند—پیدا کنید.",
+      "taskFa": "تنظیمات فعال ناامن (دارای yes به جز PubkeyAuthentication و کامنت‌ها) را از ssh_audit/etc/sshd_config نمایش دهید.",
+      "hintsFa": [
+        "با grep -v \"#\" کامنت‌ها را حذف کنید، سپس خطوط دارای \"yes\" را بگیرید و PubkeyAuthentication را با grep -v کنار بگذارید.",
+        "دستور grep -v \"#\" ssh_audit/etc/sshd_config | grep \"yes\" | grep -v \"PubkeyAuthentication\" را اجرا کنید."
+      ],
+      "solutionCommand": "grep -v \"#\" ssh_audit/etc/sshd_config | grep \"yes\" | grep -v \"PubkeyAuthentication\"",
+      "checks": [
+        { "type": "stdout_contains", "target": "PermitRootLogin yes" },
+        { "type": "stdout_contains", "target": "PasswordAuthentication yes" },
+        { "type": "stdout_contains", "target": "X11Forwarding yes" }
+      ],
+      "successMessageFa": "هر سه تنظیم ناامن فعال (PermitRootLogin، PasswordAuthentication و X11Forwarding) شناسایی شدند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: تولید پیکربندی سخت‌سازی‌شده با زنجیره sed",
+      "lessonFa": "بدون آنکه PubkeyAuthentication yes تغییر کند، هر سه گزینه PermitRootLogin yes، PasswordAuthentication yes و X11Forwarding yes را به no تبدیل کرده و نتیجه را در فایل جدید ssh_audit/etc/sshd_config.hardened ذخیره کنید.",
+      "taskFa": "نسخه امن پیکربندی را با تبدیل هر سه تنظیم ناامن به no در ssh_audit/etc/sshd_config.hardened بسازید.",
+      "hintsFa": [
+        "سه دستور sed را با پایپ پشت هم بگذارید و خروجی نهایی را در ssh_audit/etc/sshd_config.hardened بریزید.",
+        "دستور sed \"s/PermitRootLogin yes/PermitRootLogin no/g\" ssh_audit/etc/sshd_config | sed \"s/PasswordAuthentication yes/PasswordAuthentication no/g\" | sed \"s/X11Forwarding yes/X11Forwarding no/g\" > ssh_audit/etc/sshd_config.hardened را اجرا کنید."
+      ],
+      "solutionCommand": "sed \"s/PermitRootLogin yes/PermitRootLogin no/g\" ssh_audit/etc/sshd_config | sed \"s/PasswordAuthentication yes/PasswordAuthentication no/g\" | sed \"s/X11Forwarding yes/X11Forwarding no/g\" > ssh_audit/etc/sshd_config.hardened",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/ssh_audit/etc/sshd_config.hardened" },
+        { "type": "file_contains", "target": "/home/student/ssh_audit/etc/sshd_config.hardened", "expectedValue": "PermitRootLogin no" },
+        { "type": "file_contains", "target": "/home/student/ssh_audit/etc/sshd_config.hardened", "expectedValue": "PasswordAuthentication no" },
+        { "type": "file_contains", "target": "/home/student/ssh_audit/etc/sshd_config.hardened", "expectedValue": "X11Forwarding no" },
+        { "type": "file_contains", "target": "/home/student/ssh_audit/etc/sshd_config.hardened", "expectedValue": "PubkeyAuthentication yes" }
+      ],
+      "successMessageFa": "نسخه سخت‌سازی‌شده sshd_config.hardened با حفظ ورود کلید عمومی ساخته شد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: اثبات صفر بودن تنظیمات ناامن در فایل جدید",
+      "lessonFa": "پیش از جایگزینی فایل اصلی، در دنیای واقعی همیشه باید اثبات کنید هیچ تنظیم ناامن فعالی (yes غیر از PubkeyAuthentication) در فایل جدید باقی نمانده است. تعداد این خطوط را در ssh_audit/etc/sshd_config.hardened بشمارید تا عدد 0 حاصل شود.",
+      "taskFa": "تعداد تنظیمات فعال ناامن (yes به‌جز PubkeyAuthentication و کامنت‌ها) در ssh_audit/etc/sshd_config.hardened را بشمارید.",
+      "hintsFa": [
+        "همان فیلتر قدم اول را روی ssh_audit/etc/sshd_config.hardened اجرا کرده و به wc -l پایپ کنید.",
+        "دستور grep -v \"#\" ssh_audit/etc/sshd_config.hardened | grep \"yes\" | grep -v \"PubkeyAuthentication\" | wc -l را اجرا کنید."
+      ],
+      "solutionCommand": "grep -v \"#\" ssh_audit/etc/sshd_config.hardened | grep \"yes\" | grep -v \"PubkeyAuthentication\" | wc -l",
+      "checks": [
+        { "type": "stdout_contains", "target": "0" }
+      ],
+      "successMessageFa": "تایید شد: صفر تنظیم ناامن باقی مانده است."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: قفل مجوز پوشه .ssh و کلیدهای خصوصی",
+      "lessonFa": "سرویس OpenSSH در صورت باز بودن دسترسی پوشه .ssh یا کلید خصوصی، اتصال را رد می‌کند یا امنیت کلید به خطر می‌افتد. در یک زنجیره &&، مجوز پوشه ssh_audit/.ssh را روی 700 و مجوز هر دو فایل id_ed25519 و authorized_keys را روی 600 قرار دهید.",
+      "taskFa": "در یک زنجیره، مجوز ssh_audit/.ssh را 700 و مجوز id_ed25519 و authorized_keys را 600 کنید.",
+      "hintsFa": [
+        "سه دستور chmod را با && پشت سر هم اجرا کنید.",
+        "دستور chmod 700 ssh_audit/.ssh && chmod 600 ssh_audit/.ssh/id_ed25519 && chmod 600 ssh_audit/.ssh/authorized_keys را اجرا کنید."
+      ],
+      "solutionCommand": "chmod 700 ssh_audit/.ssh && chmod 600 ssh_audit/.ssh/id_ed25519 && chmod 600 ssh_audit/.ssh/authorized_keys",
+      "checks": [
+        { "type": "permission_equals", "target": "/home/student/ssh_audit/.ssh", "expectedValue": "rwx------" },
+        { "type": "permission_equals", "target": "/home/student/ssh_audit/.ssh/id_ed25519", "expectedValue": "rw-------" },
+        { "type": "permission_equals", "target": "/home/student/ssh_audit/.ssh/authorized_keys", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "مجوز پوشه .ssh و کلیدهای حساس دقیقاً مطابق استاندارد OpenSSH قفل شدند."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: جایگزینی پیکربندی اصلی و قفل دسترسی آن",
+      "lessonFa": "حالا فایل تاییدشده ssh_audit/etc/sshd_config.hardened را جایگزین ssh_audit/etc/sshd_config کنید و در همان زنجیره، مجوز فایل پیکربندی اصلی را روی 600 قفل نمایید.",
+      "taskFa": "فایل sshd_config.hardened را روی sshd_config جابه‌جا کرده و مجوز sshd_config را 600 کنید.",
+      "hintsFa": [
+        "از mv برای جایگزینی و chmod 600 برای قفل کردن با && استفاده کنید.",
+        "دستور mv ssh_audit/etc/sshd_config.hardened ssh_audit/etc/sshd_config && chmod 600 ssh_audit/etc/sshd_config را اجرا کنید."
+      ],
+      "solutionCommand": "mv ssh_audit/etc/sshd_config.hardened ssh_audit/etc/sshd_config && chmod 600 ssh_audit/etc/sshd_config",
+      "checks": [
+        { "type": "path_not_exists", "target": "/home/student/ssh_audit/etc/sshd_config.hardened" },
+        { "type": "file_contains", "target": "/home/student/ssh_audit/etc/sshd_config", "expectedValue": "PermitRootLogin no" },
+        { "type": "permission_equals", "target": "/home/student/ssh_audit/etc/sshd_config", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "عالی! سخت‌سازی کامل SSH سرور با موفقیت انجام شد."
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "id": "72-pipeline-data-warehouse",
+  "titleFa": "ماموریت ۷۲: خط لوله ۷مرحله‌ای پردازش داده خام (CLI ETL Master)",
+  "descriptionFa": "یک فایل CSV خام و آلوده به کامنت‌های #، رکوردهای تستی TEST، حروف بزرگ‌ و کوچک نامنظم و مقادیر تکراری به شما تحویل شده است. بدون نوشتن حتی یک خط پایتون، با خط لوله‌های خالص لینوکس کاتالوگ پاکسازی‌شده و گزارش فراوانی بسازید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 20,
+  "xpReward": 510,
+  "taughtCommands": ["wc", "head", "grep", "cut", "tr", "sort", "uniq", "chmod", "echo"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "etl": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "raw": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "orders_raw.csv": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "# export_batch=2026-Q4\n# schema=order_id,product_sku,region\n1001,CLOUD-PRO,eu\n1002,TEST-SANDBOX,us\n1003,cloud-pro,us\n1004,DB-CLUSTER,eu\n1005,EDGE-CDN,ap\n1006,TEST-QA-NODE,eu\n1007,Cloud-Pro,ap\n1008,db-cluster,us\n1009,CLOUD-PRO,eu\n1010,AI-GPU,us\n1011,TEST-SANDBOX,ap\n1012,db-cluster,eu\n1013,edge-cdn,us\n"
+                      }
+                    }
+                  },
+                  "out": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: ارزیابی حجم و ساختار داده خام ورودی",
+      "lessonFa": "پیش از طراحی خط لوله ETL، باید تعداد کل خطوط و ۵ سطر ابتدایی فایل etl/raw/orders_raw.csv را بررسی کنید تا نوع جداکننده (کاما)، ستون کد محصول و الگوی کامنت‌ها و داده‌های تستی دستتان بیاید.",
+      "taskFa": "تعداد خطوط فایل etl/raw/orders_raw.csv و ۵ سطر اول آن را در یک دستور زنجیره‌ای مشاهده کنید.",
+      "hintsFa": [
+        "از wc -l و head -n 5 با عملگر && استفاده کنید.",
+        "دستور wc -l etl/raw/orders_raw.csv && head -n 5 etl/raw/orders_raw.csv را اجرا کنید."
+      ],
+      "solutionCommand": "wc -l etl/raw/orders_raw.csv && head -n 5 etl/raw/orders_raw.csv",
+      "checks": [
+        { "type": "stdout_contains", "target": "15" },
+        { "type": "stdout_contains", "target": "CLOUD-PRO" }
+      ],
+      "successMessageFa": "ساختار مشخص شد: ۱۵ خط خام، جداکننده کاما، کد محصول در ستون دوم و کامنت‌ها با # شروع می‌شوند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: اجرای خط لوله ETL برای تولید کاتالوگ یکتای حروف کوچک",
+      "lessonFa": "حالا خط لوله پاکسازی را اجرا کنید: تمام خطوط کامنت (شروع با #) و تمام رکوردهای آزمایشی (حاوی TEST) را حذف کنید، ستون دوم (کد محصول) را جدا کنید، همه حروف را به حروف کوچک تبدیل کنید، مرتب‌سازی کنید، تکراری‌ها را حذف نمایید و نتیجه نهایی را در etl/out/clean_catalog.txt ذخیره کنید.",
+      "taskFa": "لیست مرتب‌شده، یکتا و با حروف کوچک کد محصولات معتبر را در etl/out/clean_catalog.txt بسازید.",
+      "hintsFa": [
+        "زنجیره grep -v \"^#\" | grep -v \"TEST\" | cut -d \",\" -f 2 | tr A-Z a-z | sort | uniq را با > ذخیره کنید.",
+        "دستور grep -v \"^#\" etl/raw/orders_raw.csv | grep -v \"TEST\" | cut -d \",\" -f 2 | tr A-Z a-z | sort | uniq > etl/out/clean_catalog.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep -v \"^#\" etl/raw/orders_raw.csv | grep -v \"TEST\" | cut -d \",\" -f 2 | tr A-Z a-z | sort | uniq > etl/out/clean_catalog.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/etl/out/clean_catalog.txt" },
+        { "type": "file_contains", "target": "/home/student/etl/out/clean_catalog.txt", "expectedValue": "cloud-pro" },
+        { "type": "file_contains", "target": "/home/student/etl/out/clean_catalog.txt", "expectedValue": "ai-gpu" },
+        { "type": "file_contains", "target": "/home/student/etl/out/clean_catalog.txt", "expectedValue": "db-cluster" },
+        { "type": "file_contains", "target": "/home/student/etl/out/clean_catalog.txt", "expectedValue": "edge-cdn" }
+      ],
+      "successMessageFa": "شاهکار ETL! کاتالوگ یکتا و استانداردشده با حروف کوچک بدون هیچ نویز یا تکراری تولید شد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: راستی‌آزمایی تعداد محصولات یکتا در خروجی",
+      "lessonFa": "انبار داده انتظار دارد پس از حذف کامنت‌ها، رکوردهای TEST و تکراری‌های با حروف بزرگ/کوچک، دقیقاً ۴ محصول منحصربه‌فرد باقی مانده باشد. تعداد خطوط فایل etl/out/clean_catalog.txt را اندازه‌گیری کنید.",
+      "taskFa": "تعداد خطوط فایل etl/out/clean_catalog.txt را بشمارید.",
+      "hintsFa": [
+        "از دستور wc -l روی فایل خروجی استفاده کنید.",
+        "دستور wc -l etl/out/clean_catalog.txt را اجرا کنید."
+      ],
+      "solutionCommand": "wc -l etl/out/clean_catalog.txt",
+      "checks": [
+        { "type": "stdout_contains", "target": "4" }
+      ],
+      "successMessageFa": "تایید شد: دقیقاً ۴ محصول معتبر و یکتا در کاتالوگ نهایی وجود دارد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: خط لوله ۷پایپ برای استخراج ۲ محصول پرفروش",
+      "lessonFa": "تیم تحلیل داده می‌خواهد بداند کدام ۲ محصول بیشترین سفارش معتبر را داشته‌اند. همان پاکسازی (حذف # و TEST، استخراج ستون ۲، تبدیل به حروف کوچک و مرتب‌سازی) را اجرا کرده، سپس با شمارش فراوانی، مرتب‌سازی عددی نزولی و انتخاب ۲ ردیف اول، گزارش را در etl/out/top_products.txt ذخیره کنید.",
+      "taskFa": "۲ محصول پرفروش را همراه با تعداد تکرارشان در etl/out/top_products.txt ذخیره کنید.",
+      "hintsFa": [
+        "پس از tr A-Z a-z | sort، ادامه پایپ را با uniq -c | sort -nr | head -n 2 به etl/out/top_products.txt بفرستید.",
+        "دستور grep -v \"^#\" etl/raw/orders_raw.csv | grep -v \"TEST\" | cut -d \",\" -f 2 | tr A-Z a-z | sort | uniq -c | sort -nr | head -n 2 > etl/out/top_products.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep -v \"^#\" etl/raw/orders_raw.csv | grep -v \"TEST\" | cut -d \",\" -f 2 | tr A-Z a-z | sort | uniq -c | sort -nr | head -n 2 > etl/out/top_products.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/etl/out/top_products.txt" },
+        { "type": "file_contains", "target": "/home/student/etl/out/top_products.txt", "expectedValue": "4 cloud-pro" },
+        { "type": "file_contains", "target": "/home/student/etl/out/top_products.txt", "expectedValue": "3 db-cluster" }
+      ],
+      "successMessageFa": "بی‌نظیر! cloud-pro با ۴ سفارش و db-cluster با ۳ سفارش در خط لوله ۷پایپ استخراج شدند."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: صدور مانیفست پایانی و تنظیم مجوز فایل‌های خروجی",
+      "lessonFa": "برای تحویل به تیم داده، مانیفست etl/out/ETL_72_MANIFEST.txt را با عبارت ETL_72_VERIFIED بسازید، مجوز مانیفست را 600 و مجوز etl/out/clean_catalog.txt را 644 تنظیم کنید — همه در یک زنجیره &&.",
+      "taskFa": "فایل ETL_72_MANIFEST.txt را بسازید و مجوز آن را 600 و مجوز clean_catalog.txt را 644 بگذارید.",
+      "hintsFa": [
+        "از echo ... > به همراه chmod 600 و chmod 644 با && استفاده کنید.",
+        "دستور echo \"ETL_72_VERIFIED\" > etl/out/ETL_72_MANIFEST.txt && chmod 600 etl/out/ETL_72_MANIFEST.txt && chmod 644 etl/out/clean_catalog.txt را اجرا کنید."
+      ],
+      "solutionCommand": "echo \"ETL_72_VERIFIED\" > etl/out/ETL_72_MANIFEST.txt && chmod 600 etl/out/ETL_72_MANIFEST.txt && chmod 644 etl/out/clean_catalog.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/etl/out/ETL_72_MANIFEST.txt" },
+        { "type": "file_contains", "target": "/home/student/etl/out/ETL_72_MANIFEST.txt", "expectedValue": "ETL_72_VERIFIED" },
+        { "type": "permission_equals", "target": "/home/student/etl/out/ETL_72_MANIFEST.txt", "expectedValue": "rw-------" },
+        { "type": "permission_equals", "target": "/home/student/etl/out/clean_catalog.txt", "expectedValue": "rw-r--r--" }
+      ],
+      "successMessageFa": "عالی! شما بدون نیاز به هیچ زبان برنامه‌نویسی، یک خط لوله کامل ETL در CLI ساختید."
+    }
+  ]
+}

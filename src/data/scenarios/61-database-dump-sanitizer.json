@@ -1,0 +1,133 @@
+{
+  "id": "61-database-dump-sanitizer",
+  "titleFa": "ماموریت ۶۱: پاک‌سازی داده‌های حساس از دامپ دیتابیس",
+  "descriptionFa": "خروجی خام دیتابیس کاربران برای محیط تست آماده شده، اما پر از توکن‌های واقعی، ایمیل‌های سازمانی و رمزهای خام است. در ۵ مرحله داده‌های حساس را بی‌نام‌سازی کنید، نشت صفر را تایید کنید و دامپ خام را امحا نمایید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 18,
+  "xpReward": 420,
+  "taughtCommands": ["grep", "sed", "tr", "rm", "chmod"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "db": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "exports": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "users_raw.csv": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "id|email|token|password|role\n101|ali@corp.ir|tok_live_99a1|PASS_RAW_771|admin\n102|sara@corp.ir|tok_live_88b2|PASS_RAW_882|editor\n103|guest@public.org|tok_demo_001|NONE|viewer\n104|reza@corp.ir|tok_live_77c3|PASS_RAW_993|support\n105|mina@corp.ir|tok_live_66d4|PASS_RAW_445|billing\n"
+                      },
+                      "schema.sql": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "CREATE TABLE users (id INT, email TEXT, token TEXT, password TEXT, role TEXT);\n"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: ممیزی تعداد توکن‌های واقعی در دامپ خام",
+      "lessonFa": "فایل db/exports/users_raw.csv علاوه بر حساب‌های سازمانی، یک حساب دمو با توکن tok_demo_001 هم دارد که حساس نیست. ابتدا شمارش کنید دقیقاً چند سطر در این دامپ دارای توکن واقعی با پیشوند tok_live_ هستند.",
+      "taskFa": "تعداد خطوط شامل tok_live_ را در فایل db/exports/users_raw.csv بشمارید.",
+      "hintsFa": [
+        "از grep -c برای شمارش دقیق تطابق‌های tok_live_ استفاده کنید.",
+        "دستور grep -c \"tok_live_\" db/exports/users_raw.csv را اجرا کنید."
+      ],
+      "solutionCommand": "grep -c \"tok_live_\" db/exports/users_raw.csv",
+      "checks": [
+        { "type": "command_matches", "target": "grep.*tok_live_.*users_raw\\.csv" },
+        { "type": "stdout_contains", "target": "4" }
+      ],
+      "successMessageFa": "دقیقاً ۴ رکورد دارای توکن واقعی شناسایی شدند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: پاک‌سازی زنجیره‌ای توکن، رمز، ایمیل و تبدیل جداکننده",
+      "lessonFa": "باید در یک پایپ یکپارچه، تمام توکن‌های tok_live_[a-z0-9]+ را به REDACTED_TOKEN، تمام رمزهای PASS_RAW_[0-9]+ را به REDACTED_PASS و تمام ایمیل‌های سازمانی با الگوی [a-z]+@corp\\.ir را به anon@example.com تغییر دهید. در نهایت جداکننده | را به کاما (,) تبدیل کنید تا CSV استاندارد در db/exports/users_sanitized.csv ذخیره شود.",
+      "taskFa": "دامپ db/exports/users_raw.csv را با زنجیره sed و tr پاک‌سازی کرده و در db/exports/users_sanitized.csv ذخیره کنید.",
+      "hintsFa": [
+        "سه دستور sed پشت هم و سپس tr \"|\" \",\" را با پایپ به هم وصل کرده و خروجی را در users_sanitized.csv بریزید.",
+        "دستور sed \"s/tok_live_[a-z0-9]+/REDACTED_TOKEN/g\" db/exports/users_raw.csv | sed \"s/PASS_RAW_[0-9]+/REDACTED_PASS/g\" | sed \"s/[a-z]+@corp\\.ir/anon@example.com/g\" | tr \"|\" \",\" > db/exports/users_sanitized.csv را اجرا کنید."
+      ],
+      "solutionCommand": "sed \"s/tok_live_[a-z0-9]+/REDACTED_TOKEN/g\" db/exports/users_raw.csv | sed \"s/PASS_RAW_[0-9]+/REDACTED_PASS/g\" | sed \"s/[a-z]+@corp\\.ir/anon@example.com/g\" | tr \"|\" \",\" > db/exports/users_sanitized.csv",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/db/exports/users_sanitized.csv" },
+        { "type": "file_contains", "target": "/home/student/db/exports/users_sanitized.csv", "expectedValue": "101,anon@example.com,REDACTED_TOKEN,REDACTED_PASS,admin" },
+        { "type": "file_contains", "target": "/home/student/db/exports/users_sanitized.csv", "expectedValue": "103,guest@public.org,tok_demo_001,NONE,viewer" }
+      ],
+      "successMessageFa": "عالی! تمام اطلاعات حساس ماسک شدند و ردیف دموی غیرحساس دست‌نخورده باقی ماند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: راستی‌آزمایی صفر بودن نشت توکن‌ها",
+      "lessonFa": "در فرآیندهای امنیتی هیچ‌گاه به چشم اعتماد نکنید. با شمارش الگوی tok_live_ در فایل پاک‌سازی‌شده، اثبات کنید که هیچ توکن واقعی باقی نمانده است.",
+      "taskFa": "تعداد باقی‌مانده الگوی tok_live_ را در db/exports/users_sanitized.csv بررسی کنید تا صفر باشد.",
+      "hintsFa": [
+        "از grep -c روی فایل users_sanitized.csv استفاده کنید.",
+        "دستور grep -c \"tok_live_\" db/exports/users_sanitized.csv را اجرا کنید."
+      ],
+      "solutionCommand": "grep -c \"tok_live_\" db/exports/users_sanitized.csv",
+      "checks": [
+        { "type": "command_matches", "target": "grep.*-c.*tok_live_.*users_sanitized\\.csv" },
+        { "type": "stdout_contains", "target": "0" }
+      ],
+      "successMessageFa": "تایید شد! تعداد توکن‌های نشت‌کرده دقیقاً صفر است."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: راستی‌آزمایی صفر بودن نشت رمزهای خام",
+      "lessonFa": "به همین ترتیب باید مطمئن شوید هیچ رمز عبور خامی با الگوی PASS_RAW_ از فیلتر عبور نکرده است.",
+      "taskFa": "تعداد باقی‌مانده الگوی PASS_RAW_ را در db/exports/users_sanitized.csv بررسی کنید تا صفر باشد.",
+      "hintsFa": [
+        "با grep -c الگوی PASS_RAW_ را در فایل users_sanitized.csv بشمارید.",
+        "دستور grep -c \"PASS_RAW_\" db/exports/users_sanitized.csv را اجرا کنید."
+      ],
+      "solutionCommand": "grep -c \"PASS_RAW_\" db/exports/users_sanitized.csv",
+      "checks": [
+        { "type": "command_matches", "target": "grep.*-c.*PASS_RAW_.*users_sanitized\\.csv" },
+        { "type": "stdout_contains", "target": "0" }
+      ],
+      "successMessageFa": "تایید شد! هیچ رمز عبور خامی در خروجی وجود ندارد."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: امحای دامپ خام و قفل فایل پاک‌سازی‌شده",
+      "lessonFa": "اکنون که نسخه پاک‌سازی‌شده تایید شد، ماندن فایل خام روی دیسک ریسک امنیتی است. در یک زنجیره شرطی، فایل db/exports/users_raw.csv را حذف کنید و مجوز db/exports/users_sanitized.csv را روی 600 قفل کنید.",
+      "taskFa": "در یک خط با && فایل db/exports/users_raw.csv را پاک کنید و مجوز db/exports/users_sanitized.csv را روی 600 قرار دهید.",
+      "hintsFa": [
+        "از rm و chmod 600 همراه با && استفاده کنید.",
+        "دستور rm db/exports/users_raw.csv && chmod 600 db/exports/users_sanitized.csv را اجرا کنید."
+      ],
+      "solutionCommand": "rm db/exports/users_raw.csv && chmod 600 db/exports/users_sanitized.csv",
+      "checks": [
+        { "type": "path_not_exists", "target": "/home/student/db/exports/users_raw.csv" },
+        { "type": "permission_equals", "target": "/home/student/db/exports/users_sanitized.csv", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "ماموریت ۶۱ با موفقیت پایان یافت! دامپ خام امحا و خروجی ایمن قفل شد."
+    }
+  ]
+}

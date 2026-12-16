@@ -1,0 +1,130 @@
+{
+  "id": "53-csv-revenue-audit",
+  "titleFa": "ماموریت ۵۳: ممیزی تراکنش‌های مالی CSV و پاک‌سازی رکوردهای معیوب",
+  "descriptionFa": "خروجی خام تراکنش‌های مالی پر از خطوط کامنت، ردیف‌های ناموفق (FAILED) و برگشتی (REFUND) است. پیش از ارسال گزارش به تیم حسابداری، داده‌ها را پاک‌سازی کنید، پذیرندگان فعال را رتبه‌بندی کنید و مبالغ تسویه‌شده را مرتب نمایید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 15,
+  "xpReward": 370,
+  "taughtCommands": ["grep", "cut", "sort", "uniq", "wc", "chmod"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "finance": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "raw": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "transactions.csv": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "# Exported 2026-12-16 daily settlement dump\n# Columns: TX_ID,MERCHANT,AMOUNT,STATUS\nTX_ID,MERCHANT,AMOUNT,STATUS\nTX1001,AlphaStore,450000,SETTLED\nTX1002,BetaPay,120000,FAILED\nTX1003,AlphaStore,890000,SETTLED\nTX1004,GammaCloud,300000,REFUND\nTX1005,DeltaShop,640000,SETTLED\nTX1006,BetaPay,250000,SETTLED\nTX1007,AlphaStore,150000,REFUND\nTX1008,GammaCloud,990000,SETTLED\nTX1009,DeltaShop,500000,FAILED\nTX1010,AlphaStore,720000,SETTLED\n"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: فیلتر کردن رکوردهای معتبر تسویه‌شده",
+      "lessonFa": "فایل finance/raw/transactions.csv شامل کامنت‌های شروع‌شده با #، ردیف عنوان (TX_ID) و تراکنش‌های FAILED و REFUND است. تمام این نویزها را حذف کنید تا فقط رکوردهای معتبر SETTLED در فایل finance/clean_settled.csv باقی بمانند.",
+      "taskFa": "فقط تراکنش‌های معتبر SETTLED (بدون کامنت، هدر، FAILED و REFUND) را در finance/clean_settled.csv ذخیره کنید.",
+      "hintsFa": [
+        "از زنجیره grep -v برای حذف #، TX_ID، FAILED و REFUND (یا grep \"SETTLED\" به‌همراه grep -v \"#\") استفاده کنید.",
+        "دستور grep -v \"#\" finance/raw/transactions.csv | grep -v \"TX_ID\" | grep -v \"FAILED\" | grep -v \"REFUND\" > finance/clean_settled.csv را اجرا کنید."
+      ],
+      "solutionCommand": "grep -v \"#\" finance/raw/transactions.csv | grep -v \"TX_ID\" | grep -v \"FAILED\" | grep -v \"REFUND\" > finance/clean_settled.csv",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/finance/clean_settled.csv" },
+        { "type": "file_contains", "target": "/home/student/finance/clean_settled.csv", "expectedValue": "TX1001,AlphaStore,450000,SETTLED" },
+        { "type": "file_contains", "target": "/home/student/finance/clean_settled.csv", "expectedValue": "TX1008,GammaCloud,990000,SETTLED" }
+      ],
+      "successMessageFa": "داده‌های مالی پاک‌سازی شدند و تنها رکوردهای معتبر SETTLED باقی ماندند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: شمارش دقیق تراکنش‌های معتبر",
+      "lessonFa": "تیم حسابداری پیش از پردازش بعدی نیاز به تعداد دقیق رکوردهای سالم در finance/clean_settled.csv دارد. تعداد خطوط فایل پاک‌سازی‌شده را گزارش بگیرید.",
+      "taskFa": "تعداد تراکنش‌های ثبت‌شده در finance/clean_settled.csv را بشمارید.",
+      "hintsFa": [
+        "از wc -l روی فایل finance/clean_settled.csv استفاده کنید.",
+        "دستور wc -l finance/clean_settled.csv را اجرا کنید."
+      ],
+      "solutionCommand": "wc -l finance/clean_settled.csv",
+      "checks": [
+        { "type": "stdout_contains", "target": "6" }
+      ],
+      "successMessageFa": "دقیقاً ۶ تراکنش معتبر در دوره فعلی تسویه شده است."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: استخراج فهرست یکتای پذیرندگان فعال",
+      "lessonFa": "فایل CSV با کاما (,) جدا شده و نام پذیرنده در ستون دوم قرار دارد. فهرست یکتا و مرتب‌شده به ترتیب حروف الفبا از پذیرندگانی که تراکنش تسویه‌شده داشته‌اند را در finance/active_merchants.txt ذخیره کنید.",
+      "taskFa": "نام یکتای پذیرندگان فعال را از finance/clean_settled.csv استخراج و به ترتیب الفبا در finance/active_merchants.txt ذخیره کنید.",
+      "hintsFa": [
+        "با cut -d \",\" -f 2 ستون پذیرنده را جدا کرده و با sort -u یکتا و مرتب کنید.",
+        "دستور cut -d \",\" -f 2 finance/clean_settled.csv | sort -u > finance/active_merchants.txt را اجرا کنید."
+      ],
+      "solutionCommand": "cut -d \",\" -f 2 finance/clean_settled.csv | sort -u > finance/active_merchants.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/finance/active_merchants.txt" },
+        { "type": "file_contains", "target": "/home/student/finance/active_merchants.txt", "expectedValue": "AlphaStore" },
+        { "type": "file_contains", "target": "/home/student/finance/active_merchants.txt", "expectedValue": "GammaCloud" }
+      ],
+      "successMessageFa": "فهرست ۴ پذیرنده فعال با موفقیت استخراج شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: رتبه‌بندی پذیرندگان بر اساس تعداد تراکنش موفق",
+      "lessonFa": "بخش فروش می‌خواهد بداند کدام پذیرنده بیشترین تعداد تراکنش موفق را ثبت کرده است. پذیرندگان موجود در finance/clean_settled.csv را بر اساس فراوانی به‌صورت نزولی مرتب کرده و در finance/merchant_volume.txt ذخیره کنید.",
+      "taskFa": "تعداد تراکنش موفق هر پذیرنده را شمارش و به‌صورت نزولی در finance/merchant_volume.txt ذخیره کنید.",
+      "hintsFa": [
+        "ستون دوم را با cut جدا کنید و از پایپ sort | uniq -c | sort -nr استفاده نمایید.",
+        "دستور cut -d \",\" -f 2 finance/clean_settled.csv | sort | uniq -c | sort -nr > finance/merchant_volume.txt را اجرا کنید."
+      ],
+      "solutionCommand": "cut -d \",\" -f 2 finance/clean_settled.csv | sort | uniq -c | sort -nr > finance/merchant_volume.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/finance/merchant_volume.txt" },
+        { "type": "file_contains", "target": "/home/student/finance/merchant_volume.txt", "expectedValue": "3 AlphaStore" }
+      ],
+      "successMessageFa": "پذیرنده AlphaStore با ۳ تراکنش تسویه‌شده در رتبه نخست قرار گرفت."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: مرتب‌سازی عددی مبالغ و قفل امنیتی فایل تراکنش‌ها",
+      "lessonFa": "در گام پایانی، ستون مبالغ (ستون سوم) را به‌صورت عددی و نزولی در finance/top_amounts.txt ذخیره کنید و هم‌زمان مجوز فایل حساس finance/clean_settled.csv را روی 600 قفل نمایید.",
+      "taskFa": "مبالغ تراکنش‌های معتبر را به ترتیب عددی نزولی در finance/top_amounts.txt ذخیره کرده و مجوز finance/clean_settled.csv را به 600 تغییر دهید.",
+      "hintsFa": [
+        "از cut -d \",\" -f 3 | sort -nr > finance/top_amounts.txt و chmod 600 با عملگر && استفاده کنید.",
+        "دستور cut -d \",\" -f 3 finance/clean_settled.csv | sort -nr > finance/top_amounts.txt && chmod 600 finance/clean_settled.csv را اجرا کنید."
+      ],
+      "solutionCommand": "cut -d \",\" -f 3 finance/clean_settled.csv | sort -nr > finance/top_amounts.txt && chmod 600 finance/clean_settled.csv",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/finance/top_amounts.txt" },
+        { "type": "file_contains", "target": "/home/student/finance/top_amounts.txt", "expectedValue": "990000" },
+        { "type": "file_contains", "target": "/home/student/finance/top_amounts.txt", "expectedValue": "890000" },
+        { "type": "permission_equals", "target": "/home/student/finance/clean_settled.csv", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "فوق‌العاده! ممیزی مالی CSV با دقت کامل انجام شد و فایل تراکنش‌ها قفل گردید."
+    }
+  ]
+}

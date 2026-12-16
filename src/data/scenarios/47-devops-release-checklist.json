@@ -1,11 +1,11 @@
 {
   "id": "47-devops-release-checklist",
-  "titleFa": "ماموریت ۴۷: اجرای چک‌لیست کامل انتشار نسخه جدید",
-  "descriptionFa": "وقت انتشار نسخه ۳.۰ است. به‌عنوان مهندس DevOps باید ساختار استاندارد بسته انتشار را بسازید، فایل‌های بیلد را کپی کنید، اسکریپت راه‌اندازی را اجرایی کنید، فایل نسخه را ثبت کنید و درخت نهایی را بررسی کنید.",
+  "titleFa": "ماموریت ۴۷: چالش کامل پایپ‌لاین انتشار نسخه v3.2.0",
+  "descriptionFa": "چالش سخت Release Engineering: باید ساختار ریلیز جدید را در یک خط بسازید، تست‌های ناموفق را از لاگ CI فیلتر و گزارش‌گیری کنید، اسکریپت‌ها را با مجوزهای دقیق آماده کنید و بیلد خراب قبلی را پاک‌سازی کنید.",
   "difficulty": "advanced",
-  "estimatedMinutes": 11,
-  "xpReward": 320,
-  "taughtCommands": ["mkdir", "cp", "chmod", "echo", "tree"],
+  "estimatedMinutes": 14,
+  "xpReward": 340,
+  "taughtCommands": ["mkdir", "cp", "grep", "wc", "sed", "chmod", "rm"],
   "initialCwd": "/home/student",
   "initialVfs": {
     "type": "dir",
@@ -19,19 +19,30 @@
             "type": "dir",
             "permissions": "rwxr-xr-x",
             "children": {
-              "build": {
+              "ci": {
                 "type": "dir",
                 "permissions": "rwxr-xr-x",
                 "children": {
+                  "test.log": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "PASS auth.spec.ts 12ms\nPASS billing.spec.ts 44ms\nFAIL cache.spec.ts timeout\nPASS api.spec.ts 19ms\nFAIL cache.spec.ts timeout\nPASS cli.spec.ts 8ms\n"
+                  },
                   "start.sh": {
                     "type": "file",
                     "permissions": "rw-r--r--",
-                    "content": "#!/bin/bash\necho \"Starting App v3.0...\"\n"
+                    "content": "#!/bin/bash\nVERSION=3.1.9-rc1\necho \"Starting $VERSION\"\n"
                   },
-                  "app.conf": {
-                    "type": "file",
-                    "permissions": "rw-r--r--",
-                    "content": "PORT=3000\nWORKERS=4\n"
+                  "broken-build": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "corrupt.bin": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "CORRUPT_DATA\n"
+                      }
+                    }
                   }
                 }
               }
@@ -44,67 +55,84 @@
   "steps": [
     {
       "stepNumber": 1,
-      "titleFa": "قدم اول: ساخت پوشه‌های اسکریپت و تنظیمات انتشار",
-      "lessonFa": "با ترکیب mkdir -p و عملگر && می‌توانیم همزمان هر دو شاخه release/v3.0/scripts و release/v3.0/config را در یک خط فرمان بسازیم.",
-      "taskFa": "پوشه‌های release/v3.0/scripts و release/v3.0/config را ایجاد کنید.",
+      "titleFa": "قدم اول: گزارش تست‌های ناموفق بدون تکرار",
+      "lessonFa": "قبل از انتشار باید دقیقاً بدانید کدام تست‌ها FAIL شده‌اند بدون اینکه موارد تکراری لیست را شلوغ کنند. فقط نام تست‌های FAIL شده را استخراج، یکتا و در ci/failed_tests.txt ذخیره کنید.",
+      "taskFa": "خطوط FAIL در ci/test.log را فیلتر، مرتب و یکتا کنید و در ci/failed_tests.txt ذخیره نمایید.",
       "hintsFa": [
-        "دو دستور mkdir -p را با && به هم متصل کنید.",
-        "دستور mkdir -p release/v3.0/scripts && mkdir -p release/v3.0/config را اجرا کنید."
+        "ترکیب grep، sort و uniq را با > به فایل ci/failed_tests.txt بفرستید.",
+        "دستور grep \"FAIL\" ci/test.log | sort | uniq > ci/failed_tests.txt را اجرا کنید."
       ],
-      "solutionCommand": "mkdir -p release/v3.0/scripts && mkdir -p release/v3.0/config",
+      "solutionCommand": "grep \"FAIL\" ci/test.log | sort | uniq > ci/failed_tests.txt",
       "checks": [
-        { "type": "path_exists", "target": "/home/student/release/v3.0/scripts" },
-        { "type": "path_exists", "target": "/home/student/release/v3.0/config" }
+        { "type": "path_exists", "target": "/home/student/ci/failed_tests.txt" },
+        { "type": "file_contains", "target": "/home/student/ci/failed_tests.txt", "expectedValue": "FAIL cache.spec.ts timeout" }
       ],
-      "successMessageFa": "ساختار پوشه‌های نسخه ۳.۰ با موفقیت آماده شد."
+      "successMessageFa": "گزارش تست‌های ناموفق یکتاسازی و ذخیره شد."
     },
     {
       "stepNumber": 2,
-      "titleFa": "قدم دوم: انتقال فایل‌های بیلد به بسته انتشار",
-      "lessonFa": "حالا فایل‌های خروجی پوشه build را هر کدام در شاخه متناظرشان داخل release/v3.0 کپی می‌کنیم.",
-      "taskFa": "فایل build/start.sh را به release/v3.0/scripts/start.sh و فایل build/app.conf را به release/v3.0/config/app.conf کپی کنید.",
+      "titleFa": "قدم دوم: ساخت پوشه ریلیز و ارتقای نسخه اسکریپت در یک زنجیره",
+      "lessonFa": "باید پوشه releases/v3.2.0 را بسازید و هم‌زمان فایل ci/start.sh را با تغییر نسخه 3.1.9-rc1 به 3.2.0 داخل releases/v3.2.0/start.sh تولید کنید.",
+      "taskFa": "پوشه releases/v3.2.0 را بسازید و نسخه جدید start.sh با VERSION=3.2.0 را در همان زنجیره ایجاد کنید.",
       "hintsFa": [
-        "دو دستور cp را با && پشت سر هم اجرا کنید.",
-        "دستور cp build/start.sh release/v3.0/scripts/start.sh && cp build/app.conf release/v3.0/config/app.conf را اجرا کنید."
+        "از mkdir -p و sed با عملگر && استفاده کنید.",
+        "دستور mkdir -p releases/v3.2.0 && sed \"s/3.1.9-rc1/3.2.0/g\" ci/start.sh > releases/v3.2.0/start.sh را اجرا کنید."
       ],
-      "solutionCommand": "cp build/start.sh release/v3.0/scripts/start.sh && cp build/app.conf release/v3.0/config/app.conf",
+      "solutionCommand": "mkdir -p releases/v3.2.0 && sed \"s/3.1.9-rc1/3.2.0/g\" ci/start.sh > releases/v3.2.0/start.sh",
       "checks": [
-        { "type": "path_exists", "target": "/home/student/release/v3.0/scripts/start.sh" },
-        { "type": "path_exists", "target": "/home/student/release/v3.0/config/app.conf" }
+        { "type": "path_exists", "target": "/home/student/releases/v3.2.0/start.sh" },
+        { "type": "file_contains", "target": "/home/student/releases/v3.2.0/start.sh", "expectedValue": "VERSION=3.2.0" }
       ],
-      "successMessageFa": "فایل‌های بیلد با موفقیت در جایگاه درست خود کپی شدند."
+      "successMessageFa": "اسکریپت ریلیز v3.2.0 آماده شد."
     },
     {
       "stepNumber": 3,
-      "titleFa": "قدم سوم: اجرایی کردن اسکریپت و ثبت فایل VERSION",
-      "lessonFa": "اسکریپت start.sh برای اجرا نیاز به مجوز 755 دارد و همچنین ثبت شماره نسخه در فایل VERSION به تیم عملیات کمک می‌کند نسخه جاری را سریع تشخیص دهد.",
-      "taskFa": "مجوز release/v3.0/scripts/start.sh را 755 کنید و عبارت RELEASE=v3.0 را در فایل release/v3.0/VERSION بنویسید.",
+      "titleFa": "قدم سوم: شمارش تست‌های موفق و ثبت در فایل متادیتا",
+      "lessonFa": "تعداد تست‌های PASS را از ci/test.log بشمارید و داخل فایل releases/v3.2.0/pass_count.txt ثبت کنید.",
+      "taskFa": "تعداد خطوط شامل PASS در ci/test.log را در releases/v3.2.0/pass_count.txt بنویسید.",
       "hintsFa": [
-        "دستور chmod 755 و دستور echo ... > ... را با && ترکیب کنید.",
-        "دستور chmod 755 release/v3.0/scripts/start.sh && echo \"RELEASE=v3.0\" > release/v3.0/VERSION را اجرا کنید."
+        "از grep -c \"PASS\" ci/test.log > ... یا پایپ با wc -l استفاده کنید.",
+        "دستور grep -c \"PASS\" ci/test.log > releases/v3.2.0/pass_count.txt را اجرا کنید."
       ],
-      "solutionCommand": "chmod 755 release/v3.0/scripts/start.sh && echo \"RELEASE=v3.0\" > release/v3.0/VERSION",
+      "solutionCommand": "grep -c \"PASS\" ci/test.log > releases/v3.2.0/pass_count.txt",
       "checks": [
-        { "type": "permission_equals", "target": "/home/student/release/v3.0/scripts/start.sh", "expectedValue": "rwxr-xr-x" },
-        { "type": "file_contains", "target": "/home/student/release/v3.0/VERSION", "expectedValue": "RELEASE=v3.0" }
+        { "type": "path_exists", "target": "/home/student/releases/v3.2.0/pass_count.txt" },
+        { "type": "file_contains", "target": "/home/student/releases/v3.2.0/pass_count.txt", "expectedValue": "4" }
       ],
-      "successMessageFa": "اسکریپت آماده اجراست و برچسب نسخه هم ثبت شد."
+      "successMessageFa": "تعداد ۴ تست موفق در فایل متادیتای ریلیز ثبت شد."
     },
     {
       "stepNumber": 4,
-      "titleFa": "قدم چهارم: بازبینی نهایی ساختار بسته با tree",
-      "lessonFa": "پیش از تحویل بسته انتشار، دستور tree تمام ساختار تودرتوی پوشه‌ها و فایل‌ها را به‌صورت دیداری نشان می‌دهد تا از کامل بودن چک‌لیست مطمئن شویم.",
-      "taskFa": "ساختار درختی پوشه release را با دستور tree نمایش دهید.",
+      "titleFa": "قدم چهارم: اجرایی کردن اسکریپت و حذف بیلد خراب در یک خط",
+      "lessonFa": "اسکریپت releases/v3.2.0/start.sh باید مجوز 755 بگیرد و پوشه غیرخالی ci/broken-build باید کامل حذف شود.",
+      "taskFa": "مجوز releases/v3.2.0/start.sh را به 755 تغییر دهید و پوشه ci/broken-build را کامل پاک کنید.",
       "hintsFa": [
-        "نام پوشه release را به دستور tree بدهید.",
-        "دستور tree release را اجرا کنید."
+        "از chmod 755 و rm -rf با عملگر && استفاده کنید.",
+        "دستور chmod 755 releases/v3.2.0/start.sh && rm -rf ci/broken-build را اجرا کنید."
       ],
-      "solutionCommand": "tree release",
+      "solutionCommand": "chmod 755 releases/v3.2.0/start.sh && rm -rf ci/broken-build",
       "checks": [
-        { "type": "command_matches", "target": "^tree\\s+release" },
-        { "type": "stdout_contains", "target": "start.sh" }
+        { "type": "permission_equals", "target": "/home/student/releases/v3.2.0/start.sh", "expectedValue": "rwxr-xr-x" },
+        { "type": "path_not_exists", "target": "/home/student/ci/broken-build" }
       ],
-      "successMessageFa": "چک‌لیست انتشار با موفقیت کامل شد! بسته نسخه ۳.۰ آماده دیپلوی است."
+      "successMessageFa": "اسکریپت اجرایی شد و بیلد خراب پاک‌سازی گردید."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: بررسی ساختار نهایی ریلیز با tree",
+      "lessonFa": "در پایان، درخت کامل پوشه releases را مشاهده کنید تا از چیدمان تمام فایل‌های نسخه جدید مطمئن شوید.",
+      "taskFa": "ساختار درختی پوشه releases را چاپ کنید.",
+      "hintsFa": [
+        "از دستور tree روی پوشه releases استفاده کنید.",
+        "دستور tree releases را اجرا کنید."
+      ],
+      "solutionCommand": "tree releases",
+      "checks": [
+        { "type": "command_matches", "target": "^tree\\s+releases" },
+        { "type": "stdout_contains", "target": "start.sh" },
+        { "type": "stdout_contains", "target": "pass_count.txt" }
+      ],
+      "successMessageFa": "چک‌لیست انتشار v3.2.0 مثل یک مهندس DevOps حرفه‌ای تکمیل شد!"
     }
   ]
 }

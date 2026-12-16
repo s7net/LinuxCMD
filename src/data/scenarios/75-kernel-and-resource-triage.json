@@ -1,0 +1,169 @@
+{
+  "id": "75-kernel-and-resource-triage",
+  "titleFa": "ماموریت ۷۵: تریاژ کامل کرنل، حافظه، دیسک و پردازش‌ها",
+  "descriptionFa": "سیستم پایش هشدار فشار منابع صادر کرده است. بدون حدس و گمان، یک تریاژ کامل سیستمی روی کرنل، آپ‌تایم، حافظه، دیسک، پردازش‌ها و پوشه‌های حجیم انجام دهید و بحرانی‌ترین هشدار لاگ را استخراج و پلمب کنید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 21,
+  "xpReward": 540,
+  "taughtCommands": ["uname", "uptime", "free", "df", "ps", "du", "grep", "cut", "sort", "uniq", "head", "chmod", "echo"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "triage": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "logs": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "alerts.log": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "09:10:01 WARN DISK_IO node-1\n09:10:02 CRITICAL OOM_KILL worker-4\n09:10:03 WARN DISK_IO node-2\n09:10:04 INFO HEARTBEAT node-1\n09:10:05 CRITICAL CPU_SPIKE worker-2\n09:10:06 WARN DISK_IO node-3\n09:10:07 CRITICAL OOM_KILL worker-7\n09:10:08 WARN DISK_IO node-1\n09:10:09 CRITICAL OOM_KILL worker-9\n09:10:10 WARN DISK_IO node-4\n09:10:11 CRITICAL DISK_IO worker-1\n09:10:12 CRITICAL OOM_KILL worker-3\n"
+                      }
+                    }
+                  },
+                  "data": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "heavy_cache": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          "blob1.dat": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "CACHE_BLOCK_DATA_0001_LARGE_PAYLOAD_STREAM_BUFFER_ALLOCATED_REGION_ALPHA\nCACHE_BLOCK_DATA_0002_LARGE_PAYLOAD_STREAM_BUFFER_ALLOCATED_REGION_BETA\n"
+                          },
+                          "blob2.dat": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "CACHE_BLOCK_DATA_0003_LARGE_PAYLOAD_STREAM_BUFFER_ALLOCATED_REGION_GAMMA\n"
+                          },
+                          "blob3.dat": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "CACHE_BLOCK_DATA_0004_LARGE_PAYLOAD_STREAM_BUFFER_ALLOCATED_REGION_DELTA\n"
+                          }
+                        }
+                      },
+                      "small_logs": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          "app.log": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "ok\n"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: بررسی مشخصات کامل کرنل و زمان فعالیت سرور",
+      "lessonFa": "اولین گام در تریاژ حرفه‌ای SRE شناخت نسخه کرنل، معماری پردازنده و وضعیت بار میانگین (load average) سیستم است. در یک خط زنجیره‌ای هر دو را استعلام بگیرید.",
+      "taskFa": "اطلاعات کامل کرنل (uname -a) و وضعیت آپ‌تایم و بار سیستم (uptime) را در یک خط با && بررسی کنید.",
+      "hintsFa": [
+        "از uname -a و uptime با عملگر && استفاده کنید.",
+        "دستور uname -a && uptime را اجرا کنید."
+      ],
+      "solutionCommand": "uname -a && uptime",
+      "checks": [
+        { "type": "command_matches", "target": "uname\\s+-a.*&&.*uptime" },
+        { "type": "stdout_contains", "target": "6.8.0-linuxcmd" },
+        { "type": "stdout_contains", "target": "load average" }
+      ],
+      "successMessageFa": "نسخه کرنل 6.8.0-linuxcmd و وضعیت load average سیستم ثبت شد."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: ممیزی هم‌زمان حافظه، فضای دیسک و پردازش‌های فعال",
+      "lessonFa": "حالا باید در یک زنجیره واحد وضعیت مصرف رم (خوانا برای انسان)، فضای آزاد پارتیشن‌های دیسک (خوانا برای انسان) و فهرست پردازش‌های در حال اجرا را ببینید تا از سلامت سرویس‌ها مطمئن شوید.",
+      "taskFa": "دستورهای free -h، df -h و ps را در یک خط با && اجرا کنید.",
+      "hintsFa": [
+        "سه دستور free -h و df -h و ps را با && به هم متصل کنید.",
+        "دستور free -h && df -h && ps را اجرا کنید."
+      ],
+      "solutionCommand": "free -h && df -h && ps",
+      "checks": [
+        { "type": "stdout_contains", "target": "Mem:" },
+        { "type": "stdout_contains", "target": "/dev/nvme0n1p2" },
+        { "type": "stdout_contains", "target": "nginx" }
+      ],
+      "successMessageFa": "تصویر کامل حافظه (15Gi)، دیسک (/dev/nvme0n1p2) و پردازش‌های فعال (nginx و sshd) ثبت شد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: اندازه‌گیری خلاصه حجم پوشه‌های داده",
+      "lessonFa": "در مسیر triage/data دو پوشه heavy_cache و small_logs قرار دارد. حجم خلاصه و خوانا (human-readable summary) هر دو پوشه را در یک خط زنجیره‌ای مقایسه کنید.",
+      "taskFa": "حجم خلاصه پوشه‌های triage/data/heavy_cache و triage/data/small_logs را با du -sh در یک خط مقایسه کنید.",
+      "hintsFa": [
+        "از du -sh برای هر دو مسیر با عملگر && استفاده کنید.",
+        "دستور du -sh triage/data/heavy_cache && du -sh triage/data/small_logs را اجرا کنید."
+      ],
+      "solutionCommand": "du -sh triage/data/heavy_cache && du -sh triage/data/small_logs",
+      "checks": [
+        { "type": "command_matches", "target": "du\\s+-sh|du\\s+-hs" },
+        { "type": "stdout_contains", "target": "heavy_cache" },
+        { "type": "stdout_contains", "target": "small_logs" }
+      ],
+      "successMessageFa": "مشخص شد پوشه heavy_cache بیشترین سهم اشغال فضا را در triage/data دارد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: شکار پرتکرارترین هشدار بحرانی (CRITICAL) در لاگ",
+      "lessonFa": "مراقب تله باشید: در triage/logs/alerts.log هشدار DISK_IO بیشتر از همه تکرار شده اما بیشتر آن‌ها سطح WARN هستند! فقط خطوط CRITICAL را جدا کنید، نوع هشدار (ستون سوم) را استخراج و شمارش کنید و رتبه اول را در triage/top_critical.txt ذخیره نمایید.",
+      "taskFa": "پرتکرارترین نوع هشدار با سطح CRITICAL را از alerts.log استخراج کرده و در triage/top_critical.txt ذخیره کنید.",
+      "hintsFa": [
+        "زنجیره grep \"CRITICAL\" | cut -d \" \" -f 3 | sort | uniq -c | sort -nr | head -n 1 را به فایل خروجی هدایت کنید.",
+        "دستور grep \"CRITICAL\" triage/logs/alerts.log | cut -d \" \" -f 3 | sort | uniq -c | sort -nr | head -n 1 > triage/top_critical.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"CRITICAL\" triage/logs/alerts.log | cut -d \" \" -f 3 | sort | uniq -c | sort -nr | head -n 1 > triage/top_critical.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/triage/top_critical.txt" },
+        { "type": "file_contains", "target": "/home/student/triage/top_critical.txt", "expectedValue": "4 OOM_KILL" }
+      ],
+      "successMessageFa": "دقیقاً! هشدار OOM_KILL با ۴ رخداد CRITICAL ریشه اصلی ناپایداری بود."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: پلمب گزارش سلامت SRE",
+      "lessonFa": "برای تحویل به تیم زیرساخت، فایل triage/SRE_TRIAGE_75.txt را با محتوای TRIAGE_75_HEALTH_SEALED بسازید و مجوز آن را روی 600 قفل کنید.",
+      "taskFa": "فایل triage/SRE_TRIAGE_75.txt را با متن TRIAGE_75_HEALTH_SEALED بسازید و روی 600 قفل کنید.",
+      "hintsFa": [
+        "از echo ... > و chmod 600 با عملگر && استفاده کنید.",
+        "دستور echo \"TRIAGE_75_HEALTH_SEALED\" > triage/SRE_TRIAGE_75.txt && chmod 600 triage/SRE_TRIAGE_75.txt را اجرا کنید."
+      ],
+      "solutionCommand": "echo \"TRIAGE_75_HEALTH_SEALED\" > triage/SRE_TRIAGE_75.txt && chmod 600 triage/SRE_TRIAGE_75.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/triage/SRE_TRIAGE_75.txt" },
+        { "type": "file_contains", "target": "/home/student/triage/SRE_TRIAGE_75.txt", "expectedValue": "TRIAGE_75_HEALTH_SEALED" },
+        { "type": "permission_equals", "target": "/home/student/triage/SRE_TRIAGE_75.txt", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "آفرین! تریاژ کامل کرنل، منابع و لاگ هشدارها با دقت کامل انجام و پلمب شد."
+    }
+  ]
+}

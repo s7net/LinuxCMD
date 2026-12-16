@@ -328,7 +328,12 @@ export function executeCommandLine(
         }
         pipeStdin = "";
       } else {
-        pipeStdin = result.stdout.length > 0 ? `${result.stdout}\n` : "";
+        pipeStdin =
+          result.stdout.length > 0
+            ? result.stdout.endsWith("\n")
+              ? result.stdout
+              : `${result.stdout}\n`
+            : "";
       }
 
       finalExitCode = 0;

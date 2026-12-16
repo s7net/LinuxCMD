@@ -1,0 +1,138 @@
+{
+  "id": "64-api-rate-limit-forensics",
+  "titleFa": "ماموریت ۶۴: فارنزیک سوءاستفاده از API Key و محدودیت نرخ",
+  "descriptionFa": "درگاه API زیر فشار درخواست‌های بیش از حد قرار گرفته و خطاهای 429 (Too Many Requests) افزایش یافته است. در ۵ مرحله کلید API متخلف را از میان لاگ‌های شلوغ پیدا کنید و دسترسی آن را در پیکربندی لغو نمایید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 18,
+  "xpReward": 440,
+  "taughtCommands": ["grep", "cut", "sort", "uniq", "head", "sed", "mv", "chmod"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "gateway": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "logs": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "rate.log": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "12:01:01 200 key_partner_safe /v1/orders\n12:01:02 429 key_abuser_9x /v1/search\n12:01:03 200 key_partner_safe /v1/orders\n12:01:04 429 key_burst_2a /v1/export\n12:01:05 200 key_partner_safe /v1/items\n12:01:06 429 key_abuser_9x /v1/search\n12:01:07 200 key_partner_safe /v1/items\n12:01:08 429 key_abuser_9x /v1/search\n12:01:09 200 key_partner_safe /v1/orders\n12:01:10 429 key_trial_7c /v1/login\n12:01:11 429 key_abuser_9x /v1/search\n12:01:12 200 key_partner_safe /v1/orders\n12:01:13 429 key_burst_2a /v1/export\n12:01:14 429 key_abuser_9x /v1/search\n"
+                      }
+                    }
+                  },
+                  "config": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "keys.conf": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "key_partner_safe=ACTIVE\nkey_abuser_9x=ACTIVE\nkey_burst_2a=ACTIVE\nkey_trial_7c=ACTIVE\n"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: شمارش کل برخوردها با محدودیت نرخ (429)",
+      "lessonFa": "در فایل gateway/logs/rate.log هم ترافیک سالم 200 ثبت شده و هم درخواست‌های مسدودشده 429. ابتدا تعداد کل رویدادهای 429 را شمارش کنید تا مقیاس حمله مشخص شود.",
+      "taskFa": "تعداد کل خطوط دارای کد 429 را در gateway/logs/rate.log محاسبه کنید.",
+      "hintsFa": [
+        "از grep -c \"429\" روی فایل rate.log استفاده کنید.",
+        "دستور grep -c \"429\" gateway/logs/rate.log را اجرا کنید."
+      ],
+      "solutionCommand": "grep -c \"429\" gateway/logs/rate.log",
+      "checks": [
+        { "type": "command_matches", "target": "grep.*429.*rate\\.log" },
+        { "type": "stdout_contains", "target": "8" }
+      ],
+      "successMessageFa": "دقیقاً ۸ برخورد با محدودیت نرخ 429 در لاگ ثبت شده است."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: شناسایی کلید API متخلف شماره ۱",
+      "lessonFa": "مراقب تله باشید: کلید key_partner_safe بیشترین تعداد کل درخواست‌ها را دارد اما همگی 200 و مجاز هستند! فقط خطوط 429 را فیلتر کنید، ستون سوم (نام کلید API) را جدا کنید، فراوانی هر کلید را بشمارید و پرتکرارترین کلید متخلف را در gateway/top_abuser.txt ذخیره کنید.",
+      "taskFa": "کلید API شماره ۱ در خطاهای 429 را استخراج کرده و در gateway/top_abuser.txt ذخیره نمایید.",
+      "hintsFa": [
+        "از grep \"429\" سپس cut -d \" \" -f 3 | sort | uniq -c | sort -nr | head -n 1 استفاده کنید.",
+        "دستور grep \"429\" gateway/logs/rate.log | cut -d \" \" -f 3 | sort | uniq -c | sort -nr | head -n 1 > gateway/top_abuser.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"429\" gateway/logs/rate.log | cut -d \" \" -f 3 | sort | uniq -c | sort -nr | head -n 1 > gateway/top_abuser.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/gateway/top_abuser.txt" },
+        { "type": "file_contains", "target": "/home/student/gateway/top_abuser.txt", "expectedValue": "5 key_abuser_9x" }
+      ],
+      "successMessageFa": "کلید متخلف key_abuser_9x با ۵ خطای 429 دقیقاً شناسایی شد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: تولید پیکربندی جدید با لغو دسترسی کلید متخلف",
+      "lessonFa": "در فایل gateway/config/keys.conf تمام کلیدها وضعیت ACTIVE دارند. بدون اینکه وضعیت سایر کلیدهای مجاز تغییر کند، فقط وضعیت key_abuser_9x=ACTIVE را به key_abuser_9x=REVOKED تبدیل کرده و نتیجه را در gateway/config/keys.new.conf ذخیره کنید.",
+      "taskFa": "با تغییر وضعیت key_abuser_9x به REVOKED، فایل gateway/config/keys.new.conf را بسازید.",
+      "hintsFa": [
+        "از دستور sed برای جایگزینی دقیق key_abuser_9x=ACTIVE با key_abuser_9x=REVOKED استفاده کنید.",
+        "دستور sed \"s/key_abuser_9x=ACTIVE/key_abuser_9x=REVOKED/g\" gateway/config/keys.conf > gateway/config/keys.new.conf را اجرا کنید."
+      ],
+      "solutionCommand": "sed \"s/key_abuser_9x=ACTIVE/key_abuser_9x=REVOKED/g\" gateway/config/keys.conf > gateway/config/keys.new.conf",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/gateway/config/keys.new.conf" },
+        { "type": "file_contains", "target": "/home/student/gateway/config/keys.new.conf", "expectedValue": "key_abuser_9x=REVOKED" },
+        { "type": "file_contains", "target": "/home/student/gateway/config/keys.new.conf", "expectedValue": "key_partner_safe=ACTIVE" }
+      ],
+      "successMessageFa": "پیکربندی جدید آماده شد و دسترسی شرکای مجاز حفظ گردید."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: اعمال پیکربندی و قفل امنیتی فایل کلیدها",
+      "lessonFa": "حالا فایل keys.new.conf را جایگزین gateway/config/keys.conf کنید و بلافاصله مجوز فایل کلیدها را روی 600 قفل کنید تا سایر کاربران سیستم نتوانند کلیدهای API را بخوانند.",
+      "taskFa": "در یک خط با && فایل keys.new.conf را جایگزین keys.conf کرده و مجوز آن را روی 600 قرار دهید.",
+      "hintsFa": [
+        "از mv و chmod 600 با && استفاده کنید.",
+        "دستور mv gateway/config/keys.new.conf gateway/config/keys.conf && chmod 600 gateway/config/keys.conf را اجرا کنید."
+      ],
+      "solutionCommand": "mv gateway/config/keys.new.conf gateway/config/keys.conf && chmod 600 gateway/config/keys.conf",
+      "checks": [
+        { "type": "path_not_exists", "target": "/home/student/gateway/config/keys.new.conf" },
+        { "type": "permission_equals", "target": "/home/student/gateway/config/keys.conf", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "پیکربندی اعمال شد و فایل کلیدها روی مجوز 600 قفل گردید."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: تایید نهایی لغو دسترسی در پیکربندی فعال",
+      "lessonFa": "برای اطمینان قطعی از فعال شدن لغو دسترسی، فایل نهایی gateway/config/keys.conf را برای عبارت REVOKED بررسی کنید.",
+      "taskFa": "خط دارای REVOKED را در gateway/config/keys.conf جستجو و نمایش دهید.",
+      "hintsFa": [
+        "از grep \"REVOKED\" روی فایل keys.conf استفاده کنید.",
+        "دستور grep \"REVOKED\" gateway/config/keys.conf را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"REVOKED\" gateway/config/keys.conf",
+      "checks": [
+        { "type": "stdout_contains", "target": "key_abuser_9x=REVOKED" }
+      ],
+      "successMessageFa": "ماموریت ۶۴ با موفقیت پایان یافت! کلید متخلف مسدود و درگاه API ایمن شد."
+    }
+  ]
+}

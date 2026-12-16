@@ -1,0 +1,140 @@
+{
+  "id": "58-compose-security-sanitizer",
+  "titleFa": "ماموریت ۵۸: پاک‌سازی امنیتی فایل‌های کانتینر و حذف تگ‌های ناپایدار",
+  "descriptionFa": "پیش از انتشار سرویس‌های کانتینری، اسکنر امنیتی چند ریسک جدی گزارش کرده است: استفاده از تگ ناپایدار :latest در docker-compose.yml، وجود رمز عبور هاردکدشده در مانیفست، فایل لو‌رفته .env.dev و دسترسی باز روی کلید پروداکشن. محیط کانتینر را به‌طور کامل پاک‌سازی کنید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 17,
+  "xpReward": 410,
+  "taughtCommands": ["grep", "sed", "wc", "mv", "rm", "chmod"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "containers": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "docker-compose.yml": {
+                    "type": "file",
+                    "permissions": "rw-r--r--",
+                    "content": "services:\n  api:\n    image: ghcr.io/linucmd/api:latest\n    environment:\n      - DB_PASS=HARDCODED_SECRET_123\n  worker:\n    image: redis:latest\n  proxy:\n    image: nginx:1.27-alpine\n"
+                  },
+                  "secrets": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      ".env.dev": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "DEV_JWT_SECRET=LEAKED_DEV_TOKEN_882\n"
+                      },
+                      "prod.key": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "-----BEGIN PRIVATE KEY-----\nCONTAINER_TLS_KEY\n-----END PRIVATE KEY-----\n"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: شمارش تگ‌های ناپایدار :latest در docker-compose.yml",
+      "lessonFa": "استفاده از تگ :latest باعث دیپلوی‌های غیرقابل‌پیش‌بینی در پروداکشن می‌شود. بررسی کنید در فایل containers/docker-compose.yml دقیقاً چند ایمیج با تگ :latest تعریف شده‌اند.",
+      "taskFa": "تعداد خطوط دارای :latest در فایل containers/docker-compose.yml را بشمارید.",
+      "hintsFa": [
+        "از grep روی \":latest\" و پایپ به wc -l استفاده کنید.",
+        "دستور grep \":latest\" containers/docker-compose.yml | wc -l را اجرا کنید."
+      ],
+      "solutionCommand": "grep \":latest\" containers/docker-compose.yml | wc -l",
+      "checks": [
+        { "type": "stdout_contains", "target": "2" }
+      ],
+      "successMessageFa": "۲ ایمیج با تگ ناپایدار :latest (سرویس‌های api و worker) شناسایی شدند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: ردیابی رمز عبور هاردکدشده با شماره خط",
+      "lessonFa": "برای ثبت در گزارش ممیزی امنیتی، خطی از containers/docker-compose.yml را که شامل عبارت HARDCODED است به‌همراه شماره خط دقیق آن نمایش دهید.",
+      "taskFa": "عبارت HARDCODED را در containers/docker-compose.yml همراه با شماره خط پیدا کنید.",
+      "hintsFa": [
+        "از grep -n روی عبارت HARDCODED استفاده کنید.",
+        "دستور grep -n \"HARDCODED\" containers/docker-compose.yml را اجرا کنید."
+      ],
+      "solutionCommand": "grep -n \"HARDCODED\" containers/docker-compose.yml",
+      "checks": [
+        { "type": "command_matches", "target": "grep\\s+-n" },
+        { "type": "stdout_contains", "target": "HARDCODED_SECRET_123" }
+      ],
+      "successMessageFa": "رمز عبور هاردکدشده در خط ۵ مانیفست شناسایی شد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: پین کردن نسخه‌ها و حذف رمز هاردکدشده با زنجیره sed",
+      "lessonFa": "بدون تغییر ایمیج nginx:1.27-alpine که از قبل نسخه دقیق دارد، سه اصلاح زیر را با زنجیره sed روی containers/docker-compose.yml اعمال کرده و خروجی را در containers/docker-compose.clean.yml ذخیره کنید: تبدیل api:latest به api:v2.4.1، تبدیل redis:latest به redis:7.4-alpine و جایگزینی HARDCODED_SECRET_123 با VAULT_REF_DB_PASS.",
+      "taskFa": "نسخه پاک‌سازی‌شده مانیفست را با اعمال هر سه جایگزینی در containers/docker-compose.clean.yml بسازید.",
+      "hintsFa": [
+        "سه دستور sed را با پایپ پشت هم بگذارید و خروجی را در containers/docker-compose.clean.yml ذخیره کنید.",
+        "دستور sed \"s/api:latest/api:v2.4.1/g\" containers/docker-compose.yml | sed \"s/redis:latest/redis:7.4-alpine/g\" | sed \"s/HARDCODED_SECRET_123/VAULT_REF_DB_PASS/g\" > containers/docker-compose.clean.yml را اجرا کنید."
+      ],
+      "solutionCommand": "sed \"s/api:latest/api:v2.4.1/g\" containers/docker-compose.yml | sed \"s/redis:latest/redis:7.4-alpine/g\" | sed \"s/HARDCODED_SECRET_123/VAULT_REF_DB_PASS/g\" > containers/docker-compose.clean.yml",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/containers/docker-compose.clean.yml" },
+        { "type": "file_contains", "target": "/home/student/containers/docker-compose.clean.yml", "expectedValue": "api:v2.4.1" },
+        { "type": "file_contains", "target": "/home/student/containers/docker-compose.clean.yml", "expectedValue": "redis:7.4-alpine" },
+        { "type": "file_contains", "target": "/home/student/containers/docker-compose.clean.yml", "expectedValue": "VAULT_REF_DB_PASS" }
+      ],
+      "successMessageFa": "نسخه تمیز مانیفست با تگ‌های ثابت و ارجاع به Vault آماده شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: اثبات حذف کامل تگ‌های :latest",
+      "lessonFa": "پیش از جایگزینی فایل اصلی، تایید کنید که تعداد رخدادهای :latest در فایل containers/docker-compose.clean.yml به صفر رسیده است.",
+      "taskFa": "تعداد خطوط دارای :latest در containers/docker-compose.clean.yml را بشمارید.",
+      "hintsFa": [
+        "از grep \":latest\" و wc -l روی فایل جدید استفاده کنید.",
+        "دستور grep \":latest\" containers/docker-compose.clean.yml | wc -l را اجرا کنید."
+      ],
+      "solutionCommand": "grep \":latest\" containers/docker-compose.clean.yml | wc -l",
+      "checks": [
+        { "type": "stdout_contains", "target": "0" }
+      ],
+      "successMessageFa": "تایید شد: صفر تگ :latest در فایل پاک‌سازی‌شده باقی مانده است."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: استقرار مانیفست تمیز، حذف فایل لو‌رفته و قفل کلید",
+      "lessonFa": "در یک زنجیره && سه اقدام نهایی را انجام دهید: ۱) فایل containers/docker-compose.clean.yml را جایگزین containers/docker-compose.yml کنید، ۲) فایل مخفی لو‌رفته containers/secrets/.env.dev را حذف کنید، ۳) مجوز کلید containers/secrets/prod.key را روی 600 قفل نمایید.",
+      "taskFa": "در یک خط با && مانیفست تمیز را جایگزین کنید، .env.dev را پاک کنید و مجوز prod.key را روی 600 بگذارید.",
+      "hintsFa": [
+        "سه دستور mv، rm و chmod 600 را با && به هم متصل کنید.",
+        "دستور mv containers/docker-compose.clean.yml containers/docker-compose.yml && rm containers/secrets/.env.dev && chmod 600 containers/secrets/prod.key را اجرا کنید."
+      ],
+      "solutionCommand": "mv containers/docker-compose.clean.yml containers/docker-compose.yml && rm containers/secrets/.env.dev && chmod 600 containers/secrets/prod.key",
+      "checks": [
+        { "type": "path_not_exists", "target": "/home/student/containers/docker-compose.clean.yml" },
+        { "type": "path_not_exists", "target": "/home/student/containers/secrets/.env.dev" },
+        { "type": "file_contains", "target": "/home/student/containers/docker-compose.yml", "expectedValue": "api:v2.4.1" },
+        { "type": "file_contains", "target": "/home/student/containers/docker-compose.yml", "expectedValue": "VAULT_REF_DB_PASS" },
+        { "type": "permission_equals", "target": "/home/student/containers/secrets/prod.key", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "فوق‌العاده! تمام آسیب‌پذیری‌های محیط کانتینر پاک‌سازی و ایمن شدند."
+    }
+  ]
+}

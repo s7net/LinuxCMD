@@ -1,0 +1,162 @@
+{
+  "id": "76-red-team-intrusion-hunt",
+  "titleFa": "ماموریت ۷۶: CTF شکار نفوذ Red Team و مهار دسترسی ماندگار",
+  "descriptionFa": "تیم قرمز (Red Team) در مانور امنیتی به سرور نفوذ کرده و یک اسکریپت مخفی برای حفظ دسترسی ماندگار (Persistence) کاشته است. ردپای اسکریپت مخفی را بزنید، IP و کاربر هدف اصلی مهاجم را از لاگ شلوغ SSH استخراج کنید و نفوذ را کاملاً مهار نمایید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 22,
+  "xpReward": 560,
+  "taughtCommands": ["find", "grep", "cut", "sort", "uniq", "head", "rm", "chmod", "echo"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "ir": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "auth": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "sshd.log": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "02:11:01 Accepted deploy 10.0.0.5\n02:11:02 Failed root 185.220.101.9\n02:11:03 Accepted deploy 10.0.0.5\n02:11:04 Failed admin 203.0.113.4\n02:11:05 Failed root 185.220.101.9\n02:11:06 Accepted deploy 10.0.0.5\n02:11:07 Failed root 185.220.101.9\n02:11:08 Accepted deploy 10.0.0.5\n02:11:09 Failed admin 203.0.113.4\n02:11:10 Failed root 185.220.101.9\n02:11:11 Accepted deploy 10.0.0.5\n02:11:12 Failed backup 185.220.101.9\n02:11:13 Accepted deploy 10.0.0.5\n02:11:14 Failed root 185.220.101.9\n"
+                      }
+                    }
+                  },
+                  "user_home": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      ".ssh": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          "authorized_keys": {
+                            "type": "file",
+                            "permissions": "rw-rw-rw-",
+                            "content": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI_ADMIN_KEY admin@corp\n"
+                          }
+                        }
+                      },
+                      ".cache": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          ".persist.sh": {
+                            "type": "file",
+                            "permissions": "rwxr-xr-x",
+                            "content": "#!/bin/bash\n# red-team persistence beacon\necho \"beacon active\"\n"
+                          }
+                        }
+                      },
+                      "notes.txt": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "Sprint notes: rotate ssh keys before Friday.\n"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: کشف اسکریپت مخفی دسترسی ماندگار در پوشه کاربر",
+      "lessonFa": "مهاجم یک اسکریپت شل مخفی (شروع با نقطه) را در عمق پوشه‌های مخفی ir/user_home پنهان کرده است تا با ls معمولی دیده نشود. تمام فایل‌های با پسوند .sh را در ir/user_home پیدا کنید.",
+      "taskFa": "اسکریپت مخفی *.sh داخل ir/user_home را با find کشف کنید.",
+      "hintsFa": [
+        "از دستور find ir/user_home -name \"*.sh\" استفاده کنید.",
+        "دستور find ir/user_home -name \"*.sh\" را اجرا کنید."
+      ],
+      "solutionCommand": "find ir/user_home -name \"*.sh\"",
+      "checks": [
+        { "type": "command_matches", "target": "find\\s+ir/user_home" },
+        { "type": "stdout_contains", "target": ".persist.sh" }
+      ],
+      "successMessageFa": "اسکریپت مخفی ir/user_home/.cache/.persist.sh دقیقاً شناسایی شد."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: استخراج IP مهاجم شماره ۱ از میان لاگ‌های شلوغ SSH",
+      "lessonFa": "مراقب تله باشید: در ir/auth/sshd.log آدرس 10.0.0.5 بیشترین تکرار را دارد اما همه ورودهای آن مجاز (Accepted) هستند! فقط خطوط Failed را فیلتر کنید، آدرس IP (ستون چهارم) را استخراج و شمارش کنید و رتبه اول را در ir/top_attacker.txt ذخیره نمایید.",
+      "taskFa": "IP شماره ۱ با بیشترین ورود ناموفق (Failed) را در ir/top_attacker.txt ذخیره کنید.",
+      "hintsFa": [
+        "از grep \"Failed\" | cut -d \" \" -f 4 | sort | uniq -c | sort -nr | head -n 1 و هدایت > استفاده کنید.",
+        "دستور grep \"Failed\" ir/auth/sshd.log | cut -d \" \" -f 4 | sort | uniq -c | sort -nr | head -n 1 > ir/top_attacker.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"Failed\" ir/auth/sshd.log | cut -d \" \" -f 4 | sort | uniq -c | sort -nr | head -n 1 > ir/top_attacker.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/ir/top_attacker.txt" },
+        { "type": "file_contains", "target": "/home/student/ir/top_attacker.txt", "expectedValue": "6 185.220.101.9" }
+      ],
+      "successMessageFa": "آدرس مهاجم 185.220.101.9 با ۶ تلاش ناموفق دقیقاً از ترافیک سالم جدا شد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: شناسایی حساب کاربری هدف اصلی مهاجم",
+      "lessonFa": "مهاجم 185.220.101.9 به بیش از یک کاربر حمله کرده است. با یک خط لوله چندمرحله‌ای، فقط خطوطی از sshd.log را که هم Failed هستند و هم از 185.220.101.9 آمده‌اند فیلتر کنید، نام کاربر (ستون سوم) را بشمارید و بیشترین هدف را در ir/target_user.txt بنویسید.",
+      "taskFa": "کاربر اصلی هدف حمله 185.220.101.9 را در ir/target_user.txt ذخیره کنید.",
+      "hintsFa": [
+        "دو grep پشت هم (برای Failed و 185.220.101.9)، سپس cut -d \" \" -f 3 | sort | uniq -c | sort -nr | head -n 1 را به ir/target_user.txt بفرستید.",
+        "دستور grep \"Failed\" ir/auth/sshd.log | grep \"185.220.101.9\" | cut -d \" \" -f 3 | sort | uniq -c | sort -nr | head -n 1 > ir/target_user.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"Failed\" ir/auth/sshd.log | grep \"185.220.101.9\" | cut -d \" \" -f 3 | sort | uniq -c | sort -nr | head -n 1 > ir/target_user.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/ir/target_user.txt" },
+        { "type": "file_contains", "target": "/home/student/ir/target_user.txt", "expectedValue": "5 root" }
+      ],
+      "successMessageFa": "تایید شد: کاربر root با ۵ تلاش هدف اصلی مهاجم بوده است."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: خنثی‌سازی دسترسی ماندگار و قفل‌گذاری SSH",
+      "lessonFa": "حالا در یک زنجیره اتمی با && سه اقدام مهار نفوذ را هم‌زمان اجرا کنید: ۱) اسکریپت مخفی ir/user_home/.cache/.persist.sh را پاک کنید، ۲) پوشه ir/user_home/.ssh را روی 700 قفل کنید، ۳) فایل ir/user_home/.ssh/authorized_keys را روی 600 محدود کنید.",
+      "taskFa": "در یک خط با && فایل .persist.sh را حذف، پوشه .ssh را 700 و فایل authorized_keys را 600 کنید.",
+      "hintsFa": [
+        "دستورهای rm، chmod 700 و chmod 600 را با && به هم متصل کنید.",
+        "دستور rm ir/user_home/.cache/.persist.sh && chmod 700 ir/user_home/.ssh && chmod 600 ir/user_home/.ssh/authorized_keys را اجرا کنید."
+      ],
+      "solutionCommand": "rm ir/user_home/.cache/.persist.sh && chmod 700 ir/user_home/.ssh && chmod 600 ir/user_home/.ssh/authorized_keys",
+      "checks": [
+        { "type": "path_not_exists", "target": "/home/student/ir/user_home/.cache/.persist.sh" },
+        { "type": "permission_equals", "target": "/home/student/ir/user_home/.ssh", "expectedValue": "rwx------" },
+        { "type": "permission_equals", "target": "/home/student/ir/user_home/.ssh/authorized_keys", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "دسترسی ماندگار مهاجم نابود شد و مجوزهای SSH به استاندارد امنیتی برگشتند."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: پلمب گزارش مهار نفوذ Red Team",
+      "lessonFa": "برای بستن پرونده پاسخ به رخداد ۷۶، عبارت RED_TEAM_76_CONTAINED را در ir/INCIDENT_76_CLOSED.txt ذخیره کرده و مجوز آن را روی 600 قفل کنید.",
+      "taskFa": "فایل ir/INCIDENT_76_CLOSED.txt را با محتوای RED_TEAM_76_CONTAINED و مجوز 600 ایجاد کنید.",
+      "hintsFa": [
+        "از echo ... > و chmod 600 با && استفاده کنید.",
+        "دستور echo \"RED_TEAM_76_CONTAINED\" > ir/INCIDENT_76_CLOSED.txt && chmod 600 ir/INCIDENT_76_CLOSED.txt را اجرا کنید."
+      ],
+      "solutionCommand": "echo \"RED_TEAM_76_CONTAINED\" > ir/INCIDENT_76_CLOSED.txt && chmod 600 ir/INCIDENT_76_CLOSED.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/ir/INCIDENT_76_CLOSED.txt" },
+        { "type": "file_contains", "target": "/home/student/ir/INCIDENT_76_CLOSED.txt", "expectedValue": "RED_TEAM_76_CONTAINED" },
+        { "type": "permission_equals", "target": "/home/student/ir/INCIDENT_76_CLOSED.txt", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "درود بر شما! مانور شکار نفوذ Red Team با مهار کامل به پایان رسید. فقط یک قدم تا آزمون استاد بزرگ لینوکس (ماموریت ۷۷) باقی است!"
+    }
+  ]
+}

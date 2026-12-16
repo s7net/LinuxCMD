@@ -1,0 +1,139 @@
+{
+  "id": "62-systemd-service-triage",
+  "titleFa": "ماموریت ۶۲: عیب‌یابی سرویس Crash-Loop و اصلاح Unit File",
+  "descriptionFa": "سرویس پردازش پرداخت مدام متوقف می‌شود و به صورت خودکار بالا نمی‌آید. در ۵ مرحله لاگ ژورنال را تحلیل کنید، علت اصلی کرش را استخراج کنید و فایل Unit سرویس را به شکل استاندارد اصلاح و اعمال نمایید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 17,
+  "xpReward": 420,
+  "taughtCommands": ["grep", "cut", "sort", "uniq", "head", "sed", "mv", "chmod"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "svc": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "logs": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "journal.log": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "2026-12-16 INFO HEALTH_OK worker\n2026-12-16 ERROR OOM_KILLED worker\n2026-12-16 INFO HEALTH_OK worker\n2026-12-16 WARN SLOW_QUERY db\n2026-12-16 ERROR PORT_BUSY worker\n2026-12-16 INFO HEALTH_OK worker\n2026-12-16 ERROR OOM_KILLED worker\n2026-12-16 INFO HEALTH_OK worker\n2026-12-16 ERROR OOM_KILLED worker\n2026-12-16 INFO HEALTH_OK worker\n2026-12-16 ERROR PORT_BUSY worker\n2026-12-16 INFO HEALTH_OK worker\n2026-12-16 ERROR OOM_KILLED worker\n2026-12-16 INFO HEALTH_OK worker\n2026-12-16 ERROR OOM_KILLED worker\n"
+                      }
+                    }
+                  },
+                  "unit": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "payment-worker.service": {
+                        "type": "file",
+                        "permissions": "rw-rw-rw-",
+                        "content": "[Unit]\nDescription=Payment Worker Service\nAfter=network.target\n\n[Service]\nUser=worker\nEnvironment=DEBUG=true\nExecStart=/usr/local/bin/payment-worker\nRestart=no\n\n[Install]\nWantedBy=multi-user.target\n"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: استخراج علت شماره ۱ کرش از لاگ ژورنال",
+      "lessonFa": "لاگ svc/logs/journal.log پر از پیام‌های عادی INFO HEALTH_OK است که بیشترین تکرار را دارند. باید فقط خطوط ERROR را جدا کنید، ستون سوم (کد خطا) را استخراج کنید، بشمارید، نزولی مرتب کنید و علت شماره ۱ را در svc/logs/top_crash.txt ذخیره نمایید.",
+      "taskFa": "پرتکرارترین علت خطای ERROR را از svc/logs/journal.log استخراج کرده و در svc/logs/top_crash.txt ذخیره کنید.",
+      "hintsFa": [
+        "از grep \"ERROR\" سپس cut -d \" \" -f 3 | sort | uniq -c | sort -nr | head -n 1 استفاده کنید.",
+        "دستور grep \"ERROR\" svc/logs/journal.log | cut -d \" \" -f 3 | sort | uniq -c | sort -nr | head -n 1 > svc/logs/top_crash.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"ERROR\" svc/logs/journal.log | cut -d \" \" -f 3 | sort | uniq -c | sort -nr | head -n 1 > svc/logs/top_crash.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/svc/logs/top_crash.txt" },
+        { "type": "file_contains", "target": "/home/student/svc/logs/top_crash.txt", "expectedValue": "5 OOM_KILLED" }
+      ],
+      "successMessageFa": "دقیقاً! علت اصلی کرش سرویس، خطای OOM_KILLED با ۵ تکرار است."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: شمارش کل رویدادهای ERROR سرویس",
+      "lessonFa": "برای گزارش SLA باید مجموع کل خطاهای ERROR ثبت‌شده در svc/logs/journal.log را بدون قاطی کردن با WARN و INFO محاسبه کنید.",
+      "taskFa": "تعداد کل خطوط دارای ERROR را در svc/logs/journal.log شمارش کنید.",
+      "hintsFa": [
+        "از grep -c \"ERROR\" روی فایل journal.log استفاده کنید.",
+        "دستور grep -c \"ERROR\" svc/logs/journal.log را اجرا کنید."
+      ],
+      "solutionCommand": "grep -c \"ERROR\" svc/logs/journal.log",
+      "checks": [
+        { "type": "command_matches", "target": "grep.*ERROR.*journal\\.log" },
+        { "type": "stdout_contains", "target": "7" }
+      ],
+      "successMessageFa": "در مجموع ۷ خطای ERROR ثبت شده است."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: اصلاح زنجیره‌ای تنظیمات Unit File",
+      "lessonFa": "در فایل svc/unit/payment-worker.service دو مشکل بحرانی وجود دارد: Restart=no مانع از راه‌اندازی مجدد سرویس پس از کرش می‌شود و DEBUG=true حافظه را پر می‌کند. با زنجیره‌ای از دو دستور جایگزینی، اولی را به Restart=always و دومی را به DEBUG=false تغییر دهید و نسخه اصلاح‌شده را در svc/unit/payment-worker.fixed.service ذخیره کنید.",
+      "taskFa": "فایل svc/unit/payment-worker.fixed.service را با تبدیل Restart=no→Restart=always و DEBUG=true→DEBUG=false بسازید.",
+      "hintsFa": [
+        "دو دستور sed را با پایپ به هم وصل کنید و خروجی را با > در payment-worker.fixed.service ذخیره کنید.",
+        "دستور sed \"s/Restart=no/Restart=always/g\" svc/unit/payment-worker.service | sed \"s/DEBUG=true/DEBUG=false/g\" > svc/unit/payment-worker.fixed.service را اجرا کنید."
+      ],
+      "solutionCommand": "sed \"s/Restart=no/Restart=always/g\" svc/unit/payment-worker.service | sed \"s/DEBUG=true/DEBUG=false/g\" > svc/unit/payment-worker.fixed.service",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/svc/unit/payment-worker.fixed.service" },
+        { "type": "file_contains", "target": "/home/student/svc/unit/payment-worker.fixed.service", "expectedValue": "Restart=always" },
+        { "type": "file_contains", "target": "/home/student/svc/unit/payment-worker.fixed.service", "expectedValue": "Environment=DEBUG=false" }
+      ],
+      "successMessageFa": "نسخه اصلاح‌شده فایل Unit بدون خطا تولید شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: راستی‌آزمایی هر دو پارامتر اصلاح‌شده",
+      "lessonFa": "پیش از جایگزینی فایل اصلی سرویس، هر دو تغییر Restart=always و DEBUG=false را در فایل جدید تایید کنید تا از صحت پیکربندی مطمئن شوید.",
+      "taskFa": "در یک خط با && وجود هر دو مقدار Restart=always و DEBUG=false را در svc/unit/payment-worker.fixed.service بررسی کنید.",
+      "hintsFa": [
+        "دو دستور grep را با && روی فایل payment-worker.fixed.service اجرا کنید.",
+        "دستور grep \"Restart=always\" svc/unit/payment-worker.fixed.service && grep \"DEBUG=false\" svc/unit/payment-worker.fixed.service را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"Restart=always\" svc/unit/payment-worker.fixed.service && grep \"DEBUG=false\" svc/unit/payment-worker.fixed.service",
+      "checks": [
+        { "type": "stdout_contains", "target": "DEBUG=false" }
+      ],
+      "successMessageFa": "هر دو پارامتر در فایل Unit جدید با موفقیت تایید شدند."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: جایگزینی Unit File و تنظیم مجوز استاندارد ۶۴۴",
+      "lessonFa": "فایل اصلی سرویس مجوز ناامن rw-rw-rw- داشت. نسخه اصلاح‌شده را جایگزین svc/unit/payment-worker.service کنید و مجوز آن را روی 644 تنظیم نمایید تا systemd هشدار امنیتی ندهد.",
+      "taskFa": "فایل payment-worker.fixed.service را به payment-worker.service منتقل کرده و مجوز آن را روی 644 بگذارید.",
+      "hintsFa": [
+        "از mv و chmod 644 در یک زنجیره && استفاده کنید.",
+        "دستور mv svc/unit/payment-worker.fixed.service svc/unit/payment-worker.service && chmod 644 svc/unit/payment-worker.service را اجرا کنید."
+      ],
+      "solutionCommand": "mv svc/unit/payment-worker.fixed.service svc/unit/payment-worker.service && chmod 644 svc/unit/payment-worker.service",
+      "checks": [
+        { "type": "path_not_exists", "target": "/home/student/svc/unit/payment-worker.fixed.service" },
+        { "type": "file_contains", "target": "/home/student/svc/unit/payment-worker.service", "expectedValue": "Restart=always" },
+        { "type": "permission_equals", "target": "/home/student/svc/unit/payment-worker.service", "expectedValue": "rw-r--r--" }
+      ],
+      "successMessageFa": "ماموریت ۶۲ با موفقیت تکمیل شد! سرویس اکنون پایدار و با مجوز استاندارد آماده اجراست."
+    }
+  ]
+}

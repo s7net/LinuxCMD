@@ -1,0 +1,209 @@
+{
+  "id": "54-stale-artifact-purge",
+  "titleFa": "ماموریت ۵۴: پاک‌سازی فایل‌های زائد عمیق و ممیزی فضای دیسک",
+  "descriptionFa": "سرور CI/CD به‌دلیل انباشت فایل‌های موقت (.tmp) و بکاپ‌های قدیمی (.bak و .old) در پوشه‌های تو در توی builds در آستانه پر شدن دیسک است. فضای مصرفی را ممیزی کنید، فایل‌های زائد را بدون آسیب به فایل‌های اصلی پروداکشن پاک کنید و وضعیت تمیز را ثبت نمایید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 14,
+  "xpReward": 360,
+  "taughtCommands": ["du", "find", "rm", "sort", "chmod"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "builds": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "api": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "cache": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          "session.tmp": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "STALE_SESSION_CACHE_DUMP_000000000000000000000000000000000\n"
+                          }
+                        }
+                      },
+                      "releases": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          "app.jar": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "PRODUCTION_API_RELEASE_ARTIFACT_V4\n"
+                          },
+                          "app.jar.bak": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "OLD_BACKUP_API_ARTIFACT_V3\n"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "web": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "dist": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          "bundle.js": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "console.log('prod bundle v4');\n"
+                          },
+                          "bundle.js.old": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "console.log('deprecated bundle v2');\n"
+                          }
+                        }
+                      },
+                      "tmp": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          "render.tmp": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "SSR_TEMP_BUFFER_LEFTOVER\n"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "worker": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "config.yml": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "concurrency: 8\nqueue: prod-jobs\n"
+                      },
+                      "config.yml.bak": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "concurrency: 2\nqueue: legacy-jobs\n"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: اندازه‌گیری کل فضای اشغال‌شده توسط پوشه builds",
+      "lessonFa": "اولین اصل پاک‌سازی دیسک، ثبت خط مبنا (Baseline) است. حجم کل پوشه builds را به‌صورت خلاصه و خوانا برای انسان بررسی کنید.",
+      "taskFa": "خلاصه فضای مصرفی پوشه builds را با فرمت خوانا برای انسان محاسبه کنید.",
+      "hintsFa": [
+        "از دستور du با فلگ‌های -s (خلاصه) و -h (خوانا) روی builds استفاده کنید.",
+        "دستور du -sh builds را اجرا کنید."
+      ],
+      "solutionCommand": "du -sh builds",
+      "checks": [
+        { "type": "command_matches", "target": "du\\s+(-sh|-hs|-s\\s+-h|-h\\s+-s)\\s+builds" },
+        { "type": "stdout_contains", "target": "builds" }
+      ],
+      "successMessageFa": "حجم فعلی پوشه builds ثبت شد. حالا می‌توانیم سراغ کشف فایل‌های زائد برویم."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: فهرست‌برداری از تمام فایل‌های موقت (.tmp)",
+      "lessonFa": "فایل‌های موقت در زیرپوشه‌های مختلف builds پخش شده‌اند. تمام فایل‌های معمولی با پسوند .tmp را پیدا کنید و لیست آن‌ها را در فایل tmp_inventory.txt (در پوشه خانگی فعلی) ذخیره نمایید.",
+      "taskFa": "تمام فایل‌های .tmp داخل builds را با find پیدا کرده و در tmp_inventory.txt ذخیره کنید.",
+      "hintsFa": [
+        "از find builds -type f -name \"*.tmp\" استفاده کنید و خروجی را به tmp_inventory.txt هدایت نمایید.",
+        "دستور find builds -type f -name \"*.tmp\" > tmp_inventory.txt را اجرا کنید."
+      ],
+      "solutionCommand": "find builds -type f -name \"*.tmp\" > tmp_inventory.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/tmp_inventory.txt" },
+        { "type": "file_contains", "target": "/home/student/tmp_inventory.txt", "expectedValue": "session.tmp" },
+        { "type": "file_contains", "target": "/home/student/tmp_inventory.txt", "expectedValue": "render.tmp" }
+      ],
+      "successMessageFa": "هر دو فایل موقت پنهان‌شده در زیرپوشه‌ها شناسایی و فهرست شدند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: شناسایی بکاپ‌های قدیمی (.bak)",
+      "lessonFa": "در کنار فایل‌های .tmp، فایل‌های بکاپ رهاشده با پسوند .bak کنار فایل‌های اصلی پروداکشن باقی مانده‌اند. تمام فایل‌های .bak داخل builds را در خروجی ترمینال لیست کنید.",
+      "taskFa": "تمام فایل‌های معمولی با پسوند .bak را در پوشه builds و زیرپوشه‌های آن پیدا کنید.",
+      "hintsFa": [
+        "از find با -type f و الگوی \"*.bak\" استفاده کنید.",
+        "دستور find builds -type f -name \"*.bak\" را اجرا کنید."
+      ],
+      "solutionCommand": "find builds -type f -name \"*.bak\"",
+      "checks": [
+        { "type": "command_matches", "target": "find\\s+builds" },
+        { "type": "stdout_contains", "target": "app.jar.bak" },
+        { "type": "stdout_contains", "target": "config.yml.bak" }
+      ],
+      "successMessageFa": "بکاپ‌های زائد app.jar.bak و config.yml.bak شناسایی شدند (فایل bundle.js.old را هم در گام بعد پاک می‌کنیم)."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: پاک‌سازی جراحی‌شده ۵ فایل زائد در یک زنجیره",
+      "lessonFa": "مراقب باشید! در کنار فایل‌های زائد، سه فایل حیاتی پروداکشن (app.jar، bundle.js و config.yml) قرار دارند که نباید آسیب ببینند. در یک دستور زنجیره‌ای با && هر ۵ فایل زائد (.tmp، .bak و bundle.js.old) را دقیقاً حذف کنید.",
+      "taskFa": "هر ۵ فایل زائد (session.tmp، render.tmp، app.jar.bak، config.yml.bak و bundle.js.old) را بدون حذف فایل‌های اصلی پاک کنید.",
+      "hintsFa": [
+        "مسیر دقیق هر ۵ فایل زائد را با rm و عملگر && پشت هم حذف کنید.",
+        "دستور rm builds/api/cache/session.tmp && rm builds/web/tmp/render.tmp && rm builds/api/releases/app.jar.bak && rm builds/worker/config.yml.bak && rm builds/web/dist/bundle.js.old را اجرا کنید."
+      ],
+      "solutionCommand": "rm builds/api/cache/session.tmp && rm builds/web/tmp/render.tmp && rm builds/api/releases/app.jar.bak && rm builds/worker/config.yml.bak && rm builds/web/dist/bundle.js.old",
+      "checks": [
+        { "type": "path_not_exists", "target": "/home/student/builds/api/cache/session.tmp" },
+        { "type": "path_not_exists", "target": "/home/student/builds/web/tmp/render.tmp" },
+        { "type": "path_not_exists", "target": "/home/student/builds/api/releases/app.jar.bak" },
+        { "type": "path_not_exists", "target": "/home/student/builds/worker/config.yml.bak" },
+        { "type": "path_not_exists", "target": "/home/student/builds/web/dist/bundle.js.old" },
+        { "type": "path_exists", "target": "/home/student/builds/api/releases/app.jar" },
+        { "type": "path_exists", "target": "/home/student/builds/web/dist/bundle.js" },
+        { "type": "path_exists", "target": "/home/student/builds/worker/config.yml" }
+      ],
+      "successMessageFa": "عالی! هر ۵ فایل زائد با دقت جراحی پاک شدند و فایل‌های پروداکشن دست‌نخورده باقی ماندند."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: ثبت گزارش وضعیت تمیز و قفل مجوز آن",
+      "lessonFa": "برای ممیزی نهایی، فهرست مرتب‌شده تمام فایل‌های باقی‌مانده در پوشه builds را در فایل purge_report.txt ذخیره کنید و مجوز آن را روی 600 قفل نمایید.",
+      "taskFa": "فهرست مرتب فایل‌های باقی‌مانده در builds را در purge_report.txt بنویسید و مجوز آن را روی 600 تنظیم کنید.",
+      "hintsFa": [
+        "از find builds -type f | sort > purge_report.txt و chmod 600 purge_report.txt با && استفاده کنید.",
+        "دستور find builds -type f | sort > purge_report.txt && chmod 600 purge_report.txt را اجرا کنید."
+      ],
+      "solutionCommand": "find builds -type f | sort > purge_report.txt && chmod 600 purge_report.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/purge_report.txt" },
+        { "type": "file_contains", "target": "/home/student/purge_report.txt", "expectedValue": "app.jar" },
+        { "type": "file_contains", "target": "/home/student/purge_report.txt", "expectedValue": "bundle.js" },
+        { "type": "file_contains", "target": "/home/student/purge_report.txt", "expectedValue": "config.yml" },
+        { "type": "permission_equals", "target": "/home/student/purge_report.txt", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "ماموریت ۵۴ تکمیل شد! فضای دیسک پاک‌سازی و گزارش نهایی ممیزی مهر و موم گردید."
+    }
+  ]
+}

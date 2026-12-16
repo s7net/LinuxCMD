@@ -1,11 +1,11 @@
 {
   "id": "46-batch-config-migration",
-  "titleFa": "ماموریت ۴۶: مهاجرت تنظیمات از Staging به Production",
-  "descriptionFa": "سرویس جدید در محیط staging تست شده و حالا باید فایل تنظیمات آن را برای محیط production آماده کنید. با استفاده از cp و دو دستور زنجیره‌ای sed، آدرس‌ها و حالت دیباگ را به‌صورت امن مهاجرت دهید.",
+  "titleFa": "ماموریت ۴۶: مهاجرت بحرانی کانفیگ Staging به Production",
+  "descriptionFa": "چالش سخت DevOps: بدون راهنمای مستقیم، فایل‌های تنظیمات Staging را ممیزی کنید، مقادیر ناامن (DEBUG، staging و http) را در یک زنجیره پاک‌سازی کنید، کانفیگ پروداکشن را بسازید، مجوزش را قفل کنید و فایل لو‌دهنده را حذف کنید.",
   "difficulty": "advanced",
-  "estimatedMinutes": 11,
-  "xpReward": 315,
-  "taughtCommands": ["cat", "cp", "sed", "grep"],
+  "estimatedMinutes": 14,
+  "xpReward": 320,
+  "taughtCommands": ["find", "grep", "sed", "chmod", "rm"],
   "initialCwd": "/home/student",
   "initialVfs": {
     "type": "dir",
@@ -19,14 +19,30 @@
             "type": "dir",
             "permissions": "rwxr-xr-x",
             "children": {
-              "configs": {
+              "deploy": {
                 "type": "dir",
                 "permissions": "rwxr-xr-x",
                 "children": {
-                  "staging.conf": {
-                    "type": "file",
-                    "permissions": "rw-r--r--",
-                    "content": "APP_ENV=staging\nAPI_URL=https://staging.example.ir\nDEBUG=true\nLOG_LEVEL=info\n"
+                  "staging": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "app.env": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "APP_ENV=staging\nAPI_URL=http://staging.linuxcmd.runs7.ir\nDEBUG=true\nDB_HOST=db-staging.internal\nLOG_LEVEL=debug\n"
+                      },
+                      "debug.dump": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "TEMP_SECRET=staging_only_dump_delete_me\n"
+                      }
+                    }
+                  },
+                  "production": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {}
                   }
                 }
               }
@@ -39,67 +55,85 @@
   "steps": [
     {
       "stepNumber": 1,
-      "titleFa": "قدم اول: بررسی فایل تنظیمات محیط staging",
-      "lessonFa": "پیش از مهاجرت تنظیمات، باید همه کلیدها و مقادیر فایل مبدا را دقیق ببینیم تا چیزی از قلم نیفتد.",
-      "taskFa": "محتوای فایل configs/staging.conf را با دستور cat نمایش دهید.",
+      "titleFa": "قدم اول: کشف تمام مقادیر مرتبط با staging و debug",
+      "lessonFa": "قبل از مهاجرت به پروداکشن باید دقیقاً بدانید کدام خطوط در deploy/staging/app.env به محیط staging اشاره دارند. خودتان دستور مناسب برای جستجوی غیرحساس به حروف بزرگ/کوچک همراه با شماره خط را انتخاب کنید.",
+      "taskFa": "تمام خطوط شامل کلمه staging را (بدون حساسیت به حروف و همراه با شماره خط) در deploy/staging/app.env پیدا کنید.",
       "hintsFa": [
-        "از دستور cat روی فایل configs/staging.conf استفاده کنید.",
-        "دستور cat configs/staging.conf را اجرا کنید."
+        "از grep با فلگ‌های -i (غیرحساس به حروف) و -n (شماره خط) استفاده کنید.",
+        "دستور grep -in \"staging\" deploy/staging/app.env را اجرا کنید."
       ],
-      "solutionCommand": "cat configs/staging.conf",
+      "solutionCommand": "grep -in \"staging\" deploy/staging/app.env",
       "checks": [
-        { "type": "command_matches", "target": "^cat\\s+configs/staging\\.conf" },
-        { "type": "stdout_contains", "target": "staging.example.ir" }
+        { "type": "command_matches", "target": "grep\\s+-(in|ni|i\\s+-n|n\\s+-i)" },
+        { "type": "stdout_contains", "target": "1:APP_ENV=staging" },
+        { "type": "stdout_contains", "target": "4:DB_HOST=db-staging.internal" }
       ],
-      "successMessageFa": "مشخص شد که باید هم عبارت staging به prod تبدیل شود و هم DEBUG خاموش شود."
+      "successMessageFa": "سه خط وابسته به staging با شماره خط دقیق شناسایی شدند."
     },
     {
       "stepNumber": 2,
-      "titleFa": "قدم دوم: ایجاد نسخه پیش‌نویس برای پروداکشن",
-      "lessonFa": "همیشه پیش از ویرایش، یک کپی کاری از فایل مبدا می‌گیریم تا تنظیمات محیط staging دست‌نخورده بماند.",
-      "taskFa": "فایل configs/staging.conf را به مسیر configs/prod.draft کپی کنید.",
+      "titleFa": "قدم دوم: تبدیل زنجیره‌ای کانفیگ به پروداکشن در یک خط",
+      "lessonFa": "در پروداکشن، هم تمام عبارت‌های staging باید به production تبدیل شوند، هم http:// به https:// و هم DEBUG=true به DEBUG=false. این سه تبدیل را با پایپ کردن سه دستور sed پشت سر هم انجام دهید و مستقیم در deploy/production/app.env ذخیره کنید.",
+      "taskFa": "فایل deploy/staging/app.env را با زنجیره sed تبدیل کنید (staging→production، http://→https://، DEBUG=true→DEBUG=false) و در deploy/production/app.env بریزید.",
       "hintsFa": [
-        "از دستور cp برای کپی به configs/prod.draft استفاده کنید.",
-        "دستور cp configs/staging.conf configs/prod.draft را اجرا کنید."
+        "سه sed را با | به هم وصل کنید و خروجی را با > در deploy/production/app.env بنویسید.",
+        "دستور sed \"s/staging/production/g\" deploy/staging/app.env | sed \"s/http:/https:/g\" | sed \"s/DEBUG=true/DEBUG=false/g\" > deploy/production/app.env را اجرا کنید."
       ],
-      "solutionCommand": "cp configs/staging.conf configs/prod.draft",
+      "solutionCommand": "sed \"s/staging/production/g\" deploy/staging/app.env | sed \"s/http:/https:/g\" | sed \"s/DEBUG=true/DEBUG=false/g\" > deploy/production/app.env",
       "checks": [
-        { "type": "path_exists", "target": "/home/student/configs/prod.draft" }
+        { "type": "path_exists", "target": "/home/student/deploy/production/app.env" },
+        { "type": "file_contains", "target": "/home/student/deploy/production/app.env", "expectedValue": "APP_ENV=production" },
+        { "type": "file_contains", "target": "/home/student/deploy/production/app.env", "expectedValue": "https://production.linuxcmd.runs7.ir" },
+        { "type": "file_contains", "target": "/home/student/deploy/production/app.env", "expectedValue": "DEBUG=false" }
       ],
-      "successMessageFa": "نسخه پیش‌نویس آماده اعمال تغییرات خودکار است."
+      "successMessageFa": "عالی! هر سه تبدیل بدون خطا در یک پایپ انجام و در فایل پروداکشن ذخیره شدند."
     },
     {
       "stepNumber": 3,
-      "titleFa": "قدم سوم: جایگزینی دوگانه با زنجیره sed",
-      "lessonFa": "می‌توانید خروجی یک sed را با پایپ به sed دوم بدهید تا همزمان هم staging به prod تبدیل شود و هم DEBUG=true به DEBUG=false تغییر کند، و خروجی نهایی را در configs/prod.conf ذخیره کنید.",
-      "taskFa": "در configs/prod.draft عبارت staging را به prod و DEBUG=true را به DEBUG=false تبدیل کرده و در configs/prod.conf ذخیره کنید.",
+      "titleFa": "قدم سوم: ممیزی نبودن هیچ اثری از staging در فایل جدید",
+      "lessonFa": "مهندس DevOps هرگز کورکورانه به تبدیل خود اعتماد نمی‌کند. بررسی کنید تعداد خطوطی که هنوز کلمه staging دارند در deploy/production/app.env برابر ۰ باشد.",
+      "taskFa": "تعداد خطوط شامل staging در deploy/production/app.env را بشمارید تا از صفر بودن آن مطمئن شوید.",
       "hintsFa": [
-        "دو دستور sed را با | به هم وصل کنید و با > در configs/prod.conf بریزید.",
-        "دستور sed \"s/staging/prod/g\" configs/prod.draft | sed \"s/DEBUG=true/DEBUG=false/g\" > configs/prod.conf را اجرا کنید."
+        "از grep -c یا ترکیب grep و wc -l استفاده کنید.",
+        "دستور grep -c \"staging\" deploy/production/app.env را اجرا کنید."
       ],
-      "solutionCommand": "sed \"s/staging/prod/g\" configs/prod.draft | sed \"s/DEBUG=true/DEBUG=false/g\" > configs/prod.conf",
+      "solutionCommand": "grep -c \"staging\" deploy/production/app.env",
       "checks": [
-        { "type": "path_exists", "target": "/home/student/configs/prod.conf" },
-        { "type": "file_contains", "target": "/home/student/configs/prod.conf", "expectedValue": "API_URL=https://prod.example.ir" },
-        { "type": "file_contains", "target": "/home/student/configs/prod.conf", "expectedValue": "DEBUG=false" }
+        { "type": "stdout_contains", "target": "0" }
       ],
-      "successMessageFa": "عالی! هر دو تغییر با دقت بالا در فایل پروداکشن اعمال شدند."
+      "successMessageFa": "تایید شد! هیچ ردی از staging در کانفیگ پروداکشن باقی نمانده است."
     },
     {
       "stepNumber": 4,
-      "titleFa": "قدم چهارم: راستی‌آزمایی تنظیمات نهایی با grep",
-      "lessonFa": "برای اطمینان از اعمال صحیح آدرس و محیط پروداکشن، خطوط شامل prod را با grep در فایل جدید بررسی می‌کنیم.",
-      "taskFa": "خطوط شامل prod را در فایل configs/prod.conf جستجو و نمایش دهید.",
+      "titleFa": "قدم چهارم: قفل امنیتی و حذف فایل dump لو‌دهنده در یک زنجیره",
+      "lessonFa": "فایل کانفیگ پروداکشن نباید توسط کاربران دیگر سیستم خوانده شود (600) و فایل deploy/staging/debug.dump هم باید بلافاصله پاک شود تا اسرار موقت باقی نمانند.",
+      "taskFa": "در یک دستور زنجیره‌ای با &&، مجوز deploy/production/app.env را روی 600 قفل کنید و فایل deploy/staging/debug.dump را حذف کنید.",
       "hintsFa": [
-        "از grep \"prod\" روی configs/prod.conf استفاده کنید.",
-        "دستور grep \"prod\" configs/prod.conf را اجرا کنید."
+        "از chmod 600 ... && rm ... استفاده کنید.",
+        "دستور chmod 600 deploy/production/app.env && rm deploy/staging/debug.dump را اجرا کنید."
       ],
-      "solutionCommand": "grep \"prod\" configs/prod.conf",
+      "solutionCommand": "chmod 600 deploy/production/app.env && rm deploy/staging/debug.dump",
       "checks": [
-        { "type": "command_matches", "target": "grep\\s+.*prod.*configs/prod\\.conf" },
-        { "type": "stdout_contains", "target": "APP_ENV=prod" }
+        { "type": "permission_equals", "target": "/home/student/deploy/production/app.env", "expectedValue": "rw-------" },
+        { "type": "path_not_exists", "target": "/home/student/deploy/staging/debug.dump" }
       ],
-      "successMessageFa": "مهاجرت تنظیمات با موفقیت انجام شد و فایل prod.conf آماده استقرار است."
+      "successMessageFa": "عالی! کانفیگ پروداکشن قفل شد و فایل dump موقت پاک گردید."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: تایید متادیتای امنیتی فایل نهایی",
+      "lessonFa": "به‌عنوان آخرین قدم، متادیتای دقیق فایل deploy/production/app.env را بررسی کنید تا مجوزهای آن را روی خروجی ببینید.",
+      "taskFa": "مشخصات کامل فایل deploy/production/app.env را با دستور stat مشاهده کنید.",
+      "hintsFa": [
+        "از دستور stat همراه با مسیر فایل استفاده کنید.",
+        "دستور stat deploy/production/app.env را اجرا کنید."
+      ],
+      "solutionCommand": "stat deploy/production/app.env",
+      "checks": [
+        { "type": "command_matches", "target": "^stat\\s+deploy/production/app\\.env" },
+        { "type": "stdout_contains", "target": "-rw-------" }
+      ],
+      "successMessageFa": "چالش مهاجرت کانفیگ با استاندارد کامل پروداکشن تکمیل شد!"
     }
   ]
 }

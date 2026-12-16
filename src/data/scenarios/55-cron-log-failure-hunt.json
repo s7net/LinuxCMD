@@ -1,0 +1,157 @@
+{
+  "id": "55-cron-log-failure-hunt",
+  "titleFa": "ماموریت ۵۵: شکار خطاهای خاموش Cron Jobs",
+  "descriptionFa": "چند وظیفه زمان‌بندی‌شده (Cron Job) شبانه و ساعتی به‌صورت خاموش شکست خورده یا دچار Timeout شده‌اند، بدون آنکه هشداری ارسال کنند. لاگ‌های تودرتو را بکاوید، رخدادهای FAIL و TIMEOUT را تجمیع کنید، مشکل‌سازترین Job را بیابید و فایل هشدار را مهر و موم نمایید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 15,
+  "xpReward": 380,
+  "taughtCommands": ["grep", "cat", "cut", "sort", "uniq", "head", "wc", "chmod"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "cron_audit": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "logs": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "nightly": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          "db_backup.log": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "2026-12-12 db_backup OK SNAPSHOT_DONE\n2026-12-13 db_backup FAIL DISK_QUOTA\n2026-12-14 db_backup FAIL LOCK_HELD\n2026-12-15 db_backup TIMEOUT S3_UPLOAD\n2026-12-16 db_backup FAIL DISK_QUOTA\n"
+                          },
+                          "report_gen.log": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "2026-12-14 report_gen OK SENT\n2026-12-15 report_gen FAIL OOM_KILLED\n2026-12-16 report_gen OK SENT\n"
+                          }
+                        }
+                      },
+                      "hourly": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          "cache_warm.log": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "2026-12-16 cache_warm OK PRIMED\n2026-12-16 cache_warm TIMEOUT REDIS_BUSY\n2026-12-16 cache_warm OK PRIMED\n2026-12-16 cache_warm TIMEOUT REDIS_BUSY\n"
+                          },
+                          "metrics_push.log": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "2026-12-16 metrics_push OK PUSHED\n2026-12-16 metrics_push WARN SLOW_ENDPOINT\n2026-12-16 metrics_push OK PUSHED\n"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: شکار تمام شکست‌های FAIL در زیرپوشه‌های لاگ",
+      "lessonFa": "لاگ‌های Cron در دو شاخه nightly و hourly پراکنده شده‌اند و لاگ‌های OK و WARN آن‌ها را شلوغ کرده‌اند. تمام خطوط دارای FAIL را به‌صورت بازگشتی از cron_audit/logs استخراج و در cron_audit/fail_events.txt ذخیره کنید.",
+      "taskFa": "تمام رخدادهای FAIL موجود در cron_audit/logs را پیدا کرده و در cron_audit/fail_events.txt ذخیره کنید.",
+      "hintsFa": [
+        "از grep -r \"FAIL\" روی مسیر cron_audit/logs استفاده کنید.",
+        "دستور grep -r \"FAIL\" cron_audit/logs > cron_audit/fail_events.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep -r \"FAIL\" cron_audit/logs > cron_audit/fail_events.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/cron_audit/fail_events.txt" },
+        { "type": "file_contains", "target": "/home/student/cron_audit/fail_events.txt", "expectedValue": "db_backup FAIL" },
+        { "type": "file_contains", "target": "/home/student/cron_audit/fail_events.txt", "expectedValue": "report_gen FAIL" }
+      ],
+      "successMessageFa": "تمام شکست‌های قطعی (FAIL) از فایل‌های شبانه استخراج شدند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: شکار تمام رخدادهای TIMEOUT",
+      "lessonFa": "بسیاری از Cron Jobها خطای صریح FAIL نمی‌دهند بلکه به‌دلیل گیر کردن شبکه یا قفل سرویس دچار TIMEOUT می‌شوند. تمام خطوط دارای TIMEOUT را نیز به‌صورت بازگشتی در cron_audit/timeout_events.txt ذخیره کنید.",
+      "taskFa": "تمام رخدادهای TIMEOUT موجود در cron_audit/logs را در cron_audit/timeout_events.txt ذخیره کنید.",
+      "hintsFa": [
+        "از grep -r \"TIMEOUT\" روی cron_audit/logs استفاده کنید.",
+        "دستور grep -r \"TIMEOUT\" cron_audit/logs > cron_audit/timeout_events.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep -r \"TIMEOUT\" cron_audit/logs > cron_audit/timeout_events.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/cron_audit/timeout_events.txt" },
+        { "type": "file_contains", "target": "/home/student/cron_audit/timeout_events.txt", "expectedValue": "cache_warm TIMEOUT" },
+        { "type": "file_contains", "target": "/home/student/cron_audit/timeout_events.txt", "expectedValue": "db_backup TIMEOUT" }
+      ],
+      "successMessageFa": "رخدادهای TIMEOUT نیز شکار شدند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: تجمیع تمام حوادث و شمارش کل خطاهای خاموش",
+      "lessonFa": "حالا هر دو فایل cron_audit/fail_events.txt و cron_audit/timeout_events.txt را در یک فایل یکپارچه به نام cron_audit/combined_incidents.txt ادغام کنید و در همان زنجیره تعداد کل حوادث ثبت‌شده را بشمارید.",
+      "taskFa": "دو فایل fail_events.txt و timeout_events.txt را در cron_audit/combined_incidents.txt ادغام کرده و تعداد خطوط آن را بشمارید.",
+      "hintsFa": [
+        "از cat برای ترکیب دو فایل در فایل مقصد و سپس && wc -l استفاده کنید.",
+        "دستور cat cron_audit/fail_events.txt cron_audit/timeout_events.txt > cron_audit/combined_incidents.txt && wc -l cron_audit/combined_incidents.txt را اجرا کنید."
+      ],
+      "solutionCommand": "cat cron_audit/fail_events.txt cron_audit/timeout_events.txt > cron_audit/combined_incidents.txt && wc -l cron_audit/combined_incidents.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/cron_audit/combined_incidents.txt" },
+        { "type": "stdout_contains", "target": "7" }
+      ],
+      "successMessageFa": "در مجموع ۷ حادثه خاموش (۴ شکست و ۳ Timeout) تجمیع شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: رتبه‌بندی و شناسایی بحرانی‌ترین Cron Job",
+      "lessonFa": "در فایل combined_incidents.txt ابتدا مسیر فایل و کاراکتر : آمده و سپس متن لاگ قرار دارد (تاریخ در ستون اول و نام Job در ستون دوم متن لاگ). نام Jobها را استخراج کنید، فراوانی خطاهایشان را بشمارید و فقط بحرانی‌ترین Job را در cron_audit/worst_job.txt ثبت نمایید.",
+      "taskFa": "نام پرخطاترین Cron Job را به‌همراه تعداد خطاهایش در cron_audit/worst_job.txt ذخیره کنید.",
+      "hintsFa": [
+        "ابتدا با cut -d \":\" -f 2 مسیر فایل را بردارید، سپس با cut -d \" \" -f 2 نام Job را بگیرید و با sort | uniq -c | sort -nr | head -n 1 ردیف اول را ذخیره کنید.",
+        "دستور cut -d \":\" -f 2 cron_audit/combined_incidents.txt | cut -d \" \" -f 2 | sort | uniq -c | sort -nr | head -n 1 > cron_audit/worst_job.txt را اجرا کنید."
+      ],
+      "solutionCommand": "cut -d \":\" -f 2 cron_audit/combined_incidents.txt | cut -d \" \" -f 2 | sort | uniq -c | sort -nr | head -n 1 > cron_audit/worst_job.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/cron_audit/worst_job.txt" },
+        { "type": "file_contains", "target": "/home/student/cron_audit/worst_job.txt", "expectedValue": "4 db_backup" }
+      ],
+      "successMessageFa": "بحرانی‌ترین وظیفه مشخص شد: db_backup با ۴ خطای خاموش متوالی!"
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: صدور و قفل کردن فایل هشدار رسمی",
+      "lessonFa": "برای اطلاع‌رسانی به تیم On-Call، عبارت CRON_INCIDENT_DB_BACKUP را در فایل cron_audit/ALERT_CRON.txt بنویسید و بلافاصله مجوز فایل را روی 600 قفل کنید.",
+      "taskFa": "فایل cron_audit/ALERT_CRON.txt را با متن CRON_INCIDENT_DB_BACKUP بسازید و مجوز آن را روی 600 بگذارید.",
+      "hintsFa": [
+        "از echo ... > و chmod 600 با عملگر && استفاده کنید.",
+        "دستور echo \"CRON_INCIDENT_DB_BACKUP\" > cron_audit/ALERT_CRON.txt && chmod 600 cron_audit/ALERT_CRON.txt را اجرا کنید."
+      ],
+      "solutionCommand": "echo \"CRON_INCIDENT_DB_BACKUP\" > cron_audit/ALERT_CRON.txt && chmod 600 cron_audit/ALERT_CRON.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/cron_audit/ALERT_CRON.txt" },
+        { "type": "file_contains", "target": "/home/student/cron_audit/ALERT_CRON.txt", "expectedValue": "CRON_INCIDENT_DB_BACKUP" },
+        { "type": "permission_equals", "target": "/home/student/cron_audit/ALERT_CRON.txt", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "عالی! خطاهای خاموش Cron شکار و فایل هشدار با امنیت کامل ثبت شد."
+    }
+  ]
+}

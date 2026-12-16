@@ -1,0 +1,182 @@
+{
+  "id": "65-multi-tenant-permission-fix",
+  "titleFa": "ماموریت ۶۵: اصلاح سلسله‌مراتب مجوزها در معماری Multi-Tenant",
+  "descriptionFa": "ممیزی امنیتی نشان داده که پوشه‌های محرمانه مستاجران (alpha و beta) مجوزهای باز دارند، فایل‌های بکاپ .bak کلیدها را لو داده‌اند و اسکریپت همگام‌سازی اجرایی نیست. در ۵ مرحله هر ۴ سطح مجوز (700/755/644/600) را اصلاح و سرور را سخت‌سازی کنید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 17,
+  "xpReward": 440,
+  "taughtCommands": ["find", "rm", "chmod", "echo"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "tenants": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "alpha": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "vault": {
+                        "type": "dir",
+                        "permissions": "rwxrwxrwx",
+                        "children": {
+                          "secret.key": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "ALPHA_SIGNING_SECRET=k99201a\n"
+                          },
+                          "secret.key.bak": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "ALPHA_SIGNING_SECRET=k99201a_OLD\n"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "beta": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "vault": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          "db.env": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "DB_PASS=beta_prod_8812\n"
+                          },
+                          "db.env.bak": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "DB_PASS=beta_prod_OLD\n"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "shared": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "public.conf": {
+                        "type": "file",
+                        "permissions": "rw-rw-rw-",
+                        "content": "TENANT_ROUTER=enabled\nMAX_POOL=64\n"
+                      },
+                      "sync.sh": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "#!/bin/bash\necho \"Syncing multi-tenant routing table...\"\n"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: شناسایی تمام فایل‌های بکاپ لو‌رفته (.bak)",
+      "lessonFa": "در معماری Multi-Tenant، وجود فایل‌های بکاپ خواندنی توسط همه کاربران یک آسیب‌پذیری بحرانی است. پیش از حذف، تمام فایل‌های معمولی با پسوند .bak را در سراسر درخت tenants پیدا کنید.",
+      "taskFa": "تمام فایل‌های با پسوند .bak را داخل پوشه tenants جستجو کنید.",
+      "hintsFa": [
+        "از find با -type f و -name \"*.bak\" روی پوشه tenants استفاده کنید.",
+        "دستور find tenants -type f -name \"*.bak\" را اجرا کنید."
+      ],
+      "solutionCommand": "find tenants -type f -name \"*.bak\"",
+      "checks": [
+        { "type": "command_matches", "target": "find\\s+tenants.*\\.bak" },
+        { "type": "stdout_contains", "target": "secret.key.bak" },
+        { "type": "stdout_contains", "target": "db.env.bak" }
+      ],
+      "successMessageFa": "هر دو فایل بکاپ حساس در مستاجرهای alpha و beta شناسایی شدند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: حذف کامل فایل‌های بکاپ ناامن",
+      "lessonFa": "فایل‌های اصلی secret.key و db.env باید حفظ شوند، اما هر دو فایل بکاپ .bak باید بلافاصله و در یک زنجیره شرطی از دیسک پاک شوند.",
+      "taskFa": "در یک خط با && هر دو فایل tenants/alpha/vault/secret.key.bak و tenants/beta/vault/db.env.bak را حذف کنید.",
+      "hintsFa": [
+        "دو دستور rm را با عملگر && به هم متصل کنید.",
+        "دستور rm tenants/alpha/vault/secret.key.bak && rm tenants/beta/vault/db.env.bak را اجرا کنید."
+      ],
+      "solutionCommand": "rm tenants/alpha/vault/secret.key.bak && rm tenants/beta/vault/db.env.bak",
+      "checks": [
+        { "type": "path_not_exists", "target": "/home/student/tenants/alpha/vault/secret.key.bak" },
+        { "type": "path_not_exists", "target": "/home/student/tenants/beta/vault/db.env.bak" },
+        { "type": "path_exists", "target": "/home/student/tenants/alpha/vault/secret.key" },
+        { "type": "path_exists", "target": "/home/student/tenants/beta/vault/db.env" }
+      ],
+      "successMessageFa": "فایل‌های بکاپ لو‌رفته بدون آسیب به کلیدهای اصلی حذف شدند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: قفل کردن خزانه‌ها (700) و کلیدهای محرمانه (600)",
+      "lessonFa": "اکنون باید ایزوله‌سازی مستاجران را برقرار کنید: هر دو پوشه vault (برای alpha و beta) باید مجوز 700 بگیرند و هر دو فایل محرمانه secret.key و db.env باید مجوز 600 داشته باشند. همه را در یک دستور زنجیره‌ای با && اعمال کنید.",
+      "taskFa": "پوشه‌های alpha/vault و beta/vault را روی 700 و فایل‌های secret.key و db.env را روی 600 تنظیم کنید.",
+      "hintsFa": [
+        "چهار دستور chmod را با && پشت هم بنویسید (700 برای پوشه‌های vault و 600 برای فایل‌های داخل آن‌ها).",
+        "دستور chmod 700 tenants/alpha/vault && chmod 700 tenants/beta/vault && chmod 600 tenants/alpha/vault/secret.key && chmod 600 tenants/beta/vault/db.env را اجرا کنید."
+      ],
+      "solutionCommand": "chmod 700 tenants/alpha/vault && chmod 700 tenants/beta/vault && chmod 600 tenants/alpha/vault/secret.key && chmod 600 tenants/beta/vault/db.env",
+      "checks": [
+        { "type": "permission_equals", "target": "/home/student/tenants/alpha/vault", "expectedValue": "rwx------" },
+        { "type": "permission_equals", "target": "/home/student/tenants/beta/vault", "expectedValue": "rwx------" },
+        { "type": "permission_equals", "target": "/home/student/tenants/alpha/vault/secret.key", "expectedValue": "rw-------" },
+        { "type": "permission_equals", "target": "/home/student/tenants/beta/vault/db.env", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "خزانه‌های هر دو مستاجر و کلیدهای آن‌ها کاملاً ایزوله شدند."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: تنظیم مجوز پیکربندی عمومی (644) و اسکریپت اجرایی (755)",
+      "lessonFa": "در پوشه shared، فایل public.conf اشتباهاً برای همه قابل نوشتن است (rw-rw-rw-) و باید روی 644 محدود شود، در حالی که اسکریپت sync.sh فاقد مجوز اجراست و باید 755 شود.",
+      "taskFa": "در یک خط با && مجوز tenants/shared/public.conf را 644 و مجوز tenants/shared/sync.sh را 755 کنید.",
+      "hintsFa": [
+        "دو دستور chmod 644 و chmod 755 را با && ترکیب کنید.",
+        "دستور chmod 644 tenants/shared/public.conf && chmod 755 tenants/shared/sync.sh را اجرا کنید."
+      ],
+      "solutionCommand": "chmod 644 tenants/shared/public.conf && chmod 755 tenants/shared/sync.sh",
+      "checks": [
+        { "type": "permission_equals", "target": "/home/student/tenants/shared/public.conf", "expectedValue": "rw-r--r--" },
+        { "type": "permission_equals", "target": "/home/student/tenants/shared/sync.sh", "expectedValue": "rwxr-xr-x" }
+      ],
+      "successMessageFa": "هر ۴ سطح مجوز (700، 600، 644 و 755) دقیقاً مطابق استاندارد اعمال شدند."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: ثبت مهر ممیزی امنیتی و قفل آن",
+      "lessonFa": "برای بستن پرونده ممیزی، عبارت TENANTS_HARDENED را در فایل tenants/audit.ok ثبت کرده و مجوز آن را روی 600 قفل کنید.",
+      "taskFa": "فایل tenants/audit.ok را با متن TENANTS_HARDENED ایجاد و مجوز آن را 600 تنظیم کنید.",
+      "hintsFa": [
+        "از echo همراه با > و سپس && chmod 600 استفاده کنید.",
+        "دستور echo \"TENANTS_HARDENED\" > tenants/audit.ok && chmod 600 tenants/audit.ok را اجرا کنید."
+      ],
+      "solutionCommand": "echo \"TENANTS_HARDENED\" > tenants/audit.ok && chmod 600 tenants/audit.ok",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/tenants/audit.ok" },
+        { "type": "file_contains", "target": "/home/student/tenants/audit.ok", "expectedValue": "TENANTS_HARDENED" },
+        { "type": "permission_equals", "target": "/home/student/tenants/audit.ok", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "ماموریت ۶۵ کامل شد! سلسله‌مراتب مجوزهای معماری Multi-Tenant بی‌نقص است."
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "id": "63-ci-artifact-quarantine",
+  "titleFa": "ماموریت ۶۳: قرنطینه آرتیفکت‌های خراب CI/CD و ساخت مانیفست",
+  "descriptionFa": "پایپ‌لاین بیلد به دلیل خطای دیسک چند آرتیفکت خراب با پسوند .corrupt در زیرپوشه‌های مختلف تولید کرده است. در ۵ مرحله این فایل‌ها را پیدا کنید، به قرنطینه منتقل نمایید، مانیفست بسازید و پوشه قرنطینه را قفل کنید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 18,
+  "xpReward": 430,
+  "taughtCommands": ["find", "mkdir", "mv", "ls", "wc", "chmod"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "ci": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "builds": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "frontend": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          "app-v4.tar.gz": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "HEALTHY_FRONTEND_ARCHIVE_V4\n"
+                          },
+                          "bundle-bad.corrupt": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "TRUNCATED_EOF_ERR_01\n"
+                          }
+                        }
+                      },
+                      "backend": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          "api-v4.tar.gz": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "HEALTHY_BACKEND_ARCHIVE_V4\n"
+                          },
+                          "worker-broken.corrupt": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "CRC_MISMATCH_ERR_02\n"
+                          }
+                        }
+                      },
+                      "shared": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          "checksums.txt": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "sha256 app-v4.tar.gz ok\nsha256 api-v4.tar.gz ok\n"
+                          },
+                          "cache-err.corrupt": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "PARTIAL_WRITE_ERR_03\n"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: کشف تمام آرتیفکت‌های خراب در درخت بیلد",
+      "lessonFa": "درخت پوشه ci/builds شامل آرتیفکت‌های سالم (.tar.gz و checksums.txt) و آرتیفکت‌های آسیب‌دیده با پسوند .corrupt است. ابتدا تمام فایل‌های معمولی با پسوند .corrupt را در کل ci/builds پیدا کنید تا مسیر دقیق آن‌ها مشخص شود.",
+      "taskFa": "تمام فایل‌های با پسوند .corrupt را در ci/builds جستجو کنید.",
+      "hintsFa": [
+        "از دستور find با -type f و الگوی -name \"*.corrupt\" استفاده کنید.",
+        "دستور find ci/builds -type f -name \"*.corrupt\" را اجرا کنید."
+      ],
+      "solutionCommand": "find ci/builds -type f -name \"*.corrupt\"",
+      "checks": [
+        { "type": "command_matches", "target": "find\\s+ci/builds.*corrupt" },
+        { "type": "stdout_contains", "target": "bundle-bad.corrupt" },
+        { "type": "stdout_contains", "target": "worker-broken.corrupt" },
+        { "type": "stdout_contains", "target": "cache-err.corrupt" }
+      ],
+      "successMessageFa": "هر سه آرتیفکت خراب در زیرپوشه‌های frontend، backend و shared شناسایی شدند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: ساخت پوشه قرنطینه و انتقال فایل‌های خراب",
+      "lessonFa": "نباید به فایل‌های سالم .tar.gz دست بزنید! در یک زنجیره شرطی، پوشه ci/quarantine را بسازید و هر سه فایل .corrupt شناسایی‌شده را به داخل آن منتقل کنید.",
+      "taskFa": "پوشه ci/quarantine را ایجاد کرده و هر سه فایل .corrupt را با && به آن منتقل کنید.",
+      "hintsFa": [
+        "از mkdir -p ci/quarantine و سه دستور mv با && استفاده کنید.",
+        "دستور mkdir -p ci/quarantine && mv ci/builds/frontend/bundle-bad.corrupt ci/quarantine/ && mv ci/builds/backend/worker-broken.corrupt ci/quarantine/ && mv ci/builds/shared/cache-err.corrupt ci/quarantine/ را اجرا کنید."
+      ],
+      "solutionCommand": "mkdir -p ci/quarantine && mv ci/builds/frontend/bundle-bad.corrupt ci/quarantine/ && mv ci/builds/backend/worker-broken.corrupt ci/quarantine/ && mv ci/builds/shared/cache-err.corrupt ci/quarantine/",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/ci/quarantine/bundle-bad.corrupt" },
+        { "type": "path_exists", "target": "/home/student/ci/quarantine/worker-broken.corrupt" },
+        { "type": "path_exists", "target": "/home/student/ci/quarantine/cache-err.corrupt" },
+        { "type": "path_not_exists", "target": "/home/student/ci/builds/frontend/bundle-bad.corrupt" },
+        { "type": "path_exists", "target": "/home/student/ci/builds/frontend/app-v4.tar.gz" }
+      ],
+      "successMessageFa": "فوق‌العاده! هر سه فایل خراب قرنطینه شدند و آرتیفکت‌های سالم دست‌نخورده ماندند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: تولید مانیفست کامل فایل‌های قرنطینه‌شده",
+      "lessonFa": "تیم CI/CD برای بررسی ریشه‌ای نیاز به فهرست دقیق و خط‌به‌خط (شامل مجوز و حجم هر فایل) از فایل‌های قرنطینه‌شده دارد. لیست کامل و جزئیات محتویات پوشه ci/quarantine را در فایل ci/quarantine_manifest.txt ذخیره کنید.",
+      "taskFa": "فهرست خط‌به‌خط همراه با جزئیات (-l) فایل‌های داخل ci/quarantine را در ci/quarantine_manifest.txt ثبت کنید.",
+      "hintsFa": [
+        "خروجی دستور ls -l ci/quarantine را با > در فایل مانیفست بریزید.",
+        "دستور ls -l ci/quarantine > ci/quarantine_manifest.txt را اجرا کنید."
+      ],
+      "solutionCommand": "ls -l ci/quarantine > ci/quarantine_manifest.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/ci/quarantine_manifest.txt" },
+        { "type": "file_contains", "target": "/home/student/ci/quarantine_manifest.txt", "expectedValue": "bundle-bad.corrupt" },
+        { "type": "file_contains", "target": "/home/student/ci/quarantine_manifest.txt", "expectedValue": "cache-err.corrupt" }
+      ],
+      "successMessageFa": "مانیفست قرنطینه با موفقیت ایجاد شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: شمارش تعداد اقلام در مانیفست",
+      "lessonFa": "برای تطبیق با گزارش بیلد، تعداد دقیق آرتیفکت‌های ثبت‌شده در ci/quarantine_manifest.txt را با شمارش خطوط آن تایید کنید.",
+      "taskFa": "تعداد خطوط فایل ci/quarantine_manifest.txt را محاسبه کنید.",
+      "hintsFa": [
+        "از wc -l روی فایل مانیفست استفاده کنید.",
+        "دستور wc -l ci/quarantine_manifest.txt را اجرا کنید."
+      ],
+      "solutionCommand": "wc -l ci/quarantine_manifest.txt",
+      "checks": [
+        { "type": "stdout_contains", "target": "3" }
+      ],
+      "successMessageFa": "تعداد ۳ آرتیفکت قرنطینه‌شده در مانیفست تایید شد."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: قفل پوشه قرنطینه و تنظیم مجوز مانیفست",
+      "lessonFa": "برای جلوگیری از استقرار تصادفی فایل‌های خراب، پوشه ci/quarantine باید فقط برای مالک قابل دسترسی باشد (700)، در حالی که فایل مانیفست ci/quarantine_manifest.txt باید با مجوز 644 قابل مطالعه بماند.",
+      "taskFa": "در یک خط با && مجوز ci/quarantine را 700 و مجوز ci/quarantine_manifest.txt را 644 تنظیم کنید.",
+      "hintsFa": [
+        "دو دستور chmod را با && پشت هم اجرا کنید.",
+        "دستور chmod 700 ci/quarantine && chmod 644 ci/quarantine_manifest.txt را اجرا کنید."
+      ],
+      "solutionCommand": "chmod 700 ci/quarantine && chmod 644 ci/quarantine_manifest.txt",
+      "checks": [
+        { "type": "permission_equals", "target": "/home/student/ci/quarantine", "expectedValue": "rwx------" },
+        { "type": "permission_equals", "target": "/home/student/ci/quarantine_manifest.txt", "expectedValue": "rw-r--r--" }
+      ],
+      "successMessageFa": "ماموریت ۶۳ کامل شد! قرنطینه CI/CD با مانیفست دقیق و مجوز امن برقرار است."
+    }
+  ]
+}

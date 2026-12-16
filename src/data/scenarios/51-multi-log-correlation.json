@@ -1,0 +1,170 @@
+{
+  "id": "51-multi-log-correlation",
+  "titleFa": "ماموریت ۵۱: همبستگی خطاها در چند فایل لاگ میکروسرویس",
+  "descriptionFa": "چند میکروسرویس در کلاستر پروداکشن هم‌زمان دچار اختلال شده‌اند و لاگ‌های آن‌ها در پوشه‌های تو در تو پخش است. خطاهای واقعی را از تست‌های آزمایشی جدا کنید، پرخطاترین سرویس و کد خطای غالب را پیدا کنید و گزارش حادثه را قفل نمایید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 15,
+  "xpReward": 360,
+  "taughtCommands": ["grep", "cut", "sort", "uniq", "head", "wc", "chmod"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "cluster": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "services": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "auth": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          "app.log": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "2026-12-16 INFO auth-api LOGIN_OK\n2026-12-16 WARN auth-api TOKEN_SLOW\n2026-12-16 ERROR auth-api DB_CONN_REFUSED\n2026-12-16 ERROR auth-api DRYRUN_TEST\n2026-12-16 ERROR auth-api TIMEOUT_RETRY\n"
+                          }
+                        }
+                      },
+                      "billing": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          "app.log": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "2026-12-16 ERROR billing-api DB_CONN_REFUSED\n2026-12-16 INFO billing-api INVOICE_SENT\n2026-12-16 ERROR billing-api TIMEOUT_RETRY\n2026-12-16 ERROR billing-api DB_CONN_REFUSED\n2026-12-16 ERROR billing-api DRYRUN_TEST\n2026-12-16 ERROR billing-api DB_CONN_REFUSED\n2026-12-16 ERROR billing-api CACHE_MISS\n"
+                          }
+                        }
+                      },
+                      "orders": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          "app.log": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "2026-12-16 INFO orders-api ORDER_CREATED\n2026-12-16 ERROR orders-api CACHE_MISS\n2026-12-16 ERROR orders-api DB_CONN_REFUSED\n2026-12-16 WARN orders-api QUEUE_LAG\n"
+                          }
+                        }
+                      },
+                      "gateway": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          "health.log": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "2026-12-16 INFO gateway-edge HEARTBEAT_OK\n2026-12-16 WARN gateway-edge LATENCY_SPIKE\n"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: شمارش خطاهای واقعی در کل سرویس‌ها",
+      "lessonFa": "در زیرپوشه‌های cluster/services چند فایل لاگ مختلف قرار دارد. مراقب تله باشید: در کنار خطاهای واقعی، رویدادهای آزمایشی با برچسب DRYRUN هم با سطح ERROR ثبت شده‌اند! باید به‌صورت بازگشتی تمام خطاهای واقعی (بدون DRYRUN) را در کل سرویس‌ها بشمارید.",
+      "taskFa": "تعداد کل خطوط ERROR واقعی (غیر از DRYRUN) را در تمام فایل‌های زیرپوشه cluster/services محاسبه کنید.",
+      "hintsFa": [
+        "از جستجوی بازگشتی grep -r روی cluster/services استفاده کنید، خطوط DRYRUN را با grep -v حذف کنید و خروجی را به wc -l بفرستید.",
+        "دستور grep -r \"ERROR\" cluster/services | grep -v \"DRYRUN\" | wc -l را اجرا کنید."
+      ],
+      "solutionCommand": "grep -r \"ERROR\" cluster/services | grep -v \"DRYRUN\" | wc -l",
+      "checks": [
+        { "type": "command_matches", "target": "grep\\s+-r" },
+        { "type": "stdout_contains", "target": "9" }
+      ],
+      "successMessageFa": "دقیقاً ۹ خطای واقعی پس از حذف نویز DRYRUN در کل کلاستر شناسایی شد."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: رتبه‌بندی میکروسرویس‌ها بر اساس تعداد خطا",
+      "lessonFa": "خروجی جستجوی بازگشتی، مسیر فایل را با کاراکتر دو‌نقطه (:) به ابتدای هر خط اضافه می‌کند. پس از حذف خطاهای DRYRUN و جدا کردن بخش مسیر فایل، نام سرویس (ستون سوم متن لاگ) را استخراج کنید، فراوانی هر سرویس را بشمارید و به‌صورت نزولی در cluster/service_ranking.txt ذخیره نمایید.",
+      "taskFa": "رتبه‌بندی نزولی میکروسرویس‌های خطادار (بدون DRYRUN) را در فایل cluster/service_ranking.txt ذخیره کنید.",
+      "hintsFa": [
+        "پس از grep -r و grep -v، ابتدا با cut -d \":\" -f 2 مسیر فایل را بردارید، سپس با cut -d \" \" -f 3 نام سرویس را بگیرید و با sort | uniq -c | sort -nr رتبه‌بندی کنید.",
+        "دستور grep -r \"ERROR\" cluster/services | grep -v \"DRYRUN\" | cut -d \":\" -f 2 | cut -d \" \" -f 3 | sort | uniq -c | sort -nr > cluster/service_ranking.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep -r \"ERROR\" cluster/services | grep -v \"DRYRUN\" | cut -d \":\" -f 2 | cut -d \" \" -f 3 | sort | uniq -c | sort -nr > cluster/service_ranking.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/cluster/service_ranking.txt" },
+        { "type": "file_contains", "target": "/home/student/cluster/service_ranking.txt", "expectedValue": "5 billing-api" },
+        { "type": "file_contains", "target": "/home/student/cluster/service_ranking.txt", "expectedValue": "2 auth-api" }
+      ],
+      "successMessageFa": "عالی! سرویس billing-api با ۵ خطای واقعی در صدر فهرست قرار گرفت."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: کشف کد خطای غالب در سطح کلاستر",
+      "lessonFa": "برای یافتن ریشه مشترک اختلال بین سرویس‌ها، باید ببینید کدام کد خطا (ستون چهارم متن لاگ) بیشترین تکرار را بین تمام خطاهای واقعی دارد. فقط ردیف اول پرتکرارترین کد خطا را در cluster/top_error_code.txt ثبت کنید.",
+      "taskFa": "پرتکرارترین کد خطای واقعی در کل سرویس‌ها را استخراج کرده و فقط ردیف اول آن را در cluster/top_error_code.txt ذخیره کنید.",
+      "hintsFa": [
+        "مشابه قدم قبل عمل کنید اما ستون چهارم را با cut -d \" \" -f 4 جدا کنید و در پایان با head -n 1 فقط ردیف اول را نگه دارید.",
+        "دستور grep -r \"ERROR\" cluster/services | grep -v \"DRYRUN\" | cut -d \":\" -f 2 | cut -d \" \" -f 4 | sort | uniq -c | sort -nr | head -n 1 > cluster/top_error_code.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep -r \"ERROR\" cluster/services | grep -v \"DRYRUN\" | cut -d \":\" -f 2 | cut -d \" \" -f 4 | sort | uniq -c | sort -nr | head -n 1 > cluster/top_error_code.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/cluster/top_error_code.txt" },
+        { "type": "file_contains", "target": "/home/student/cluster/top_error_code.txt", "expectedValue": "5 DB_CONN_REFUSED" }
+      ],
+      "successMessageFa": "ریشه اصلی پیدا شد: خطای DB_CONN_REFUSED با ۵ رخداد در سه سرویس مختلف."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: تجمیع شواهد خطای دیتابیس در یک پرونده مرتب",
+      "lessonFa": "تیم دیتابیس درخواست کرده تمام رخدادهای DB_CONN_REFUSED در کل زیرپوشه‌های سرویس‌ها (با نام فایل مبدا) به‌صورت مرتب‌شده در فایل cluster/db_incident.log جمع‌آوری شوند.",
+      "taskFa": "تمام خطوط شامل DB_CONN_REFUSED را از cluster/services به‌صورت بازگشتی استخراج، مرتب و در cluster/db_incident.log ذخیره کنید.",
+      "hintsFa": [
+        "از grep -r \"DB_CONN_REFUSED\" cluster/services استفاده کنید و خروجی را پس از sort در فایل مقصد بریزید.",
+        "دستور grep -r \"DB_CONN_REFUSED\" cluster/services | sort > cluster/db_incident.log را اجرا کنید."
+      ],
+      "solutionCommand": "grep -r \"DB_CONN_REFUSED\" cluster/services | sort > cluster/db_incident.log",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/cluster/db_incident.log" },
+        { "type": "file_contains", "target": "/home/student/cluster/db_incident.log", "expectedValue": "auth/app.log" },
+        { "type": "file_contains", "target": "/home/student/cluster/db_incident.log", "expectedValue": "billing/app.log" },
+        { "type": "file_contains", "target": "/home/student/cluster/db_incident.log", "expectedValue": "orders/app.log" }
+      ],
+      "successMessageFa": "تمام شواهد همبسته از سه میکروسرویس در پرونده حادثه ثبت شد."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: قفل مجوز گزارش حادثه و ثبت وضعیت نهایی",
+      "lessonFa": "گزارش حادثه حاوی اطلاعات حساس زیرساخت است. در یک زنجیره شرطی، دسترسی فایل cluster/db_incident.log را فقط برای مالک (600) محدود کنید و عبارت CORRELATION_COMPLETE را در فایل cluster/status.txt ثبت نمایید.",
+      "taskFa": "مجوز cluster/db_incident.log را روی 600 قرار دهید و در ادامه عبارت CORRELATION_COMPLETE را در cluster/status.txt بنویسید.",
+      "hintsFa": [
+        "دو دستور chmod 600 و echo ... > را با عملگر && به هم وصل کنید.",
+        "دستور chmod 600 cluster/db_incident.log && echo \"CORRELATION_COMPLETE\" > cluster/status.txt را اجرا کنید."
+      ],
+      "solutionCommand": "chmod 600 cluster/db_incident.log && echo \"CORRELATION_COMPLETE\" > cluster/status.txt",
+      "checks": [
+        { "type": "permission_equals", "target": "/home/student/cluster/db_incident.log", "expectedValue": "rw-------" },
+        { "type": "path_exists", "target": "/home/student/cluster/status.txt" },
+        { "type": "file_contains", "target": "/home/student/cluster/status.txt", "expectedValue": "CORRELATION_COMPLETE" }
+      ],
+      "successMessageFa": "ماموریت ۵۱ با موفقیت تمام شد! همبستگی لاگ‌های چندسرویسی و قفل شواهد به‌دقت انجام گردید."
+    }
+  ]
+}

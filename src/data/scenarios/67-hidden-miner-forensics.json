@@ -1,0 +1,186 @@
+{
+  "id": "67-hidden-miner-forensics",
+  "titleFa": "ماموریت ۶۷: CTF شکار ماینر مخفی و پاک‌سازی کامل سرور",
+  "descriptionFa": "هشدار مصرف غیرعادی CPU روی سرور فعال شده و تیم امنیت به نفوذ یک ماینر رمزارز مخفی مشکوک است. در ۵ مرحله فایل‌های مخفی را شکار کنید، پردازش‌های فعال و لاگ نفوذ را بررسی کنید، بدافزارها را پاک کنید و گزارش فارنزیک را مهروموم نمایید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 20,
+  "xpReward": 470,
+  "taughtCommands": ["find", "ps", "grep", "rm", "echo", "chmod"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "srv": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "var": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "tmp": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          ".miner.sh": {
+                            "type": "file",
+                            "permissions": "rwxr-xr-x",
+                            "content": "#!/bin/bash\n# pool: stratum+tcp://evil.pool:3333\nWALLET=XMR_BAD_991\n"
+                          },
+                          "session.cache": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "CACHE_OK=1\n"
+                          }
+                        }
+                      },
+                      "log": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          "auth.log": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "Dec 16 09:00:01 srv sshd: Accepted publickey for admin from 10.10.0.5\nDec 16 09:04:12 srv sshd: Accepted publickey for deploy from 10.10.0.8\nDec 16 09:11:45 srv ALERT miner_dropper 198.51.100.77 payload=.miner.sh\nDec 16 09:12:00 srv sshd: session opened for user admin\nDec 16 09:15:20 srv ALERT miner_dropper 198.51.100.77 persist=.cron_job\n"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "etc": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "cron.d": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          ".cron_job": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "*/5 * * * * root /home/student/srv/var/tmp/.miner.sh\n"
+                          },
+                          "logrotate": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "0 0 * * * root /usr/sbin/logrotate\n"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "app": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "server.js": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "console.log('Production API healthy');\n"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: شکار فایل‌های مخفی مشکوک در کل سرور",
+      "lessonFa": "مهاجمان معمولاً بدافزار و فایل ماندگاری (Persistence) خود را با نقطه در ابتدای نام پنهان می‌کنند تا در لیست‌های عادی دیده نشوند. تمام فایل‌های مخفی (شروع‌شونده با نقطه) را در درخت srv جستجو کنید.",
+      "taskFa": "تمام فایل‌های معمولی که نام آن‌ها با نقطه شروع می‌شود را در پوشه srv پیدا کنید.",
+      "hintsFa": [
+        "از دستور find با -type f و الگوی -name \".*\" روی srv استفاده کنید.",
+        "دستور find srv -type f -name \".*\" را اجرا کنید."
+      ],
+      "solutionCommand": "find srv -type f -name \".*\"",
+      "checks": [
+        { "type": "command_matches", "target": "find\\s+srv.*\\.\\*" },
+        { "type": "stdout_contains", "target": ".miner.sh" },
+        { "type": "stdout_contains", "target": ".cron_job" }
+      ],
+      "successMessageFa": "عالی! هر دو فایل مخفی بدافزار (.miner.sh و .cron_job) کشف شدند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: بازرسی پردازش‌های فعال سیستم",
+      "lessonFa": "پیش از حذف فایل‌ها باید وضعیت پردازش‌های زنده سیستم را بررسی کنید تا مطمئن شوید سرویس‌های عادی (مثل nginx و sshd) فعال هستند و پردازش ماینر در حافظه در حال اجرا نیست.",
+      "taskFa": "فهرست پردازش‌های در حال اجرای سیستم را بررسی کنید.",
+      "hintsFa": [
+        "از دستور ps برای مشاهده پردازش‌های فعال استفاده کنید.",
+        "دستور ps را اجرا کنید."
+      ],
+      "solutionCommand": "ps",
+      "checks": [
+        { "type": "command_matches", "target": "^ps(\\s|$)" },
+        { "type": "stdout_contains", "target": "PID" },
+        { "type": "stdout_contains", "target": "nginx" }
+      ],
+      "successMessageFa": "لیست پردازش‌ها بررسی شد؛ هیچ پردازش ماینر فعالی در حافظه نیست و بدافزار صرفاً از طریق کران زمان‌بندی شده است."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: استخراج شواهد نفوذ (IOC) از لاگ احراز هویت",
+      "lessonFa": "فایل srv/var/log/auth.log شامل لاگ‌های ورود عادی مدیران سیستم است، اما میان آن‌ها هشدارهای miner_dropper به همراه IP مهاجم ثبت شده است. خطوط مربوط به miner_dropper را فیلتر کرده و در فایل شواهد srv/forensic_ioc.txt ذخیره کنید.",
+      "taskFa": "تمام خطوط شامل miner_dropper را از srv/var/log/auth.log استخراج کرده و در srv/forensic_ioc.txt ذخیره کنید.",
+      "hintsFa": [
+        "از grep \"miner_dropper\" و ریدایرکت > به srv/forensic_ioc.txt استفاده کنید.",
+        "دستور grep \"miner_dropper\" srv/var/log/auth.log > srv/forensic_ioc.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"miner_dropper\" srv/var/log/auth.log > srv/forensic_ioc.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/srv/forensic_ioc.txt" },
+        { "type": "file_contains", "target": "/home/student/srv/forensic_ioc.txt", "expectedValue": "198.51.100.77" }
+      ],
+      "successMessageFa": "شواهد فارنزیک شامل IP مهاجم (198.51.100.77) با موفقیت استخراج شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: پاک‌سازی کامل هر دو پی‌لود بدافزار",
+      "lessonFa": "اکنون باید بدون آسیب به فایل‌های قانونی (مثل logrotate و session.cache)، هر دو فایل مخفی srv/var/tmp/.miner.sh و srv/etc/cron.d/.cron_job را در یک زنجیره شرطی حذف کنید.",
+      "taskFa": "در یک خط با && هر دو فایل srv/var/tmp/.miner.sh و srv/etc/cron.d/.cron_job را پاک کنید.",
+      "hintsFa": [
+        "دو دستور rm را با && به هم متصل کنید.",
+        "دستور rm srv/var/tmp/.miner.sh && rm srv/etc/cron.d/.cron_job را اجرا کنید."
+      ],
+      "solutionCommand": "rm srv/var/tmp/.miner.sh && rm srv/etc/cron.d/.cron_job",
+      "checks": [
+        { "type": "path_not_exists", "target": "/home/student/srv/var/tmp/.miner.sh" },
+        { "type": "path_not_exists", "target": "/home/student/srv/etc/cron.d/.cron_job" },
+        { "type": "path_exists", "target": "/home/student/srv/etc/cron.d/logrotate" }
+      ],
+      "successMessageFa": "بدافزار ماینر و فایل ماندگاری کران به طور کامل از سرور پاک شدند."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: مهروموم کردن گزارش فارنزیک با مجوز ۶۰۰",
+      "lessonFa": "برای تکمیل زنجیره شواهد (Chain of Custody)، بدون پاک کردن محتوای قبلی گزارش srv/forensic_ioc.txt، عبارت STATUS=CLEANED را به انتهای آن اضافه کنید و مجوز فایل را روی 600 قفل نمایید.",
+      "taskFa": "عبارت STATUS=CLEANED را به انتهای srv/forensic_ioc.txt اضافه (append) کرده و مجوز آن را روی 600 قرار دهید.",
+      "hintsFa": [
+        "از عملگر >> برای افزودن به انتهای فایل و سپس && chmod 600 استفاده کنید.",
+        "دستور echo \"STATUS=CLEANED\" >> srv/forensic_ioc.txt && chmod 600 srv/forensic_ioc.txt را اجرا کنید."
+      ],
+      "solutionCommand": "echo \"STATUS=CLEANED\" >> srv/forensic_ioc.txt && chmod 600 srv/forensic_ioc.txt",
+      "checks": [
+        { "type": "file_contains", "target": "/home/student/srv/forensic_ioc.txt", "expectedValue": "198.51.100.77" },
+        { "type": "file_contains", "target": "/home/student/srv/forensic_ioc.txt", "expectedValue": "STATUS=CLEANED" },
+        { "type": "permission_equals", "target": "/home/student/srv/forensic_ioc.txt", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "ماموریت CTF ۶۷ با موفقیت کامل شد! سرور کاملاً پاک‌سازی و گزارش فارنزیک مهروموم شد."
+    }
+  ]
+}

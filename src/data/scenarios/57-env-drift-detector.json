@@ -1,0 +1,143 @@
+{
+  "id": "57-env-drift-detector",
+  "titleFa": "ماموریت ۵۷: کشف ناهمگونی (Drift) بین فایل‌های .env پروداکشن و استیجینگ",
+  "descriptionFa": "پس از آخرین دیپلوی، محیط پروداکشن رفتار غیرعادی دارد: یک متغیر حیاتی از فایل .env پروداکشن جا افتاده و مقادیر دیباگ استیجینگ به اشتباه در پروداکشن باقی مانده‌اند. کلیدها را مقایسه کنید، ناهمگونی را برطرف نمایید و فایل .env را قفل کنید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 16,
+  "xpReward": 390,
+  "taughtCommands": ["grep", "cut", "sort", "sed", "mv", "chmod", "wc"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "env_drift": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "staging": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      ".env": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "# Staging environment variables\nAPP_ENV=staging\nDEBUG=true\nLOG_LEVEL=debug\nDB_HOST=db.staging.internal\nCACHE_TTL=60\nRATE_LIMIT=1000\n"
+                      }
+                    }
+                  },
+                  "prod": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      ".env": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "# Production environment variables\nAPP_ENV=production\nDEBUG=true\nLOG_LEVEL=debug\nDB_HOST=db.prod.internal\nCACHE_TTL=300\n"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: استخراج کلیدهای مرتب‌شده محیط استیجینگ",
+      "lessonFa": "برای کشف ناهمگونی (Configuration Drift) بین دو محیط، ابتدا باید فهرست تمیز و مرتب نام متغیرها را بدون مقادیر و بدون خطوط کامنت (#) استخراج کنید. نام کلیدهای env_drift/staging/.env را استخراج و مرتب کرده در env_drift/staging_keys.txt ذخیره کنید.",
+      "taskFa": "کلیدهای مرتب‌شده فایل env_drift/staging/.env (بدون کامنت) را در env_drift/staging_keys.txt ذخیره کنید.",
+      "hintsFa": [
+        "کامنت‌ها را با grep -v \"#\" حذف کنید، نام کلید را با cut -d \"=\" -f 1 بگیرید و با sort مرتب کنید.",
+        "دستور grep -v \"#\" env_drift/staging/.env | cut -d \"=\" -f 1 | sort > env_drift/staging_keys.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep -v \"#\" env_drift/staging/.env | cut -d \"=\" -f 1 | sort > env_drift/staging_keys.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/env_drift/staging_keys.txt" },
+        { "type": "file_contains", "target": "/home/student/env_drift/staging_keys.txt", "expectedValue": "RATE_LIMIT" },
+        { "type": "file_contains", "target": "/home/student/env_drift/staging_keys.txt", "expectedValue": "APP_ENV" }
+      ],
+      "successMessageFa": "کلیدهای محیط استیجینگ (۶ کلید شامل RATE_LIMIT) استخراج شدند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: استخراج کلیدهای مرتب‌شده محیط پروداکشن",
+      "lessonFa": "اکنون دقیقاً همین کار را برای env_drift/prod/.env انجام دهید و نام کلیدهای مرتب‌شده آن را در env_drift/prod_keys.txt ذخیره کنید تا مشخص شود کدام کلید در پروداکشن غایب است.",
+      "taskFa": "کلیدهای مرتب‌شده فایل env_drift/prod/.env (بدون کامنت) را در env_drift/prod_keys.txt ذخیره کنید.",
+      "hintsFa": [
+        "همان پایپ grep -v \"#\" | cut -d \"=\" -f 1 | sort را روی env_drift/prod/.env اجرا کنید.",
+        "دستور grep -v \"#\" env_drift/prod/.env | cut -d \"=\" -f 1 | sort > env_drift/prod_keys.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep -v \"#\" env_drift/prod/.env | cut -d \"=\" -f 1 | sort > env_drift/prod_keys.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/env_drift/prod_keys.txt" },
+        { "type": "file_contains", "target": "/home/student/env_drift/prod_keys.txt", "expectedValue": "CACHE_TTL" },
+        { "type": "file_contains", "target": "/home/student/env_drift/prod_keys.txt", "expectedValue": "DB_HOST" }
+      ],
+      "successMessageFa": "ناهمگونی مشخص شد: کلید RATE_LIMIT در پروداکشن وجود ندارد!"
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: غیرفعال‌سازی حالت دیباگ در پیکربندی پروداکشن",
+      "lessonFa": "علاوه بر کلید جاافتاده، در env_drift/prod/.env هنوز دو مقدار خطرناک DEBUG=true و LOG_LEVEL=debug فعال مانده‌اند. با زنجیره sed، مقدار DEBUG=true را به DEBUG=false و LOG_LEVEL=debug را به LOG_LEVEL=warn تغییر داده و در env_drift/prod/.env.fixed ذخیره کنید.",
+      "taskFa": "نسخه اصلاح‌شده پروداکشن را با تبدیل DEBUG=true→DEBUG=false و LOG_LEVEL=debug→LOG_LEVEL=warn در env_drift/prod/.env.fixed بسازید.",
+      "hintsFa": [
+        "دو دستور sed را با پایپ به هم وصل کرده و در env_drift/prod/.env.fixed ذخیره کنید.",
+        "دستور sed \"s/DEBUG=true/DEBUG=false/g\" env_drift/prod/.env | sed \"s/LOG_LEVEL=debug/LOG_LEVEL=warn/g\" > env_drift/prod/.env.fixed را اجرا کنید."
+      ],
+      "solutionCommand": "sed \"s/DEBUG=true/DEBUG=false/g\" env_drift/prod/.env | sed \"s/LOG_LEVEL=debug/LOG_LEVEL=warn/g\" > env_drift/prod/.env.fixed",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/env_drift/prod/.env.fixed" },
+        { "type": "file_contains", "target": "/home/student/env_drift/prod/.env.fixed", "expectedValue": "DEBUG=false" },
+        { "type": "file_contains", "target": "/home/student/env_drift/prod/.env.fixed", "expectedValue": "LOG_LEVEL=warn" }
+      ],
+      "successMessageFa": "تنظیمات دیباگ در فایل موقت پروداکشن اصلاح شدند."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: افزودن کلید جاافتاده، جایگزینی و قفل مجوز .env",
+      "lessonFa": "حالا در یک زنجیره شرطی && سه کار را پیوسته انجام دهید: ۱) خط RATE_LIMIT=5000 را به انتهای env_drift/prod/.env.fixed اضافه کنید (با >>)، ۲) فایل .env.fixed را جایگزین env_drift/prod/.env کنید، ۳) مجوز env_drift/prod/.env را روی 600 قفل نمایید.",
+      "taskFa": "مقدار RATE_LIMIT=5000 را به .env.fixed بیفزایید، آن را روی prod/.env جایگزین کنید و مجوزش را روی 600 قفل کنید.",
+      "hintsFa": [
+        "از echo ... >>، mv و chmod 600 با عملگر && استفاده کنید.",
+        "دستور echo \"RATE_LIMIT=5000\" >> env_drift/prod/.env.fixed && mv env_drift/prod/.env.fixed env_drift/prod/.env && chmod 600 env_drift/prod/.env را اجرا کنید."
+      ],
+      "solutionCommand": "echo \"RATE_LIMIT=5000\" >> env_drift/prod/.env.fixed && mv env_drift/prod/.env.fixed env_drift/prod/.env && chmod 600 env_drift/prod/.env",
+      "checks": [
+        { "type": "path_not_exists", "target": "/home/student/env_drift/prod/.env.fixed" },
+        { "type": "file_contains", "target": "/home/student/env_drift/prod/.env", "expectedValue": "RATE_LIMIT=5000" },
+        { "type": "file_contains", "target": "/home/student/env_drift/prod/.env", "expectedValue": "DEBUG=false" },
+        { "type": "file_contains", "target": "/home/student/env_drift/prod/.env", "expectedValue": "LOG_LEVEL=warn" },
+        { "type": "permission_equals", "target": "/home/student/env_drift/prod/.env", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "فایل .env پروداکشن همگام‌سازی و با مجوز ۶۰۰ قفل شد."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: تایید نهایی هم‌ترازی تعداد کلیدهای پروداکشن",
+      "lessonFa": "برای اطمینان از اینکه تعداد کلیدهای فعال env_drift/prod/.env اکنون با استیجینگ برابر شده است، تعداد خطوط غیرکامنت این فایل را بشمارید.",
+      "taskFa": "تعداد متغیرهای فعال (خطوط بدون #) در فایل env_drift/prod/.env را بشمارید.",
+      "hintsFa": [
+        "از grep -v \"#\" و wc -l استفاده کنید.",
+        "دستور grep -v \"#\" env_drift/prod/.env | wc -l را اجرا کنید."
+      ],
+      "solutionCommand": "grep -v \"#\" env_drift/prod/.env | wc -l",
+      "checks": [
+        { "type": "stdout_contains", "target": "6" }
+      ],
+      "successMessageFa": "دقیقاً ۶ کلید فعال! ناهمگونی پیکربندی بین استیجینگ و پروداکشن به‌طور کامل رفع شد."
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 {
   "id": "48-text-etl-pipeline",
-  "titleFa": "ماموریت ۴۸: ساخت پایپ‌لاین ETL متنی با ۵ دستور زنجیره‌ای",
-  "descriptionFa": "یک فایل خام از برچسب‌های فنی (Tags) دریافت کرده‌اید که ترکیبی از حروف بزرگ و کوچک، خط زیر (_) و خط تیره (-) به همراه موارد تکراری است. باید یک پایپ‌لاین ۵ مرحله‌ای (Extract, Transform, Load) بسازید تا برچسب‌ها را یکدست و پاک‌سازی کنید.",
+  "titleFa": "ماموریت ۴۸: چالش ETL پاک‌سازی دیتاست کثیف کاربران",
+  "descriptionFa": "چالش سخت پردازش متن: یک فایل CSV کثیف شامل کامنت‌ها، کاربران مسدودشده (BANNED)، ایمیل‌های تکراری با حروف درهم و کاراکترهای خراب دارید. باید با پایپ‌های چندمرحله‌ای آن را تمیز، استاندارد و آمارگیری کنید.",
   "difficulty": "advanced",
-  "estimatedMinutes": 11,
-  "xpReward": 330,
-  "taughtCommands": ["cat", "tr", "sed", "sort", "uniq"],
+  "estimatedMinutes": 15,
+  "xpReward": 360,
+  "taughtCommands": ["grep", "cut", "tr", "sed", "sort", "uniq", "wc"],
   "initialCwd": "/home/student",
   "initialVfs": {
     "type": "dir",
@@ -23,10 +23,10 @@
                 "type": "dir",
                 "permissions": "rwxr-xr-x",
                 "children": {
-                  "raw_tags.txt": {
+                  "users_raw.csv": {
                     "type": "file",
                     "permissions": "rw-r--r--",
-                    "content": "LINUX_OPS\nDOCKER_DEV\nlinux-ops\nK8S_CLUSTER\ndocker-dev\nTERRAFORM_IAC\nk8s-cluster\n"
+                    "content": "# Exported user dump\n101,SARA_DEV@MAIL.IR,active\n102,BAD_BOT@SPAM.NET,BANNED\n103,sara-dev@mail.ir,active\n104,ALI_OPS@MAIL.IR,active\n# trailing test row\n105,REZA_SEC@MAIL.IR,active\n106,ali-ops@mail.ir,active\n107,GHOST@MAIL.IR,BANNED\n"
                   }
                 }
               }
@@ -39,69 +39,83 @@
   "steps": [
     {
       "stepNumber": 1,
-      "titleFa": "قدم اول: استخراج و کوچک کردن حروف با tr",
-      "lessonFa": "در گام اول تبدیل (Transform)، محتوای فایل را با cat می‌خوانیم و با tr A-Z a-z همه حروف را به حروف کوچک تبدیل می‌کنیم.",
-      "taskFa": "محتوای فایل etl/raw_tags.txt را بخوانید و تمام حروف آن را به حروف کوچک تبدیل کنید.",
+      "titleFa": "قدم اول: حذف کامنت‌ها و اکانت‌های BANNED در یک زنجیره",
+      "lessonFa": "فایل etl/users_raw.csv هم خطوط کامنت (شروع با #) دارد و هم کاربران BANNED. فقط ردیف‌های معتبر و فعال را نگه دارید و ببینید.",
+      "taskFa": "خطوط شامل # و خطوط شامل BANNED را از etl/users_raw.csv حذف کرده و فقط ردیف‌های فعال را نمایش دهید.",
       "hintsFa": [
-        "خروجی cat etl/raw_tags.txt را به tr A-Z a-z پایپ کنید.",
-        "دستور cat etl/raw_tags.txt | tr A-Z a-z را اجرا کنید."
+        "از دو grep -v پشت سر هم (یا grep \"active\") استفاده کنید.",
+        "دستور grep -v \"#\" etl/users_raw.csv | grep -v \"BANNED\" را اجرا کنید."
       ],
-      "solutionCommand": "cat etl/raw_tags.txt | tr A-Z a-z",
+      "solutionCommand": "grep -v \"#\" etl/users_raw.csv | grep -v \"BANNED\"",
       "checks": [
-        { "type": "command_matches", "target": "cat\\s+etl/raw_tags\\.txt\\s*\\|\\s*tr\\s+A-Z\\s+a-z" },
-        { "type": "stdout_contains", "target": "linux_ops" }
+        { "type": "stdout_contains", "target": "SARA_DEV@MAIL.IR" },
+        { "type": "stdout_contains", "target": "REZA_SEC@MAIL.IR" }
       ],
-      "successMessageFa": "گام اول انجام شد؛ حالا هنوز برخی برچسب‌ها خط زیر (_) و برخی خط تیره (-) دارند."
+      "successMessageFa": "کامنت‌ها و اکانت‌های مسدودشده فیلتر شدند."
     },
     {
       "stepNumber": 2,
-      "titleFa": "قدم دوم: تبدیل همه خط‌زیرها (_) به خط‌تیره (-) با sed",
-      "lessonFa": "برای یکدست شدن قالب برچسب‌ها، خروجی مرحله قبل را به sed \"s/_/-/g\" می‌دهیم تا هر کاراکتر _ به - تبدیل شود.",
-      "taskFa": "در ادامه پایپ‌لاین قبلی، تمام کاراکترهای _ را با sed به - تبدیل کنید.",
+      "titleFa": "قدم دوم: استخراج ستون ایمیل و یکدست‌سازی حروف و کاراکترها",
+      "lessonFa": "ایمیل‌ها در ستون ۲ هستند اما ترکیبی از حروف بزرگ/کوچک و خط‌زیر (_) و خط‌تیره (-) دارند. در یک پایپ، ستون دوم را ببرید، همه را کوچک کنید و _ را به - تبدیل نمایید.",
+      "taskFa": "از ردیف‌های active فایل etl/users_raw.csv، ستون ایمیل را جدا کرده، حروف را کوچک و _ را به - تبدیل کنید.",
       "hintsFa": [
-        "به انتهای دستور قبلی | sed \"s/_/-/g\" اضافه کنید.",
-        "دستور cat etl/raw_tags.txt | tr A-Z a-z | sed \"s/_/-/g\" را اجرا کنید."
+        "از grep \"active\" | cut -d \",\" -f 2 | tr A-Z a-z | sed \"s/_/-/g\" استفاده کنید.",
+        "دستور grep \"active\" etl/users_raw.csv | cut -d \",\" -f 2 | tr A-Z a-z | sed \"s/_/-/g\" را اجرا کنید."
       ],
-      "solutionCommand": "cat etl/raw_tags.txt | tr A-Z a-z | sed \"s/_/-/g\"",
+      "solutionCommand": "grep \"active\" etl/users_raw.csv | cut -d \",\" -f 2 | tr A-Z a-z | sed \"s/_/-/g\"",
       "checks": [
-        { "type": "command_matches", "target": "tr\\s+A-Z\\s+a-z\\s*\\|\\s*sed\\s+[\"']s/_/-/g[\"']" },
-        { "type": "stdout_contains", "target": "terraform-iac" }
+        { "type": "stdout_contains", "target": "sara-dev@mail.ir" },
+        { "type": "stdout_contains", "target": "ali-ops@mail.ir" }
       ],
-      "successMessageFa": "عالی! حالا همه برچسب‌ها قالب یکسان دارند و موارد تکراری قابل شناسایی هستند."
+      "successMessageFa": "عالی! حالا ایمیل‌های تکراری دقیقاً شکل یکسان پیدا کرده‌اند."
     },
     {
       "stepNumber": 3,
-      "titleFa": "قدم سوم: مرتب‌سازی و حذف تکراری‌ها در زنجیره ۵ دستوری",
-      "lessonFa": "با اضافه کردن | sort | uniq به انتهای زنجیره، تمام برچسب‌های تکراری حذف می‌شوند و یک فهرست مرتب و یکتا به دست می‌آید.",
-      "taskFa": "پایپ‌لاین ۵ دستوری کامل (cat، tr، sed، sort و uniq) را اجرا کنید تا برچسب‌های یکتا نمایش داده شوند.",
+      "titleFa": "قدم سوم: اجرای پایپ ۶ مرحله‌ای کامل و ذخیره ایمیل‌های یکتا",
+      "lessonFa": "پایپ مرحله قبل را با مرتب‌سازی و حذف تکراری‌ها کامل کنید و خروجی تمیز نهایی را در etl/clean_emails.txt ذخیره کنید.",
+      "taskFa": "ایمیل‌های فعال، استاندارد، مرتب و بدون تکرار را با یک پایپ کامل در etl/clean_emails.txt ذخیره کنید.",
       "hintsFa": [
-        "به ادامه دستور قبلی | sort | uniq اضافه کنید.",
-        "دستور cat etl/raw_tags.txt | tr A-Z a-z | sed \"s/_/-/g\" | sort | uniq را اجرا کنید."
+        "به انتهای دستور قبلی | sort | uniq > etl/clean_emails.txt اضافه کنید.",
+        "دستور grep \"active\" etl/users_raw.csv | cut -d \",\" -f 2 | tr A-Z a-z | sed \"s/_/-/g\" | sort | uniq > etl/clean_emails.txt را اجرا کنید."
       ],
-      "solutionCommand": "cat etl/raw_tags.txt | tr A-Z a-z | sed \"s/_/-/g\" | sort | uniq",
+      "solutionCommand": "grep \"active\" etl/users_raw.csv | cut -d \",\" -f 2 | tr A-Z a-z | sed \"s/_/-/g\" | sort | uniq > etl/clean_emails.txt",
       "checks": [
-        { "type": "command_matches", "target": "sed.*\\|\\s*sort\\s*\\|\\s*uniq" },
-        { "type": "stdout_contains", "target": "docker-dev" },
-        { "type": "stdout_contains", "target": "k8s-cluster" }
+        { "type": "path_exists", "target": "/home/student/etl/clean_emails.txt" },
+        { "type": "file_contains", "target": "/home/student/etl/clean_emails.txt", "expectedValue": "ali-ops@mail.ir" },
+        { "type": "file_contains", "target": "/home/student/etl/clean_emails.txt", "expectedValue": "reza-sec@mail.ir" },
+        { "type": "file_contains", "target": "/home/student/etl/clean_emails.txt", "expectedValue": "sara-dev@mail.ir" }
       ],
-      "successMessageFa": "فوق‌العاده! ۵ دستور کوچک لینوکس مثل یک موتور ETL حرفه‌ای عمل کردند."
+      "successMessageFa": "فوق‌العاده! پایپ ۶ مرحله‌ای ETL تمام داده‌ها را تمیز و یکتاسازی کرد."
     },
     {
       "stepNumber": 4,
-      "titleFa": "قدم چهارم: بارگذاری خروجی تمیز در فایل نهایی (Load)",
-      "lessonFa": "مرحله آخر ETL بارگذاری (Load) است؛ خروجی نهایی پایپ‌لاین را با > در فایل etl/clean_tags.txt ذخیره می‌کنیم.",
-      "taskFa": "نتیجه نهایی پایپ‌لاین ۵ دستوری را در فایل etl/clean_tags.txt ذخیره کنید.",
+      "titleFa": "قدم چهارم: تایید تعداد نهایی کاربران یکتا",
+      "lessonFa": "برای گزارش به تیم داده، تعداد خطوط فایل etl/clean_emails.txt را بشمارید تا ببینید از ۹ خط اولیه چند ایمیل یکتای واقعی باقی مانده است.",
+      "taskFa": "تعداد ایمیل‌های یکتای داخل etl/clean_emails.txt را بشمارید.",
       "hintsFa": [
-        "به انتهای پایپ‌لاین قبلی > etl/clean_tags.txt اضافه کنید.",
-        "دستور cat etl/raw_tags.txt | tr A-Z a-z | sed \"s/_/-/g\" | sort | uniq > etl/clean_tags.txt را اجرا کنید."
+        "از wc -l روی فایل etl/clean_emails.txt استفاده کنید.",
+        "دستور wc -l etl/clean_emails.txt را اجرا کنید."
       ],
-      "solutionCommand": "cat etl/raw_tags.txt | tr A-Z a-z | sed \"s/_/-/g\" | sort | uniq > etl/clean_tags.txt",
+      "solutionCommand": "wc -l etl/clean_emails.txt",
       "checks": [
-        { "type": "path_exists", "target": "/home/student/etl/clean_tags.txt" },
-        { "type": "file_contains", "target": "/home/student/etl/clean_tags.txt", "expectedValue": "terraform-iac" },
-        { "type": "file_contains", "target": "/home/student/etl/clean_tags.txt", "expectedValue": "linux-ops" }
+        { "type": "stdout_contains", "target": "3" }
       ],
-      "successMessageFa": "تبریک! پایپ‌لاین ETL متنی با موفقیت کامل شد و فایل etl/clean_tags.txt آماده استفاده است."
+      "successMessageFa": "دقیقاً ۳ ایمیل یکتا و معتبر استخراج شد!"
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: قفل مجوز خروجی نهایی",
+      "lessonFa": "لیست ایمیل کاربران داده حساس محسوب می‌شود و فقط باید برای مالک قابل خواندن و نوشتن باشد.",
+      "taskFa": "مجوز فایل etl/clean_emails.txt را به 600 تغییر دهید.",
+      "hintsFa": [
+        "از chmod 600 استفاده کنید.",
+        "دستور chmod 600 etl/clean_emails.txt را اجرا کنید."
+      ],
+      "solutionCommand": "chmod 600 etl/clean_emails.txt",
+      "checks": [
+        { "type": "permission_equals", "target": "/home/student/etl/clean_emails.txt", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "پایپ‌لاین ETL کامل، امن و آماده تحویل شد!"
     }
   ]
 }

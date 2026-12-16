@@ -1,11 +1,11 @@
 {
   "id": "50-final-linux-mastery",
-  "titleFa": "ماموریت ۵۰: آزمون نهایی تسلط بر لینوکس (چالش جامع SRE)",
-  "descriptionFa": "این آخرین و جامع‌ترین ماموریت LinuCMD است! در نقش مهندس ارشد SRE باید فایل‌های پوشه sre را کشف کنید، منبع خطای ۵۰۲ درگاه پرداخت را از لاگ استخراج کنید، اسکریپت بازیابی را از حالت آزمایشی به حالت عملیاتی تبدیل کنید و مجوز فایل‌ها را طبق استاندارد امنیت قفل و تنظیم کنید.",
+  "titleFa": "ماموریت ۵۰: آزمون ارشد SRE و مهار بحران درگاه پرداخت",
+  "descriptionFa": "درگاه پرداخت پروداکشن دچار خطای ۵۰۲ شده، فایل بکاپ مخفی لو رفته و اسکریپت بازیابی هنوز روی حالت آزمایشی است. بدون راهنمای مستقیم، در ۶ مرحله بحران را مهار و سرور را امن کنید.",
   "difficulty": "advanced",
-  "estimatedMinutes": 12,
-  "xpReward": 350,
-  "taughtCommands": ["find", "grep", "cut", "sort", "uniq", "sed", "chmod"],
+  "estimatedMinutes": 20,
+  "xpReward": 500,
+  "taughtCommands": ["find", "grep", "cut", "sort", "uniq", "head", "sed", "chmod", "rm"],
   "initialCwd": "/home/student",
   "initialVfs": {
     "type": "dir",
@@ -30,7 +30,34 @@
                       "gateway.log": {
                         "type": "file",
                         "permissions": "rw-r--r--",
-                        "content": "10.50.1.9 502 /pay\n10.50.1.2 200 /home\n10.50.1.9 502 /pay\n10.50.1.4 502 /auth\n10.50.1.9 502 /pay\n10.50.1.2 200 /status\n"
+                        "content": "10.50.1.9 502 /api/pay\n10.50.1.2 200 /health\n10.50.1.9 502 /api/pay\n10.50.1.4 502 /api/auth\n10.50.1.9 502 /api/pay\n10.50.1.7 500 /api/pay\n10.50.1.2 200 /status\n10.50.1.9 502 /api/pay\n10.50.1.4 200 /api/pay\n"
+                      },
+                      "noise.log": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "INFO heartbeat ok\nINFO cron tick\n"
+                      }
+                    }
+                  },
+                  "config": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      ".env.bak": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "PAYMENT_API_KEY=LEAKED_PROD_KEY_991\n"
+                      }
+                    }
+                  },
+                  "keys": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "deploy.pem": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "-----BEGIN PRIVATE KEY-----\nPROD_DEPLOY_KEY\n-----END PRIVATE KEY-----\n"
                       }
                     }
                   },
@@ -41,7 +68,7 @@
                       "recover.sh": {
                         "type": "file",
                         "permissions": "rw-r--r--",
-                        "content": "#!/bin/bash\nMODE=dry_run\necho \"Recovery mode: $MODE\"\n"
+                        "content": "#!/bin/bash\nMODE=dry_run\nTARGET=staging-pay\necho \"Recovery: $MODE on $TARGET\"\n"
                       }
                     }
                   }
@@ -56,9 +83,9 @@
   "steps": [
     {
       "stepNumber": 1,
-      "titleFa": "قدم اول: نقشه‌برداری از تمام فایل‌های محیط SRE",
-      "lessonFa": "هر مهندس SRE کار را با شناخت دقیق دارایی‌ها شروع می‌کند. با find و گزینه -type f فقط فایل‌های معمولی داخل پوشه sre را فهرست می‌کنیم.",
-      "taskFa": "تمام فایل‌های موجود در پوشه sre را با دستور find پیدا کنید.",
+      "titleFa": "قدم اول: کشف کل دارایی‌ها و فایل‌های مخفی محیط SRE",
+      "lessonFa": "بدون دانستن اینکه دقیقاً چه فایل‌هایی (از جمله فایل‌های مخفی) داخل sre هست، هیچ اقدامی نکنید. تمام فایل‌های معمولی داخل sre را لیست کنید.",
+      "taskFa": "تمام فایل‌های داخل پوشه sre و زیرپوشه‌های آن را با find پیدا کنید.",
       "hintsFa": [
         "از find sre -type f استفاده کنید.",
         "دستور find sre -type f را اجرا کنید."
@@ -66,58 +93,92 @@
       "solutionCommand": "find sre -type f",
       "checks": [
         { "type": "command_matches", "target": "find\\s+sre\\s+-type\\s+f" },
-        { "type": "stdout_contains", "target": "gateway.log" },
-        { "type": "stdout_contains", "target": "recover.sh" }
+        { "type": "stdout_contains", "target": ".env.bak" },
+        { "type": "stdout_contains", "target": "deploy.pem" }
       ],
-      "successMessageFa": "هر دو فایل کلیدی gateway.log و recover.sh شناسایی شدند."
+      "successMessageFa": "همه فایل‌ها شامل فایل مخفی لو‌رفته .env.bak و کلید deploy.pem شناسایی شدند."
     },
     {
       "stepNumber": 2,
-      "titleFa": "قدم دوم: استخراج IPهای دچار خطای ۵۰۲ با پایپ تحلیلی",
-      "lessonFa": "با ترکیب grep، cut، sort، uniq -c و sort -nr فهرست رتبه‌بندی‌شده IPهایی را که خطای 502 دریافت کرده‌اند در فایل sre/outage_ips.txt ذخیره می‌کنیم.",
-      "taskFa": "خطوط شامل 502 در sre/logs/gateway.log را فیلتر کرده، IPها را شمارش و نزولی مرتب کنید و در sre/outage_ips.txt ذخیره کنید.",
+      "titleFa": "قدم دوم: شکار کانون اصلی خطای ۵۰۲ روی مسیر /api/pay",
+      "lessonFa": "در sre/logs/gateway.log هم خطاهای 502 روی /api/auth هست، هم 500 و هم 200! فقط خطوطی را که هم 502 هستند و هم روی /api/pay رخ داده‌اند فیلتر کنید، IPها را بشمارید، نزولی مرتب کنید و فقط ردیف اول را در sre/top_outage.txt ذخیره نمایید.",
+      "taskFa": "با یک پایپ کامل، IP شماره ۱ خطای 502 در مسیر /api/pay را پیدا کرده و در sre/top_outage.txt ذخیره کنید.",
       "hintsFa": [
-        "از پایپ grep \"502\" sre/logs/gateway.log | cut -d \" \" -f 1 | sort | uniq -c | sort -nr استفاده کنید و با > در sre/outage_ips.txt بریزید.",
-        "دستور grep \"502\" sre/logs/gateway.log | cut -d \" \" -f 1 | sort | uniq -c | sort -nr > sre/outage_ips.txt را اجرا کنید."
+        "از دو grep پشت هم (برای 502 و /api/pay)، سپس cut -d \" \" -f 1 | sort | uniq -c | sort -nr | head -n 1 استفاده کنید.",
+        "دستور grep \"502\" sre/logs/gateway.log | grep \"/api/pay\" | cut -d \" \" -f 1 | sort | uniq -c | sort -nr | head -n 1 > sre/top_outage.txt را اجرا کنید."
       ],
-      "solutionCommand": "grep \"502\" sre/logs/gateway.log | cut -d \" \" -f 1 | sort | uniq -c | sort -nr > sre/outage_ips.txt",
+      "solutionCommand": "grep \"502\" sre/logs/gateway.log | grep \"/api/pay\" | cut -d \" \" -f 1 | sort | uniq -c | sort -nr | head -n 1 > sre/top_outage.txt",
       "checks": [
-        { "type": "path_exists", "target": "/home/student/sre/outage_ips.txt" },
-        { "type": "file_contains", "target": "/home/student/sre/outage_ips.txt", "expectedValue": "3 10.50.1.9" }
+        { "type": "path_exists", "target": "/home/student/sre/top_outage.txt" },
+        { "type": "file_contains", "target": "/home/student/sre/top_outage.txt", "expectedValue": "4 10.50.1.9" }
       ],
-      "successMessageFa": "گزارش قطعی ساخته شد! نود 10.50.1.9 با ۳ خطای ۵۰۲ کانون اصلی مشکل است."
+      "successMessageFa": "عالی! نود 10.50.1.9 با ۴ خطای ۵۰۲ روی /api/pay دقیقاً شناسایی شد."
     },
     {
       "stepNumber": 3,
-      "titleFa": "قدم سوم: تبدیل اسکریپت بازیابی به حالت عملیاتی (live)",
-      "lessonFa": "اسکریپت recover.sh فعلاً روی حالت dry_run تنظیم شده است. با sed آن را به live تغییر می‌دهیم و در فایل جدید sre/scripts/recover_live.sh ذخیره می‌کنیم.",
-      "taskFa": "عبارت dry_run را در sre/scripts/recover.sh به live تبدیل کرده و نتیجه را در sre/scripts/recover_live.sh ذخیره کنید.",
+      "titleFa": "قدم سوم: شمارش کل درخواست‌های غیرموفق (غیر از 200)",
+      "lessonFa": "تیم مدیریت می‌خواهد بداند در کل چند خط در gateway.log وضعیت 200 نداشته‌اند. بدون شمردن دستی، با فیلتر معکوس و شمارش خطوط این عدد را محاسبه کنید.",
+      "taskFa": "تعداد کل خطوطی از sre/logs/gateway.log را که شامل 200 نیستند بشمارید.",
       "hintsFa": [
-        "از sed \"s/dry_run/live/g\" و ریدایرکت > استفاده کنید.",
-        "دستور sed \"s/dry_run/live/g\" sre/scripts/recover.sh > sre/scripts/recover_live.sh را اجرا کنید."
+        "از grep -v \"200\" همراه با پایپ به wc -l استفاده کنید.",
+        "دستور grep -v \"200\" sre/logs/gateway.log | wc -l را اجرا کنید."
       ],
-      "solutionCommand": "sed \"s/dry_run/live/g\" sre/scripts/recover.sh > sre/scripts/recover_live.sh",
+      "solutionCommand": "grep -v \"200\" sre/logs/gateway.log | wc -l",
       "checks": [
-        { "type": "path_exists", "target": "/home/student/sre/scripts/recover_live.sh" },
-        { "type": "file_contains", "target": "/home/student/sre/scripts/recover_live.sh", "expectedValue": "MODE=live" }
+        { "type": "stdout_contains", "target": "6" }
       ],
-      "successMessageFa": "اسکریپت بازیابی عملیاتی ساخته شد و آماده تنظیم مجوز نهایی است."
+      "successMessageFa": "دقیقاً ۶ درخواست خطادار در لاگ ثبت شده است."
     },
     {
       "stepNumber": 4,
-      "titleFa": "قدم چهارم: تنظیم مجوزهای استاندارد امنیتی و اجرایی",
-      "lessonFa": "در گام پایانی، اسکریپت بازیابی باید اجرایی (755) و فایل گزارش IPهای بحران باید محرمانه و فقط در دسترس مالک (600) باشد. هر دو را با && اعمال می‌کنیم.",
-      "taskFa": "مجوز sre/scripts/recover_live.sh را به 755 و مجوز sre/outage_ips.txt را به 600 تغییر دهید.",
+      "titleFa": "قدم چهارم: تبدیل دوگانه اسکریپت ریکاوری به حالت پروداکشن",
+      "lessonFa": "اسکریپت sre/scripts/recover.sh دو مقدار آزمایشی دارد: dry_run باید به production و staging-pay باید به prod-pay تبدیل شود. هر دو را با زنجیره sed اعمال کرده و در sre/scripts/recover_prod.sh ذخیره کنید.",
+      "taskFa": "نسخه پروداکشن اسکریپت را با تبدیل dry_run→production و staging-pay→prod-pay در sre/scripts/recover_prod.sh بسازید.",
       "hintsFa": [
-        "دو دستور chmod را با عملگر && ترکیب کنید.",
-        "دستور chmod 755 sre/scripts/recover_live.sh && chmod 600 sre/outage_ips.txt را اجرا کنید."
+        "دو دستور sed را با | پشت هم بگذارید و با > ذخیره کنید.",
+        "دستور sed \"s/dry_run/production/g\" sre/scripts/recover.sh | sed \"s/staging-pay/prod-pay/g\" > sre/scripts/recover_prod.sh را اجرا کنید."
       ],
-      "solutionCommand": "chmod 755 sre/scripts/recover_live.sh && chmod 600 sre/outage_ips.txt",
+      "solutionCommand": "sed \"s/dry_run/production/g\" sre/scripts/recover.sh | sed \"s/staging-pay/prod-pay/g\" > sre/scripts/recover_prod.sh",
       "checks": [
-        { "type": "permission_equals", "target": "/home/student/sre/scripts/recover_live.sh", "expectedValue": "rwxr-xr-x" },
-        { "type": "permission_equals", "target": "/home/student/sre/outage_ips.txt", "expectedValue": "rw-------" }
+        { "type": "path_exists", "target": "/home/student/sre/scripts/recover_prod.sh" },
+        { "type": "file_contains", "target": "/home/student/sre/scripts/recover_prod.sh", "expectedValue": "MODE=production" },
+        { "type": "file_contains", "target": "/home/student/sre/scripts/recover_prod.sh", "expectedValue": "TARGET=prod-pay" }
       ],
-      "successMessageFa": "تبریک بزرگ! شما تمام ۵۰ ماموریت ترمینال LinuCMD را با موفقیت پشت سر گذاشتید و حالا به خط فرمان لینوکس مسلط هستید."
+      "successMessageFa": "اسکریپت بازیابی پروداکشن بدون خطا تولید شد."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: سخت‌سازی ۳گانه امنیتی در یک دستور زنجیره‌ای",
+      "lessonFa": "حالا در یک زنجیره واحد با && سه عملیات حساس را هم‌زمان اجرا کنید: ۱) کلید sre/keys/deploy.pem را روی 600 قفل کنید، ۲) اسکریپت sre/scripts/recover_prod.sh را روی 755 اجرایی کنید، ۳) فایل مخفی لو‌رفته sre/config/.env.bak را پاک کنید.",
+      "taskFa": "در یک خط با && مجوز deploy.pem را 600، مجوز recover_prod.sh را 755 و فایل .env.bak را حذف کنید.",
+      "hintsFa": [
+        "سه دستور chmod، chmod و rm را با && به هم متصل کنید.",
+        "دستور chmod 600 sre/keys/deploy.pem && chmod 755 sre/scripts/recover_prod.sh && rm sre/config/.env.bak را اجرا کنید."
+      ],
+      "solutionCommand": "chmod 600 sre/keys/deploy.pem && chmod 755 sre/scripts/recover_prod.sh && rm sre/config/.env.bak",
+      "checks": [
+        { "type": "permission_equals", "target": "/home/student/sre/keys/deploy.pem", "expectedValue": "rw-------" },
+        { "type": "permission_equals", "target": "/home/student/sre/scripts/recover_prod.sh", "expectedValue": "rwxr-xr-x" },
+        { "type": "path_not_exists", "target": "/home/student/sre/config/.env.bak" }
+      ],
+      "successMessageFa": "فوق‌العاده! هر سه کنترل امنیتی در یک خط و بدون خطا اعمال شدند."
+    },
+    {
+      "stepNumber": 6,
+      "titleFa": "قدم ششم: مهر تایید نهایی SRE و قفل گزارش",
+      "lessonFa": "برای بستن رسمی پرونده، عبارت SRE_MASTER_VERIFIED را در فایل sre/VERIFIED.txt بنویسید و مجوز آن را روی 600 قفل کنید.",
+      "taskFa": "فایل sre/VERIFIED.txt را با متن SRE_MASTER_VERIFIED بسازید و مجوز آن را روی 600 تنظیم کنید.",
+      "hintsFa": [
+        "از echo ... > و chmod 600 با && استفاده کنید.",
+        "دستور echo \"SRE_MASTER_VERIFIED\" > sre/VERIFIED.txt && chmod 600 sre/VERIFIED.txt را اجرا کنید."
+      ],
+      "solutionCommand": "echo \"SRE_MASTER_VERIFIED\" > sre/VERIFIED.txt && chmod 600 sre/VERIFIED.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/sre/VERIFIED.txt" },
+        { "type": "file_contains", "target": "/home/student/sre/VERIFIED.txt", "expectedValue": "SRE_MASTER_VERIFIED" },
+        { "type": "permission_equals", "target": "/home/student/sre/VERIFIED.txt", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "تبریک! فاز Gentoo و ماموریت ۵۰ با موفقیت پشت سر گذاشته شد. حالا آماده ورود به چالش‌های فوق‌حرفه‌ای NixOS و Linux From Scratch (مراحل ۵۱ تا ۷۷) هستید!"
     }
   ]
 }

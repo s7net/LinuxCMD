@@ -1,0 +1,130 @@
+{
+  "id": "59-passwd-account-audit",
+  "titleFa": "ماموریت ۵۹: ممیزی حساب‌های کاربری و شل‌های فعال سیستم",
+  "descriptionFa": "در ممیزی دوره‌ای امنیت سرور، اسنپ‌شاتی از فایل حساب‌های کاربری (مشابه /etc/passwd) تهیه شده است. گزارش‌هایی از وجود یک حساب مشکوک با دسترسی ریشه (UID 0) رسیده است! حساب‌های دارای شل فعال را استخراج کنید، حساب مخرب را کشف کنید و گزارش ممیزی را قفل نمایید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 18,
+  "xpReward": 420,
+  "taughtCommands": ["grep", "cut", "sort", "wc", "chmod"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "iam": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "etc": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "passwd.snapshot": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsre_admin:x:1001:1001:SRE Admin:/home/sre_admin:/bin/bash\ndeploy_bot:x:1002:1002:Deploy Bot:/home/deploy_bot:/bin/bash\npostgres:x:110:115:PostgreSQL:/var/lib/postgresql:/bin/false\nnobody:x:65534:65534:nobody:/nonexistent:/usr/sbin/nologin\ntemp_intern:x:1003:1003:Temp Intern:/home/temp_intern:/bin/bash\nbackup_svc:x:1004:1004:Backup Service:/var/backups:/bin/sh\nghost_user:x:0:0:Suspicious Root Clone:/tmp:/bin/bash\n"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: شمارش حساب‌های سرویسی قفل‌شده با nologin",
+      "lessonFa": "در فایل iam/etc/passwd.snapshot هر خط ۷ ستون جداشده با دو‌نقطه (:) دارد که ستون اول نام کاربری و ستون آخر شل ورود است. ابتدا بررسی کنید چند حساب کاربری با شل nologin قفل شده‌اند.",
+      "taskFa": "تعداد حساب‌های دارای nologin در فایل iam/etc/passwd.snapshot را بشمارید.",
+      "hintsFa": [
+        "از grep روی \"nologin\" و پایپ به wc -l استفاده کنید.",
+        "دستور grep \"nologin\" iam/etc/passwd.snapshot | wc -l را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"nologin\" iam/etc/passwd.snapshot | wc -l",
+      "checks": [
+        { "type": "stdout_contains", "target": "3" }
+      ],
+      "successMessageFa": "۳ حساب سرویسی به‌درستی با nologin قفل شده‌اند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: استخراج فهرست مرتب کاربران دارای شل /bin/bash",
+      "lessonFa": "باید ببینید دقیقاً چه کاربرانی می‌توانند با شل /bin/bash وارد سیستم شوند. خطوط دارای /bin/bash را فیلتر کنید، نام کاربری (ستون اول با جداکننده :) را جدا کنید، مرتب نمایید و در iam/bash_users.txt ذخیره کنید.",
+      "taskFa": "فهرست مرتب‌شده نام کاربرانی که شل /bin/bash دارند را در iam/bash_users.txt ذخیره کنید.",
+      "hintsFa": [
+        "با grep \"/bin/bash\" خطوط را جدا کنید، با cut -d \":\" -f 1 نام کاربری را بگیرید و با sort مرتب نمایید.",
+        "دستور grep \"/bin/bash\" iam/etc/passwd.snapshot | cut -d \":\" -f 1 | sort > iam/bash_users.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"/bin/bash\" iam/etc/passwd.snapshot | cut -d \":\" -f 1 | sort > iam/bash_users.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/iam/bash_users.txt" },
+        { "type": "file_contains", "target": "/home/student/iam/bash_users.txt", "expectedValue": "ghost_user" },
+        { "type": "file_contains", "target": "/home/student/iam/bash_users.txt", "expectedValue": "sre_admin" },
+        { "type": "file_contains", "target": "/home/student/iam/bash_users.txt", "expectedValue": "temp_intern" }
+      ],
+      "successMessageFa": "فهرست ۵ کاربر دارای شل Bash (از جمله کاربر مشکوک ghost_user) استخراج شد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: شکار حساب بک‌دور با UID 0",
+      "lessonFa": "یکی از خطرناک‌ترین درهای پشتی در لینوکس، ساخت یک حساب غیر از root با شناسه کاربری و گروهی صفر (:x:0:0:) است. خطوط دارای :x:0:0: را پیدا کنید، حساب قانونی root را با فیلتر معکوس حذف کنید و رکورد حساب مخرب را در iam/uid0_alert.txt ذخیره نمایید.",
+      "taskFa": "حساب مشکوک دارای :x:0:0: (به‌جز root) را از iam/etc/passwd.snapshot استخراج و در iam/uid0_alert.txt ذخیره کنید.",
+      "hintsFa": [
+        "از grep \":x:0:0:\" و سپس grep -v \"root\" استفاده کنید و نتیجه را به iam/uid0_alert.txt هدایت نمایید.",
+        "دستور grep \":x:0:0:\" iam/etc/passwd.snapshot | grep -v \"root\" > iam/uid0_alert.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep \":x:0:0:\" iam/etc/passwd.snapshot | grep -v \"root\" > iam/uid0_alert.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/iam/uid0_alert.txt" },
+        { "type": "file_contains", "target": "/home/student/iam/uid0_alert.txt", "expectedValue": "ghost_user:x:0:0:" }
+      ],
+      "successMessageFa": "بک‌دور کشف شد! حساب ghost_user با UID 0 و شل /bin/bash شناسایی گردید."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: شمارش کل حساب‌های دارای شل تعاملی فعال",
+      "lessonFa": "مراقب تله باشید: علاوه بر nologin، حساب postgres هم با /bin/false قفل شده و حساب backup_svc شل /bin/sh دارد! تعداد کل حساب‌هایی را بشمارید که نه nologin دارند و نه /bin/false.",
+      "taskFa": "تعداد کل حساب‌های دارای شل فعال (حذف nologin و /bin/false) را در iam/etc/passwd.snapshot بشمارید.",
+      "hintsFa": [
+        "دو دستور grep -v پشت هم برای حذف nologin و /bin/false بزنید و به wc -l پایپ کنید.",
+        "دستور grep -v \"nologin\" iam/etc/passwd.snapshot | grep -v \"/bin/false\" | wc -l را اجرا کنید."
+      ],
+      "solutionCommand": "grep -v \"nologin\" iam/etc/passwd.snapshot | grep -v \"/bin/false\" | wc -l",
+      "checks": [
+        { "type": "stdout_contains", "target": "6" }
+      ],
+      "successMessageFa": "دقیقاً ۶ حساب دارای شل فعال (۵ کاربر bash و ۱ کاربر sh) در سیستم وجود دارد."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: تولید گزارش مرتب حساب‌های فعال و قفل دسترسی آن",
+      "lessonFa": "در گام آخر، نام کاربری تمام حساب‌های دارای شل فعال (بدون nologin و بدون /bin/false) را استخراج و مرتب کرده در فایل iam/active_shells_audit.txt ذخیره کنید و در همان زنجیره، مجوز فایل گزارش را روی 600 قفل نمایید.",
+      "taskFa": "فهرست مرتب کاربران دارای شل فعال را در iam/active_shells_audit.txt ذخیره کرده و مجوز آن را به 600 تغییر دهید.",
+      "hintsFa": [
+        "پس از حذف nologin و /bin/false، نام کاربری را با cut -d \":\" -f 1 و sort ذخیره کنید و با && مجوز را chmod 600 نمایید.",
+        "دستور grep -v \"nologin\" iam/etc/passwd.snapshot | grep -v \"/bin/false\" | cut -d \":\" -f 1 | sort > iam/active_shells_audit.txt && chmod 600 iam/active_shells_audit.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep -v \"nologin\" iam/etc/passwd.snapshot | grep -v \"/bin/false\" | cut -d \":\" -f 1 | sort > iam/active_shells_audit.txt && chmod 600 iam/active_shells_audit.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/iam/active_shells_audit.txt" },
+        { "type": "file_contains", "target": "/home/student/iam/active_shells_audit.txt", "expectedValue": "backup_svc" },
+        { "type": "file_contains", "target": "/home/student/iam/active_shells_audit.txt", "expectedValue": "ghost_user" },
+        { "type": "file_contains", "target": "/home/student/iam/active_shells_audit.txt", "expectedValue": "sre_admin" },
+        { "type": "permission_equals", "target": "/home/student/iam/active_shells_audit.txt", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "ماموریت ۵۹ با موفقیت به پایان رسید! ممیزی حساب‌های کاربری و کشف بک‌دور UID 0 کامل شد."
+    }
+  ]
+}

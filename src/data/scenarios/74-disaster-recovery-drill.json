@@ -1,0 +1,154 @@
+{
+  "id": "74-disaster-recovery-drill",
+  "titleFa": "ماموریت ۷۴: مانور بازیابی از بحران (Disaster Recovery Drill)",
+  "descriptionFa": "سرور اصلی از دسترس خارج شده و باید تنظیمات پروداکشن را از بکاپ استیجینگ بازسازی کنید. هر ۳ پارامتر استیجینگ را در یک خط لوله ۳مرحله‌ای اصلاح کنید، صفر بودن ارجاع به استیجینگ را اثبات کنید و مجوزهای بازیابی را قفل نمایید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 21,
+  "xpReward": 530,
+  "taughtCommands": ["ls", "cat", "sed", "grep", "chmod", "rm", "echo"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "dr": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "backups": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "service.conf.bak": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "ENV=staging\nDB_HOST=db-staging.local\nCACHE_NODE=redis-staging.local\nMAX_CONN=500\n"
+                      },
+                      "obsolete.conf.bak": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "ENV=dev\nDB_HOST=localhost\n"
+                      }
+                    }
+                  },
+                  "scripts": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "restore.sh": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "#!/bin/bash\necho \"Executing DR failover restore\"\n"
+                      }
+                    }
+                  },
+                  "prod": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: بررسی آرشیو بکاپ‌ها و مطالعه فایل مرجع",
+      "lessonFa": "در پوشه dr/backups هم بکاپ معتبر service.conf.bak وجود دارد و هم فایل منسوخ obsolete.conf.bak. پیش از بازسازی، در یک خط زنجیره‌ای فهرست کامل پوشه بکاپ و محتوای dr/backups/service.conf.bak را بررسی کنید.",
+      "taskFa": "فهرست فایل‌های dr/backups و محتوای dr/backups/service.conf.bak را در یک خط با && نمایش دهید.",
+      "hintsFa": [
+        "از ls -la و cat با عملگر && استفاده کنید.",
+        "دستور ls -la dr/backups && cat dr/backups/service.conf.bak را اجرا کنید."
+      ],
+      "solutionCommand": "ls -la dr/backups && cat dr/backups/service.conf.bak",
+      "checks": [
+        { "type": "stdout_contains", "target": "service.conf.bak" },
+        { "type": "stdout_contains", "target": "db-staging.local" },
+        { "type": "stdout_contains", "target": "redis-staging.local" }
+      ],
+      "successMessageFa": "هر سه مقدار استیجینگ در فایل بکاپ مرجع شناسایی شدند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: بازسازی تنظیمات پروداکشن با خط لوله ۳مرحله‌ای sed",
+      "lessonFa": "در فایل dr/backups/service.conf.bak سه مقدار مربوط به محیط استیجینگ باید به پروداکشن تبدیل شوند: ENV=staging به ENV=production، مقدار db-staging.local به db-prod.local و مقدار redis-staging.local به redis-prod.local. هر سه تبدیل را در یک پایپ ۳مرحله‌ای اجرا کرده و خروجی را در dr/prod/service.conf ذخیره کنید.",
+      "taskFa": "فایل dr/prod/service.conf را با تبدیل هر ۳ مقدار استیجینگ به پروداکشن از روی بکاپ بسازید.",
+      "hintsFa": [
+        "سه دستور sed را با پایپ | پشت هم بگذارید و خروجی نهایی را با > به dr/prod/service.conf هدایت کنید.",
+        "دستور sed \"s/ENV=staging/ENV=production/g\" dr/backups/service.conf.bak | sed \"s/db-staging.local/db-prod.local/g\" | sed \"s/redis-staging.local/redis-prod.local/g\" > dr/prod/service.conf را اجرا کنید."
+      ],
+      "solutionCommand": "sed \"s/ENV=staging/ENV=production/g\" dr/backups/service.conf.bak | sed \"s/db-staging.local/db-prod.local/g\" | sed \"s/redis-staging.local/redis-prod.local/g\" > dr/prod/service.conf",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/dr/prod/service.conf" },
+        { "type": "file_contains", "target": "/home/student/dr/prod/service.conf", "expectedValue": "ENV=production" },
+        { "type": "file_contains", "target": "/home/student/dr/prod/service.conf", "expectedValue": "DB_HOST=db-prod.local" },
+        { "type": "file_contains", "target": "/home/student/dr/prod/service.conf", "expectedValue": "CACHE_NODE=redis-prod.local" }
+      ],
+      "successMessageFa": "فایل تنظیمات پروداکشن با موفقیت از بکاپ بازسازی شد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: اثبات صفر بودن هرگونه ارجاع به staging",
+      "lessonFa": "اگر حتی یک خط با عبارت staging در تنظیمات بازیابی‌شده جا مانده باشد، مانور DR شکست می‌خورد. در یک دستور زنجیره‌ای تعداد تکرار staging را در dr/prod/service.conf بشمارید (باید 0 باشد) و وجود db-prod.local را تایید کنید.",
+      "taskFa": "صفر بودن عبارت staging و وجود db-prod.local را در dr/prod/service.conf بررسی کنید.",
+      "hintsFa": [
+        "از grep -c \"staging\" و && grep \"db-prod.local\" استفاده کنید.",
+        "دستور grep -c \"staging\" dr/prod/service.conf && grep \"db-prod.local\" dr/prod/service.conf را اجرا کنید."
+      ],
+      "solutionCommand": "grep -c \"staging\" dr/prod/service.conf && grep \"db-prod.local\" dr/prod/service.conf",
+      "checks": [
+        { "type": "stdout_contains", "target": "0" },
+        { "type": "stdout_contains", "target": "db-prod.local" }
+      ],
+      "successMessageFa": "تایید شد: صفر ارجاع به استیجینگ و اتصال صحیح به دیتابیس پروداکشن."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: تنظیم مجوزهای دقیق بازیابی و حذف بکاپ منسوخ",
+      "lessonFa": "برای آماده‌سازی نهایی، در یک زنجیره && سه کار را انجام دهید: مجوز dr/prod/service.conf را روی 600 قفل کنید، اسکریپت dr/scripts/restore.sh را روی 755 اجرایی کنید و فایل منسوخ dr/backups/obsolete.conf.bak را حذف نمایید.",
+      "taskFa": "در یک خط با && مجوز service.conf را 600، مجوز restore.sh را 755 و فایل obsolete.conf.bak را حذف کنید.",
+      "hintsFa": [
+        "دستورهای chmod 600، chmod 755 و rm را با && ترکیب کنید.",
+        "دستور chmod 600 dr/prod/service.conf && chmod 755 dr/scripts/restore.sh && rm dr/backups/obsolete.conf.bak را اجرا کنید."
+      ],
+      "solutionCommand": "chmod 600 dr/prod/service.conf && chmod 755 dr/scripts/restore.sh && rm dr/backups/obsolete.conf.bak",
+      "checks": [
+        { "type": "permission_equals", "target": "/home/student/dr/prod/service.conf", "expectedValue": "rw-------" },
+        { "type": "permission_equals", "target": "/home/student/dr/scripts/restore.sh", "expectedValue": "rwxr-xr-x" },
+        { "type": "path_not_exists", "target": "/home/student/dr/backups/obsolete.conf.bak" }
+      ],
+      "successMessageFa": "مجوزهای بازیابی قفل شدند و بکاپ منسوخ پاکسازی شد."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: صدور، قفل‌گذاری و تایید مانیفست سلامت DR",
+      "lessonFa": "برای ثبت موفقیت مانور بازیابی، عبارت DR_74_RECOVERY_VERIFIED را در فایل dr/prod/DR_HEALTH_74.txt بنویسید، مجوز آن را روی 600 قفل کنید و محتوای آن را بخوانید — همه در یک زنجیره &&.",
+      "taskFa": "مانیفست DR_HEALTH_74.txt را بسازید، مجوز آن را 600 کنید و محتوای آن را تایید نمایید.",
+      "hintsFa": [
+        "از echo ... >، chmod 600 و cat در یک زنجیره && استفاده کنید.",
+        "دستور echo \"DR_74_RECOVERY_VERIFIED\" > dr/prod/DR_HEALTH_74.txt && chmod 600 dr/prod/DR_HEALTH_74.txt && cat dr/prod/DR_HEALTH_74.txt را اجرا کنید."
+      ],
+      "solutionCommand": "echo \"DR_74_RECOVERY_VERIFIED\" > dr/prod/DR_HEALTH_74.txt && chmod 600 dr/prod/DR_HEALTH_74.txt && cat dr/prod/DR_HEALTH_74.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/dr/prod/DR_HEALTH_74.txt" },
+        { "type": "file_contains", "target": "/home/student/dr/prod/DR_HEALTH_74.txt", "expectedValue": "DR_74_RECOVERY_VERIFIED" },
+        { "type": "permission_equals", "target": "/home/student/dr/prod/DR_HEALTH_74.txt", "expectedValue": "rw-------" },
+        { "type": "stdout_contains", "target": "DR_74_RECOVERY_VERIFIED" }
+      ],
+      "successMessageFa": "عالی! مانور بازیابی از بحران (DR Drill) با موفقیت کامل به پایان رسید."
+    }
+  ]
+}

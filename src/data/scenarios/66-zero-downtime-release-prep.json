@@ -1,0 +1,162 @@
+{
+  "id": "66-zero-downtime-release-prep",
+  "titleFa": "ماموریت ۶۶: آماده‌سازی ریلیز Zero-Downtime و پاک‌سازی نسخه قدیمی",
+  "descriptionFa": "باید نسخه جدید v2.2 را بدون قطعی سرویس آماده کنید: ساختار ریلیز جدید را بسازید، قالب پیکربندی را با ۳ جایگزینی متوالی رندر کنید، مجوز اسکریپت مهاجرت و کلید محرمانه را تنظیم کنید و نسخه منسوخ v2.1 را حذف نمایید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 19,
+  "xpReward": 450,
+  "taughtCommands": ["mkdir", "cp", "sed", "chmod", "rm", "grep", "echo"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "deploy": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "releases": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "v2.1": {
+                        "type": "dir",
+                        "permissions": "rwxr-xr-x",
+                        "children": {
+                          "app.conf": {
+                            "type": "file",
+                            "permissions": "rw-r--r--",
+                            "content": "APP_ENV=production\nAPP_VERSION=v2.1\nAPI_HOST=old.linucmd.ir\n"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "templates": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "app.conf.tpl": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "APP_ENV=__ENV__\nAPP_VERSION=__VER__\nAPI_HOST=__HOST__\nWORKERS=4\n"
+                      },
+                      "migrate.sh": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "#!/bin/bash\necho \"Running zero-downtime DB migration...\"\n"
+                      }
+                    }
+                  },
+                  "secrets": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "prod.key": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "PROD_JWT_SIGNING_KEY=88af901e2b\n"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: ایجاد پوشه ریلیز v2.2 و کپی اسکریپت مهاجرت",
+      "lessonFa": "در استقرار Zero-Downtime هر نسخه در پوشه مجزای خود ساخته می‌شود تا نسخه قبلی تا لحظه سوئیچ دست‌نخورده بماند. پوشه deploy/releases/v2.2 را بسازید و اسکریپت deploy/templates/migrate.sh را داخل آن کپی کنید.",
+      "taskFa": "در یک خط با && پوشه deploy/releases/v2.2 را ساخته و migrate.sh را به آن کپی کنید.",
+      "hintsFa": [
+        "از mkdir -p و cp همراه با && استفاده کنید.",
+        "دستور mkdir -p deploy/releases/v2.2 && cp deploy/templates/migrate.sh deploy/releases/v2.2/migrate.sh را اجرا کنید."
+      ],
+      "solutionCommand": "mkdir -p deploy/releases/v2.2 && cp deploy/templates/migrate.sh deploy/releases/v2.2/migrate.sh",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/deploy/releases/v2.2" },
+        { "type": "path_exists", "target": "/home/student/deploy/releases/v2.2/migrate.sh" }
+      ],
+      "successMessageFa": "ساختار ریلیز v2.2 ایجاد و اسکریپت مهاجرت کپی شد."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: رندر قالب پیکربندی با زنجیره ۳مرحله‌ای sed",
+      "lessonFa": "فایل deploy/templates/app.conf.tpl دارای سه متغیر جایگزینی است: __ENV__ باید به production، مقدار __VER__ به v2.2 و __HOST__ به api.linucmd.ir تبدیل شوند. بدون تغییر فایل قالب اصلی، خروجی نهایی را در deploy/releases/v2.2/app.conf ذخیره کنید.",
+      "taskFa": "هر ۳ متغیر فایل app.conf.tpl را با پایپ ۳مرحله‌ای sed جایگزین کرده و در deploy/releases/v2.2/app.conf ذخیره نمایید.",
+      "hintsFa": [
+        "سه دستور sed را با | به هم زنجیر کنید و خروجی را با > در deploy/releases/v2.2/app.conf بریزید.",
+        "دستور sed \"s/__ENV__/production/g\" deploy/templates/app.conf.tpl | sed \"s/__VER__/v2.2/g\" | sed \"s/__HOST__/api.linucmd.ir/g\" > deploy/releases/v2.2/app.conf را اجرا کنید."
+      ],
+      "solutionCommand": "sed \"s/__ENV__/production/g\" deploy/templates/app.conf.tpl | sed \"s/__VER__/v2.2/g\" | sed \"s/__HOST__/api.linucmd.ir/g\" > deploy/releases/v2.2/app.conf",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/deploy/releases/v2.2/app.conf" },
+        { "type": "file_contains", "target": "/home/student/deploy/releases/v2.2/app.conf", "expectedValue": "APP_ENV=production" },
+        { "type": "file_contains", "target": "/home/student/deploy/releases/v2.2/app.conf", "expectedValue": "APP_VERSION=v2.2" },
+        { "type": "file_contains", "target": "/home/student/deploy/releases/v2.2/app.conf", "expectedValue": "API_HOST=api.linucmd.ir" }
+      ],
+      "successMessageFa": "فایل پیکربندی نسخه v2.2 با موفقیت رندر شد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: اجرایی کردن اسکریپت مهاجرت و قفل کلید پروداکشن",
+      "lessonFa": "اسکریپت migrate.sh در نسخه جدید باید قابلیت اجرا (755) داشته باشد و کلید محرمانه deploy/secrets/prod.key که اکنون مجوز باز دارد باید روی 600 قفل شود.",
+      "taskFa": "در یک خط با && مجوز deploy/releases/v2.2/migrate.sh را 755 و مجوز deploy/secrets/prod.key را 600 قرار دهید.",
+      "hintsFa": [
+        "از chmod 755 و chmod 600 همراه با && استفاده کنید.",
+        "دستور chmod 755 deploy/releases/v2.2/migrate.sh && chmod 600 deploy/secrets/prod.key را اجرا کنید."
+      ],
+      "solutionCommand": "chmod 755 deploy/releases/v2.2/migrate.sh && chmod 600 deploy/secrets/prod.key",
+      "checks": [
+        { "type": "permission_equals", "target": "/home/student/deploy/releases/v2.2/migrate.sh", "expectedValue": "rwxr-xr-x" },
+        { "type": "permission_equals", "target": "/home/student/deploy/secrets/prod.key", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "مجوزهای اسکریپت و کلید محرمانه به درستی تنظیم شدند."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: پاک‌سازی کامل پوشه ریلیز منسوخ v2.1",
+      "lessonFa": "نسخه قدیمی deploy/releases/v2.1 دیگر معتبر نیست و نگهداری آن باعث مصرف فضا و خطر بازگشت اشتباه به تنظیمات قدیمی می‌شود. این پوشه را به صورت بازگشتی حذف کنید.",
+      "taskFa": "پوشه deploy/releases/v2.1 و محتویات آن را به صورت کامل حذف کنید.",
+      "hintsFa": [
+        "از دستور rm -rf برای حذف بازگشتی پوشه استفاده کنید.",
+        "دستور rm -rf deploy/releases/v2.1 را اجرا کنید."
+      ],
+      "solutionCommand": "rm -rf deploy/releases/v2.1",
+      "checks": [
+        { "type": "path_not_exists", "target": "/home/student/deploy/releases/v2.1" },
+        { "type": "path_exists", "target": "/home/student/deploy/releases/v2.2/app.conf" }
+      ],
+      "successMessageFa": "نسخه منسوخ v2.1 با موفقیت از سرور پاک‌سازی شد."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: تایید نسخه جدید و ثبت اشاره‌گر ریلیز فعال",
+      "lessonFa": "به عنوان آخرین گام استقرار، ابتدا مطمئن شوید مقدار APP_VERSION=v2.2 در فایل پیکربندی نسخه جدید وجود دارد و در صورت موفقیت، رشته v2.2 را در فایل deploy/CURRENT_RELEASE ثبت کنید.",
+      "taskFa": "در یک خط با && وجود APP_VERSION=v2.2 را در deploy/releases/v2.2/app.conf بررسی کرده و v2.2 را در deploy/CURRENT_RELEASE بنویسید.",
+      "hintsFa": [
+        "دستور grep را با && به echo \"v2.2\" > deploy/CURRENT_RELEASE متصل کنید.",
+        "دستور grep \"APP_VERSION=v2.2\" deploy/releases/v2.2/app.conf && echo \"v2.2\" > deploy/CURRENT_RELEASE را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"APP_VERSION=v2.2\" deploy/releases/v2.2/app.conf && echo \"v2.2\" > deploy/CURRENT_RELEASE",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/deploy/CURRENT_RELEASE" },
+        { "type": "file_contains", "target": "/home/student/deploy/CURRENT_RELEASE", "expectedValue": "v2.2" }
+      ],
+      "successMessageFa": "ماموریت ۶۶ کامل شد! ریلیز Zero-Downtime نسخه v2.2 با موفقیت آماده و ثبت گردید."
+    }
+  ]
+}

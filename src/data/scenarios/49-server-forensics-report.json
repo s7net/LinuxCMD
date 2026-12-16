@@ -1,11 +1,11 @@
 {
   "id": "49-server-forensics-report",
-  "titleFa": "ماموریت ۴۹: گزارش جامع جرم‌شناسی دیجیتال پس از نفوذ",
-  "descriptionFa": "سیستم تشخیص نفوذ (IDS) هشدار فعالیت مشکوک روی سرور داده است. باید فرآیندهای در حال اجرا را بررسی کنید، اسکریپت مشکوک را بیابید، مجوز اجرای آن را برای خنثی‌سازی بگیرید و شواهد ورودهای ناموفق را در یک گزارش جرم‌شناسی ثبت کنید.",
+  "titleFa": "ماموریت ۴۹: جرم‌شناسی دیجیتال پس از نفوذ به سرور (CTF)",
+  "descriptionFa": "چالش سخت امنیتی: هشدار نفوذ روی سرور فعال شده است! باید فایل مخفی مهاجم را پیدا کنید، IP اصلی حمله Brute-Force را از لاگ استخراج کنید، بک‌دور را حذف، کلید SSH آسیب‌دیده را قفل و گزارش جرم‌شناسی بسازید.",
   "difficulty": "advanced",
-  "estimatedMinutes": 12,
-  "xpReward": 340,
-  "taughtCommands": ["ps", "find", "chmod", "echo", "grep"],
+  "estimatedMinutes": 16,
+  "xpReward": 380,
+  "taughtCommands": ["find", "grep", "cut", "sort", "uniq", "head", "chmod", "rm"],
   "initialCwd": "/home/student",
   "initialVfs": {
     "type": "dir",
@@ -19,19 +19,41 @@
             "type": "dir",
             "permissions": "rwxr-xr-x",
             "children": {
-              "audit": {
+              "incident": {
                 "type": "dir",
                 "permissions": "rwxr-xr-x",
                 "children": {
                   "auth.log": {
                     "type": "file",
                     "permissions": "rw-r--r--",
-                    "content": "May 12 03:11:04 linuxcmd sshd: Failed password for root from 203.0.113.77\nMay 12 03:11:09 linuxcmd sshd: Accepted publickey for student from 10.0.0.5\nMay 12 03:11:15 linuxcmd sshd: Failed password for root from 203.0.113.77\nMay 12 03:12:01 linuxcmd sshd: Failed password for admin from 203.0.113.77\n"
+                    "content": "2026-12-16 01:02:11 FAILED 185.220.101.44 root\n2026-12-16 01:02:12 ACCEPTED 10.0.0.8 student\n2026-12-16 01:02:13 FAILED 185.220.101.44 root\n2026-12-16 01:02:14 FAILED 45.33.12.9 admin\n2026-12-16 01:02:15 FAILED 185.220.101.44 admin\n2026-12-16 01:02:16 FAILED 185.220.101.44 root\n2026-12-16 01:02:17 ACCEPTED 10.0.0.8 deploy\n2026-12-16 01:02:18 FAILED 91.108.4.12 root\n2026-12-16 01:02:19 FAILED 185.220.101.44 ubuntu\n"
                   },
-                  "suspicious.sh": {
-                    "type": "file",
-                    "permissions": "rwxrwxrwx",
-                    "content": "#!/bin/bash\n# unauthorized persistence payload\n"
+                  "cache": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      ".backdoor.sh": {
+                        "type": "file",
+                        "permissions": "rwxrwxrwx",
+                        "content": "#!/bin/bash\n# suspicious reverse shell placeholder\n"
+                      },
+                      "index.tmp": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "normal cache file\n"
+                      }
+                    }
+                  },
+                  "ssh": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "id_ed25519": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "-----BEGIN OPENSSH PRIVATE KEY-----\nMOCK_KEY_DATA\n-----END OPENSSH PRIVATE KEY-----\n"
+                      }
+                    }
                   }
                 }
               }
@@ -44,67 +66,83 @@
   "steps": [
     {
       "stepNumber": 1,
-      "titleFa": "قدم اول: بررسی فرآیندهای فعال سیستم با ps",
-      "lessonFa": "در جرم‌شناسی زنده سرور، اولین گام بررسی فرآیندهای در حال اجرا با دستور ps است تا مطمئن شویم پردازه ناشناسی در پس‌زمینه فعال نیست.",
-      "taskFa": "فهرست فرآیندهای در حال اجرا را با دستور ps مشاهده کنید.",
+      "titleFa": "قدم اول: شکار اسکریپت مخفی مهاجم در عمق پوشه incident",
+      "lessonFa": "مهاجم یک اسکریپت با پسوند .sh را جایی در زیرپوشه‌های incident مخفی کرده است. آن را با find پیدا کنید.",
+      "taskFa": "هر فایل با پسوند .sh را در پوشه incident جستجو و مسیر دقیقش را پیدا کنید.",
       "hintsFa": [
-        "دستور ps را اجرا کنید.",
-        "کافی است ps را تایپ کرده و Enter بزنید."
+        "از find incident -name \"*.sh\" استفاده کنید.",
+        "دستور find incident -name \"*.sh\" را اجرا کنید."
       ],
-      "solutionCommand": "ps",
+      "solutionCommand": "find incident -name \"*.sh\"",
       "checks": [
-        { "type": "command_matches", "target": "^ps(\\s|$)" },
-        { "type": "stdout_contains", "target": "PID" }
+        { "type": "stdout_contains", "target": ".backdoor.sh" }
       ],
-      "successMessageFa": "فهرست فرآیندها بررسی شد؛ حالا باید فایل‌های مشکوک داخل پوشه audit را پیدا کنیم."
+      "successMessageFa": "بک‌دور مخفی در مسیر incident/cache/.backdoor.sh کشف شد!"
     },
     {
       "stepNumber": 2,
-      "titleFa": "قدم دوم: کشف اسکریپت مشکوک با find",
-      "lessonFa": "مهاجمان معمولاً اسکریپت‌های خود را با پسوند .sh در مسیرهای مختلف قرار می‌دهند. با find پوشه audit را برای یافتن فایل‌های شل می‌گردیم.",
-      "taskFa": "تمام فایل‌های با پسوند .sh را در پوشه audit پیدا کنید.",
+      "titleFa": "قدم دوم: شناسایی IP شماره ۱ حمله Brute-Force در یک پایپ",
+      "lessonFa": "فایل incident/auth.log شامل ورودهای موفق و ناموفق است (ستون ۴ آدرس IP است). در یک پایپ، فقط رکوردهای FAILED را بگیرید، IPها را استخراج و شمارش کنید، نزولی مرتب نمایید و فقط نفر اول را در incident/attacker_ip.txt ذخیره کنید.",
+      "taskFa": "IP با بیشترین تعداد FAILED در incident/auth.log را با پایپ تحلیلی در incident/attacker_ip.txt ذخیره کنید.",
       "hintsFa": [
-        "از find audit -name \"*.sh\" استفاده کنید.",
-        "دستور find audit -name \"*.sh\" را اجرا کنید."
+        "از grep \"FAILED\" | cut -d \" \" -f 4 | sort | uniq -c | sort -nr | head -n 1 استفاده کنید.",
+        "دستور grep \"FAILED\" incident/auth.log | cut -d \" \" -f 4 | sort | uniq -c | sort -nr | head -n 1 > incident/attacker_ip.txt را اجرا کنید."
       ],
-      "solutionCommand": "find audit -name \"*.sh\"",
+      "solutionCommand": "grep \"FAILED\" incident/auth.log | cut -d \" \" -f 4 | sort | uniq -c | sort -nr | head -n 1 > incident/attacker_ip.txt",
       "checks": [
-        { "type": "command_matches", "target": "find\\s+audit\\s+-name\\s+[\"']\\*\\.sh[\"']" },
-        { "type": "stdout_contains", "target": "suspicious.sh" }
+        { "type": "path_exists", "target": "/home/student/incident/attacker_ip.txt" },
+        { "type": "file_contains", "target": "/home/student/incident/attacker_ip.txt", "expectedValue": "5 185.220.101.44" }
       ],
-      "successMessageFa": "فایل مشکوک audit/suspicious.sh با مجوز خطرناک 777 شناسایی شد."
+      "successMessageFa": "دقیقاً! IP مهاجم 185.220.101.44 با ۵ تلاش ناموفق شناسایی شد."
     },
     {
       "stepNumber": 3,
-      "titleFa": "قدم سوم: قرنطینه و خنثی‌سازی اسکریپت با chmod",
-      "lessonFa": "در جرم‌شناسی، به‌جای حذف فوری مدرک جرم، ابتدا مجوز اجرای آن را می‌گیریم و دسترسی را فقط به مالک محدود می‌کنیم (600) تا هم خنثی شود و هم برای بررسی بعدی حفظ بماند.",
-      "taskFa": "مجوز فایل audit/suspicious.sh را به 600 تغییر دهید تا غیرقابل اجرا و قرنطینه شود.",
+      "titleFa": "قدم سوم: پاک‌سازی بک‌دور و قفل کلید خصوصی در یک زنجیره",
+      "lessonFa": "بدون اتلاف وقت، فایل مخفی incident/cache/.backdoor.sh را حذف کنید و هم‌زمان مجوز کلید خصوصی incident/ssh/id_ed25519 را روی 600 قفل کنید.",
+      "taskFa": "در یک خط با &&، فایل incident/cache/.backdoor.sh را حذف و مجوز incident/ssh/id_ed25519 را 600 کنید.",
       "hintsFa": [
-        "از دستور chmod 600 روی فایل audit/suspicious.sh استفاده کنید.",
-        "دستور chmod 600 audit/suspicious.sh را اجرا کنید."
+        "از rm و chmod 600 با && استفاده کنید.",
+        "دستور rm incident/cache/.backdoor.sh && chmod 600 incident/ssh/id_ed25519 را اجرا کنید."
       ],
-      "solutionCommand": "chmod 600 audit/suspicious.sh",
+      "solutionCommand": "rm incident/cache/.backdoor.sh && chmod 600 incident/ssh/id_ed25519",
       "checks": [
-        { "type": "permission_equals", "target": "/home/student/audit/suspicious.sh", "expectedValue": "rw-------" }
+        { "type": "path_not_exists", "target": "/home/student/incident/cache/.backdoor.sh" },
+        { "type": "permission_equals", "target": "/home/student/incident/ssh/id_ed25519", "expectedValue": "rw-------" }
       ],
-      "successMessageFa": "اسکریپت مشکوک قرنطینه شد و دیگر امکان اجرا شدن ندارد."
+      "successMessageFa": "بک‌دور نابود شد و کلید خصوصی SSH امن گردید."
     },
     {
       "stepNumber": 4,
-      "titleFa": "قدم چهارم: تدوین گزارش شواهد نفوذ",
-      "lessonFa": "با ترکیب echo و > عنوان گزارش را می‌سازیم و سپس با grep و >> تمام تلاش‌های ناموفق ورود (Failed) را از لاگ احراز هویت به انتهای گزارش اضافه می‌کنیم.",
-      "taskFa": "عبارت FORENSICS REPORT را در فایل forensics_report.txt بنویسید و خطوط شامل Failed از audit/auth.log را به آن اضافه کنید.",
+      "titleFa": "قدم چهارم: بررسی پردازش‌های زنده سیستم برای اطمینان از پاکی سرور",
+      "lessonFa": "پس از حذف فایل مخرب، همیشه پردازش‌های در حال اجرا را چک کنید تا مطمئن شوید سرویس‌های عادی (مثل nginx و sshd) سالم‌اند.",
+      "taskFa": "لیست پردازش‌های در حال اجرا روی سیستم را مشاهده کنید.",
       "hintsFa": [
-        "از echo \"FORENSICS REPORT\" > forensics_report.txt && grep \"Failed\" audit/auth.log >> forensics_report.txt استفاده کنید.",
-        "دستور echo \"FORENSICS REPORT\" > forensics_report.txt && grep \"Failed\" audit/auth.log >> forensics_report.txt را اجرا کنید."
+        "از دستور ps aux استفاده کنید.",
+        "دستور ps aux را اجرا کنید."
       ],
-      "solutionCommand": "echo \"FORENSICS REPORT\" > forensics_report.txt && grep \"Failed\" audit/auth.log >> forensics_report.txt",
+      "solutionCommand": "ps aux",
       "checks": [
-        { "type": "path_exists", "target": "/home/student/forensics_report.txt" },
-        { "type": "file_contains", "target": "/home/student/forensics_report.txt", "expectedValue": "FORENSICS REPORT" },
-        { "type": "file_contains", "target": "/home/student/forensics_report.txt", "expectedValue": "203.0.113.77" }
+        { "type": "command_matches", "target": "^ps(\\s|$)" },
+        { "type": "stdout_contains", "target": "sshd" }
       ],
-      "successMessageFa": "عالی! گزارش جرم‌شناسی دیجیتال تکمیل شد و شواهد IP مهاجم ثبت گردید."
+      "successMessageFa": "پردازش‌های سیستم سالم و عادی هستند."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: ثبت گزارش رسمی بسته شدن حادثه",
+      "lessonFa": "در پایان، گزارش incident/attacker_ip.txt را همراه با یک خط تاییدیه RESOLVED در فایل incident/forensics_final.txt ثبت کنید.",
+      "taskFa": "محتوای incident/attacker_ip.txt را در incident/forensics_final.txt بنویسید و خط STATUS=RESOLVED را به انتهای آن اضافه کنید.",
+      "hintsFa": [
+        "می‌توانید با && ابتدا cat ... > و سپس echo \"STATUS=RESOLVED\" >> بزنید.",
+        "دستور cat incident/attacker_ip.txt > incident/forensics_final.txt && echo \"STATUS=RESOLVED\" >> incident/forensics_final.txt را اجرا کنید."
+      ],
+      "solutionCommand": "cat incident/attacker_ip.txt > incident/forensics_final.txt && echo \"STATUS=RESOLVED\" >> incident/forensics_final.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/incident/forensics_final.txt" },
+        { "type": "file_contains", "target": "/home/student/incident/forensics_final.txt", "expectedValue": "185.220.101.44" },
+        { "type": "file_contains", "target": "/home/student/incident/forensics_final.txt", "expectedValue": "STATUS=RESOLVED" }
+      ],
+      "successMessageFa": "فوق‌العاده! عملیات جرم‌شناسی دیجیتال و ایمن‌سازی سرور با موفقیت کامل انجام شد."
     }
   ]
 }

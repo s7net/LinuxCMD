@@ -1,0 +1,206 @@
+{
+  "id": "77-ultimate-linux-grandmaster",
+  "titleFa": "ماموریت ۷۷: آزمون نهایی استاد بزرگ لینوکس (Grandmaster Boss)",
+  "descriptionFa": "باس نهایی تمام ۷۷ ماموریت LinuxCMD! هم‌زمان با نفوذ روی مسیر /api/vault، بکدور مخفی در سرور کاشته شده، تنظیمات پروداکشن روی استیجینگ مانده و مجوزهای کلید و SSH باز است. در ۶ مرحله بی‌نقص، کل بحران را مهار و گواهی Grandmaster را مهر و موم کنید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 25,
+  "xpReward": 600,
+  "taughtCommands": ["find", "grep", "cut", "sort", "uniq", "head", "sed", "rm", "chmod", "echo"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "grandmaster": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "logs": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "prod_breach.log": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "04:00:01 200 /api/vault 10.99.0.1\n04:00:02 403 /api/vault 198.51.100.77\n04:00:03 403 /api/pay 192.0.2.44\n04:00:04 200 /api/vault 10.99.0.1\n04:00:05 403 /api/vault 198.51.100.77\n04:00:06 502 /api/pay 192.0.2.44\n04:00:07 200 /api/vault 10.99.0.1\n04:00:08 403 /api/vault 198.51.100.77\n04:00:09 403 /api/pay 192.0.2.44\n04:00:10 200 /api/vault 10.99.0.1\n04:00:11 403 /api/vault 198.51.100.77\n04:00:12 200 /health 10.99.0.1\n04:00:13 403 /api/vault 198.51.100.77\n04:00:14 200 /api/vault 10.99.0.1\n04:00:15 403 /api/pay 192.0.2.44\n04:00:16 403 /api/vault 198.51.100.77\n04:00:17 200 /api/vault 10.99.0.1\n"
+                      }
+                    }
+                  },
+                  "hidden": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      ".backdoor.sh": {
+                        "type": "file",
+                        "permissions": "rwxr-xr-x",
+                        "content": "#!/bin/bash\n# unauthorized backdoor\necho \"backdoor running\"\n"
+                      }
+                    }
+                  },
+                  "config": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "core.conf": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "ENV=staging\nVAULT_HOST=vault-staging.local\nDEBUG=true\nWORKERS=16\n"
+                      },
+                      "core.conf.old": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "OLD_SECRET=EXPOSED_GRANDMASTER_KEY\n"
+                      }
+                    }
+                  },
+                  "keys": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "master.key": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "-----BEGIN PRIVATE KEY-----\nGRANDMASTER_ROOT_KEY\n-----END PRIVATE KEY-----\n"
+                      }
+                    }
+                  },
+                  "ssh": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {}
+                  },
+                  "scripts": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "failover.sh": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "#!/bin/bash\necho \"Grandmaster failover ready\"\n"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: شناسایی کامل میدان نبرد و کشف بکدور مخفی",
+      "lessonFa": "در محیط بحرانی grandmaster فایل‌های مخفی، فایل بکاپ لو‌رفته و کلیدهای حساس پخش شده‌اند. پیش از هر تغییری تمام فایل‌های معمولی زیرمجموعه grandmaster را فهرست کنید تا نقشه کامل دارایی‌ها و تهدیدها پیش رویتان باشد.",
+      "taskFa": "تمام فایل‌های داخل پوشه grandmaster (از جمله فایل‌های مخفی) را با find لیست کنید.",
+      "hintsFa": [
+        "از دستور find grandmaster -type f استفاده کنید.",
+        "دستور find grandmaster -type f را اجرا کنید."
+      ],
+      "solutionCommand": "find grandmaster -type f",
+      "checks": [
+        { "type": "command_matches", "target": "find\\s+grandmaster\\s+-type\\s+f" },
+        { "type": "stdout_contains", "target": ".backdoor.sh" },
+        { "type": "stdout_contains", "target": "core.conf.old" },
+        { "type": "stdout_contains", "target": "master.key" }
+      ],
+      "successMessageFa": "همه تهدیدها کشف شدند: بکدور مخفی .backdoor.sh، فایل لو‌رفته core.conf.old و کلید master.key."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: خط لوله ۶مرحله‌ای جرم‌شناسی برای شکار مهاجم /api/vault",
+      "lessonFa": "در grandmaster/logs/prod_breach.log ترافیک سالم (200) از 10.99.0.1 و خطاهای 403 روی مسیر /api/pay به‌عنوان تله وجود دارند. با یک خط لوله ۶مرحله‌ای فقط تلاش‌های 403 روی مسیر /api/vault را جدا کنید، IP مهاجم (ستون چهارم) را بشمارید و مهاجم شماره ۱ را در grandmaster/top_intruder.txt ذخیره کنید.",
+      "taskFa": "IP مهاجم شماره ۱ با خطای 403 روی مسیر /api/vault را در grandmaster/top_intruder.txt ذخیره کنید.",
+      "hintsFa": [
+        "از دو grep متوالی (برای 403 و /api/vault)، سپس cut -d \" \" -f 4 | sort | uniq -c | sort -nr | head -n 1 و > استفاده کنید.",
+        "دستور grep \"403\" grandmaster/logs/prod_breach.log | grep \"/api/vault\" | cut -d \" \" -f 4 | sort | uniq -c | sort -nr | head -n 1 > grandmaster/top_intruder.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep \"403\" grandmaster/logs/prod_breach.log | grep \"/api/vault\" | cut -d \" \" -f 4 | sort | uniq -c | sort -nr | head -n 1 > grandmaster/top_intruder.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/grandmaster/top_intruder.txt" },
+        { "type": "file_contains", "target": "/home/student/grandmaster/top_intruder.txt", "expectedValue": "6 198.51.100.77" }
+      ],
+      "successMessageFa": "دقیقاً! مهاجم 198.51.100.77 با ۶ حمله 403 روی /api/vault از میان نویزها جدا شد."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: مهاجرت ۳مرحله‌ای تنظیمات هسته به پروداکشن",
+      "lessonFa": "فایل grandmaster/config/core.conf هنوز ۳ مقدار استیجینگ و ناامن دارد: ENV=staging باید به ENV=production، مقدار vault-staging.local به vault-prod.local و DEBUG=true به DEBUG=false تغییر یابد. هر سه تبدیل را در یک پایپ ۳مرحله‌ای اجرا کرده و نسخه نهایی را در grandmaster/config/core_prod.conf بسازید.",
+      "taskFa": "نسخه پروداکشن تنظیمات را با تبدیل هر ۳ مقدار در grandmaster/config/core_prod.conf تولید کنید.",
+      "hintsFa": [
+        "سه دستور sed را با پایپ | به هم متصل کرده و با > در grandmaster/config/core_prod.conf ذخیره کنید.",
+        "دستور sed \"s/ENV=staging/ENV=production/g\" grandmaster/config/core.conf | sed \"s/vault-staging.local/vault-prod.local/g\" | sed \"s/DEBUG=true/DEBUG=false/g\" > grandmaster/config/core_prod.conf را اجرا کنید."
+      ],
+      "solutionCommand": "sed \"s/ENV=staging/ENV=production/g\" grandmaster/config/core.conf | sed \"s/vault-staging.local/vault-prod.local/g\" | sed \"s/DEBUG=true/DEBUG=false/g\" > grandmaster/config/core_prod.conf",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/grandmaster/config/core_prod.conf" },
+        { "type": "file_contains", "target": "/home/student/grandmaster/config/core_prod.conf", "expectedValue": "ENV=production" },
+        { "type": "file_contains", "target": "/home/student/grandmaster/config/core_prod.conf", "expectedValue": "VAULT_HOST=vault-prod.local" },
+        { "type": "file_contains", "target": "/home/student/grandmaster/config/core_prod.conf", "expectedValue": "DEBUG=false" }
+      ],
+      "successMessageFa": "مهاجرت ۳مرحله‌ای تنظیمات هسته به پروداکشن بدون نقص انجام شد."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: ممیزی صفر بودن ارجاعات استیجینگ و دیباگ",
+      "lessonFa": "قبل از سخت‌سازی مجوزها، در یک زنجیره && تایید کنید که هم تعداد رخداد staging و هم تعداد رخداد DEBUG=true در فایل grandmaster/config/core_prod.conf برابر صفر است.",
+      "taskFa": "صفر بودن staging و DEBUG=true را در grandmaster/config/core_prod.conf بررسی کنید.",
+      "hintsFa": [
+        "دو دستور grep -c را با && پشت هم اجرا کنید.",
+        "دستور grep -c \"staging\" grandmaster/config/core_prod.conf && grep -c \"DEBUG=true\" grandmaster/config/core_prod.conf را اجرا کنید."
+      ],
+      "solutionCommand": "grep -c \"staging\" grandmaster/config/core_prod.conf && grep -c \"DEBUG=true\" grandmaster/config/core_prod.conf",
+      "checks": [
+        { "type": "command_matches", "target": "grep\\s+-c.*staging.*&&.*grep\\s+-c.*DEBUG=true" },
+        { "type": "stdout_contains", "target": "0" }
+      ],
+      "successMessageFa": "ممیزی تایید شد: صفر ارجاع به استیجینگ و صفر خط دیباگ فعال."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: سخت‌سازی ۴گانه و امحای بکدور در یک زنجیره واحد",
+      "lessonFa": "حالا آزمون واقعی تسلط شما بر عملیات اتمی! در یک خط واحد با && هر ۶ اقدام زیر را اجرا کنید: ۱) حذف بکدور grandmaster/hidden/.backdoor.sh، ۲) حذف فایل لو‌رفته grandmaster/config/core.conf.old، ۳) قفل پوشه grandmaster/ssh روی 700، ۴) قفل کلید grandmaster/keys/master.key روی 600، ۵) قفل تنظیمات grandmaster/config/core_prod.conf روی 600، و ۶) اجرایی کردن grandmaster/scripts/failover.sh با 755.",
+      "taskFa": "در یک زنجیره && بکدور و فایل قدیمی را حذف کرده و هر ۴ مجوز امنیتی (700، 600، 600، 755) را اعمال کنید.",
+      "hintsFa": [
+        "دو دستور rm و چهار دستور chmod را با عملگر && در یک خط بنویسید.",
+        "دستور rm grandmaster/hidden/.backdoor.sh && rm grandmaster/config/core.conf.old && chmod 700 grandmaster/ssh && chmod 600 grandmaster/keys/master.key && chmod 600 grandmaster/config/core_prod.conf && chmod 755 grandmaster/scripts/failover.sh را اجرا کنید."
+      ],
+      "solutionCommand": "rm grandmaster/hidden/.backdoor.sh && rm grandmaster/config/core.conf.old && chmod 700 grandmaster/ssh && chmod 600 grandmaster/keys/master.key && chmod 600 grandmaster/config/core_prod.conf && chmod 755 grandmaster/scripts/failover.sh",
+      "checks": [
+        { "type": "path_not_exists", "target": "/home/student/grandmaster/hidden/.backdoor.sh" },
+        { "type": "path_not_exists", "target": "/home/student/grandmaster/config/core.conf.old" },
+        { "type": "permission_equals", "target": "/home/student/grandmaster/ssh", "expectedValue": "rwx------" },
+        { "type": "permission_equals", "target": "/home/student/grandmaster/keys/master.key", "expectedValue": "rw-------" },
+        { "type": "permission_equals", "target": "/home/student/grandmaster/config/core_prod.conf", "expectedValue": "rw-------" },
+        { "type": "permission_equals", "target": "/home/student/grandmaster/scripts/failover.sh", "expectedValue": "rwxr-xr-x" }
+      ],
+      "successMessageFa": "فوق‌العاده! تمام ۶ عملیات امحا و سخت‌سازی امنیتی در یک خط اتمی و بدون خطا اجرا شدند."
+    },
+    {
+      "stepNumber": 6,
+      "titleFa": "قدم ششم: صدور و پلمب گواهی استاد بزرگ لینوکس (CERT_77)",
+      "lessonFa": "آخرین دستور از کل ۷۷ ماموریت LinuxCMD! گواهی افتخار خود را با عبارت LINUXCMD_GRANDMASTER_77_CERTIFIED در فایل grandmaster/CERT_77.txt ثبت کرده و با مجوز 600 پلمب کنید.",
+      "taskFa": "فایل grandmaster/CERT_77.txt را با محتوای LINUXCMD_GRANDMASTER_77_CERTIFIED بسازید و مجوز آن را روی 600 قفل کنید.",
+      "hintsFa": [
+        "از echo ... > و chmod 600 با عملگر && استفاده کنید.",
+        "دستور echo \"LINUXCMD_GRANDMASTER_77_CERTIFIED\" > grandmaster/CERT_77.txt && chmod 600 grandmaster/CERT_77.txt را اجرا کنید."
+      ],
+      "solutionCommand": "echo \"LINUXCMD_GRANDMASTER_77_CERTIFIED\" > grandmaster/CERT_77.txt && chmod 600 grandmaster/CERT_77.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/grandmaster/CERT_77.txt" },
+        { "type": "file_contains", "target": "/home/student/grandmaster/CERT_77.txt", "expectedValue": "LINUXCMD_GRANDMASTER_77_CERTIFIED" },
+        { "type": "permission_equals", "target": "/home/student/grandmaster/CERT_77.txt", "expectedValue": "rw-------" }
+      ],
+      "successMessageFa": "تبریک بزرگ! شما تمام ۷۷ ماموریت LinuxCMD را تا بالاترین سطح Linux From Scratch و Grandmaster با موفقیت کامل فتح کردید!"
+    }
+  ]
+}

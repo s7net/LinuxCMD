@@ -1,0 +1,141 @@
+{
+  "id": "52-nginx-ddos-mitigation",
+  "titleFa": "ماموریت ۵۲: مهار حمله DDoS و ساخت لیست مسدودی Nginx",
+  "descriptionFa": "سرور Nginx زیر فشار سیل درخواست‌های مخرب قرار گرفته و نرخ خطاهای 429 و 503 جهش کرده است. بدون مسدود کردن IP مانیتورینگ داخلی، مهاجمان اصلی را شناسایی کنید، قوانین مسدودسازی Nginx را بسازید و پیکربندی را ایمن نمایید.",
+  "difficulty": "advanced",
+  "estimatedMinutes": 16,
+  "xpReward": 380,
+  "taughtCommands": ["grep", "cut", "sort", "uniq", "head", "wc", "sed", "chmod"],
+  "initialCwd": "/home/student",
+  "initialVfs": {
+    "type": "dir",
+    "permissions": "rwxr-xr-x",
+    "children": {
+      "home": {
+        "type": "dir",
+        "permissions": "rwxr-xr-x",
+        "children": {
+          "student": {
+            "type": "dir",
+            "permissions": "rwxr-xr-x",
+            "children": {
+              "nginx": {
+                "type": "dir",
+                "permissions": "rwxr-xr-x",
+                "children": {
+                  "logs": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "access.log": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "10.0.0.1 200 GET /health\n10.0.0.1 200 GET /health\n198.51.100.77 429 POST /api/login\n10.0.0.1 200 GET /health\n198.51.100.77 429 POST /api/login\n203.0.113.42 429 GET /api/search\n10.0.0.1 200 GET /health\n192.0.2.19 503 POST /api/checkout\n198.51.100.77 429 POST /api/login\n10.0.0.1 200 GET /health\n198.51.100.77 503 POST /api/login\n203.0.113.42 429 GET /api/search\n172.16.0.8 404 GET /favicon.ico\n198.51.100.77 429 POST /api/login\n10.0.0.1 200 GET /health\n203.0.113.42 429 GET /api/search\n192.0.2.19 503 POST /api/checkout\n198.51.100.77 429 POST /api/login\n"
+                      }
+                    }
+                  },
+                  "conf": {
+                    "type": "dir",
+                    "permissions": "rwxr-xr-x",
+                    "children": {
+                      "blocklist.conf": {
+                        "type": "file",
+                        "permissions": "rw-r--r--",
+                        "content": "# Pending DDoS blocklist\n"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "titleFa": "قدم اول: برآورد حجم درخواست‌های مسدودشده با کد 429",
+      "lessonFa": "پیش از اعمال هر قانونی، باید شدت حمله روی لایه Rate Limit را بسنجید. در فایل nginx/logs/access.log ترافیک سالم مانیتورینگ (10.0.0.1 با کد 200) بسیار زیاد است؛ فقط تعداد کل درخواست‌هایی را بشمارید که وضعیت 429 دریافت کرده‌اند.",
+      "taskFa": "تعداد کل خطوط دارای وضعیت 429 در فایل nginx/logs/access.log را بشمارید.",
+      "hintsFa": [
+        "از grep روی کد وضعیت 429 استفاده کرده و خروجی را به wc -l بفرستید.",
+        "دستور grep \" 429 \" nginx/logs/access.log | wc -l را اجرا کنید."
+      ],
+      "solutionCommand": "grep \" 429 \" nginx/logs/access.log | wc -l",
+      "checks": [
+        { "type": "stdout_contains", "target": "8" }
+      ],
+      "successMessageFa": "دقیقاً ۸ درخواست به سد Rate Limit (کد ۴۲۹) برخورد کرده‌اند."
+    },
+    {
+      "stepNumber": 2,
+      "titleFa": "قدم دوم: شناسایی دو مهاجم اصلی در موج 429",
+      "lessonFa": "حواستان باشد اگر بدون فیلتر کردن 429 سراغ شمارش IPها بروید، IP داخلی مانیتورینگ (10.0.0.1) صدر جدول را می‌گیرد! فقط IPهایی که کد 429 گرفته‌اند را استخراج کنید، بشمارید، نزولی مرتب کنید و ۲ ردیف اول را در nginx/top_flooders.txt بنویسید.",
+      "taskFa": "دو IP پرتکرار خطای 429 را به‌همراه تعداد رخداد در فایل nginx/top_flooders.txt ذخیره کنید.",
+      "hintsFa": [
+        "پس از فیلتر 429، ستون اول را با cut -d \" \" -f 1 جدا کنید و با sort | uniq -c | sort -nr | head -n 2 خروجی را بگیرید.",
+        "دستور grep \" 429 \" nginx/logs/access.log | cut -d \" \" -f 1 | sort | uniq -c | sort -nr | head -n 2 > nginx/top_flooders.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep \" 429 \" nginx/logs/access.log | cut -d \" \" -f 1 | sort | uniq -c | sort -nr | head -n 2 > nginx/top_flooders.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/nginx/top_flooders.txt" },
+        { "type": "file_contains", "target": "/home/student/nginx/top_flooders.txt", "expectedValue": "5 198.51.100.77" },
+        { "type": "file_contains", "target": "/home/student/nginx/top_flooders.txt", "expectedValue": "3 203.0.113.42" }
+      ],
+      "successMessageFa": "هر دو مهاجم اصلی (198.51.100.77 و 203.0.113.42) بدون خطا شناسایی شدند."
+    },
+    {
+      "stepNumber": 3,
+      "titleFa": "قدم سوم: استخراج IPهای عامل خطای 503",
+      "lessonFa": "بخشی از حمله باعث از کار افتادن موقت سرویس (کد 503) شده است. فهرست یکتا و مرتب‌شده تمام IPهایی که خطای 503 تولید کرده‌اند را در فایل nginx/service_unavailable_ips.txt ذخیره کنید.",
+      "taskFa": "لیست یکتای IPهای دارای وضعیت 503 را در nginx/service_unavailable_ips.txt بنویسید.",
+      "hintsFa": [
+        "خطوط 503 را با grep جدا کنید، ستون اول را با cut بگیرید و با sort -u یکتا و مرتب نمایید.",
+        "دستور grep \" 503 \" nginx/logs/access.log | cut -d \" \" -f 1 | sort -u > nginx/service_unavailable_ips.txt را اجرا کنید."
+      ],
+      "solutionCommand": "grep \" 503 \" nginx/logs/access.log | cut -d \" \" -f 1 | sort -u > nginx/service_unavailable_ips.txt",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/nginx/service_unavailable_ips.txt" },
+        { "type": "file_contains", "target": "/home/student/nginx/service_unavailable_ips.txt", "expectedValue": "192.0.2.19" },
+        { "type": "file_contains", "target": "/home/student/nginx/service_unavailable_ips.txt", "expectedValue": "198.51.100.77" }
+      ],
+      "successMessageFa": "IPهای عامل خطای ۵۰۳ نیز استخراج و مستند شدند."
+    },
+    {
+      "stepNumber": 4,
+      "titleFa": "قدم چهارم: تولید خودکار لیست مسدودسازی Nginx",
+      "lessonFa": "اکنون باید برای تمام IPهای یکتای عامل خطای 429 دستور مسدودسازی استاندارد Nginx به شکل deny <IP>; بسازید و مستقیماً در nginx/conf/blocklist.conf بنویسید تا با ری‌لود Nginx اعمال شود.",
+      "taskFa": "از IPهای یکتای 429، قوانین به فرمت deny <IP>; تولید کرده و در nginx/conf/blocklist.conf ذخیره کنید.",
+      "hintsFa": [
+        "IPهای یکتای 429 را با sort -u بگیرید و سپس با دو دستور sed پشت هم، ابتدا \"deny \" را به اول خط (^) و سپس \";\" را به انتهای خط ($) اضافه کنید.",
+        "دستور grep \" 429 \" nginx/logs/access.log | cut -d \" \" -f 1 | sort -u | sed \"s/^/deny /g\" | sed \"s/$/;/g\" > nginx/conf/blocklist.conf را اجرا کنید."
+      ],
+      "solutionCommand": "grep \" 429 \" nginx/logs/access.log | cut -d \" \" -f 1 | sort -u | sed \"s/^/deny /g\" | sed \"s/$/;/g\" > nginx/conf/blocklist.conf",
+      "checks": [
+        { "type": "path_exists", "target": "/home/student/nginx/conf/blocklist.conf" },
+        { "type": "file_contains", "target": "/home/student/nginx/conf/blocklist.conf", "expectedValue": "deny 198.51.100.77;" },
+        { "type": "file_contains", "target": "/home/student/nginx/conf/blocklist.conf", "expectedValue": "deny 203.0.113.42;" }
+      ],
+      "successMessageFa": "فایل قوانین blocklist.conf با سینتکس دقیق Nginx آماده شد."
+    },
+    {
+      "stepNumber": 5,
+      "titleFa": "قدم پنجم: قفل مجوز blocklist و ثبت تاییدیه مهار حمله",
+      "lessonFa": "برای جلوگیری از دست‌کاری فایل قوانین مسدودسازی توسط کاربران غیرمجاز، مجوز nginx/conf/blocklist.conf را روی 600 قفل کنید و در همان زنجیره، عبارت MITIGATION_ACTIVE را در فایل nginx/audit.log ثبت نمایید.",
+      "taskFa": "مجوز nginx/conf/blocklist.conf را روی 600 بگذارید و عبارت MITIGATION_ACTIVE را در nginx/audit.log بنویسید.",
+      "hintsFa": [
+        "از chmod 600 و echo ... > با عملگر && استفاده کنید.",
+        "دستور chmod 600 nginx/conf/blocklist.conf && echo \"MITIGATION_ACTIVE\" > nginx/audit.log را اجرا کنید."
+      ],
+      "solutionCommand": "chmod 600 nginx/conf/blocklist.conf && echo \"MITIGATION_ACTIVE\" > nginx/audit.log",
+      "checks": [
+        { "type": "permission_equals", "target": "/home/student/nginx/conf/blocklist.conf", "expectedValue": "rw-------" },
+        { "type": "path_exists", "target": "/home/student/nginx/audit.log" },
+        { "type": "file_contains", "target": "/home/student/nginx/audit.log", "expectedValue": "MITIGATION_ACTIVE" }
+      ],
+      "successMessageFa": "عالی! حمله DDoS مهار شد، لیست مسدودی Nginx ساخته و ایمن گردید."
+    }
+  ]
+}
