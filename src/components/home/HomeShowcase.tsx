@@ -286,17 +286,17 @@ export function HomeShowcase({
       <div className="mx-auto max-w-[1100px] space-y-24 px-4 py-20 sm:px-6">
         {/* 2. Interactive Anatomy Preview */}
         <section className="mx-auto max-w-3xl space-y-5">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="space-y-1">
-              <span
-                dir="ltr"
-                className="block font-mono text-[11px] font-medium text-fg-muted"
-              >
-                01 // ANATOMY
-              </span>
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-hairline pb-3">
               <h2 className="text-xl font-extrabold text-fg sm:text-2xl">
                 ببینید یک دستور چطور کار می‌کند
               </h2>
+              <span
+                dir="ltr"
+                className="shrink-0 font-mono text-[11px] font-medium text-fg-muted"
+              >
+                01 // ANATOMY
+              </span>
             </div>
 
             <div className="inline-flex items-center gap-1 border border-hairline bg-canvas-alt p-1">
@@ -330,16 +330,18 @@ export function HomeShowcase({
 
         {/* 3. Where to Start — 3 Spacious Alternating Rows (Left -> Right -> Left) */}
         <section className="space-y-10">
-          <div className="space-y-1.5">
-            <span
-              dir="ltr"
-              className="block font-mono text-[11px] font-medium text-fg-muted"
-            >
-              02 // PATHS
-            </span>
-            <h2 className="text-2xl font-extrabold leading-[1.35] text-fg sm:text-3xl">
-              از کجا شروع کنم؟
-            </h2>
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-hairline pb-3">
+              <h2 className="text-2xl font-extrabold leading-[1.35] text-fg sm:text-3xl">
+                از کجا شروع کنم؟
+              </h2>
+              <span
+                dir="ltr"
+                className="shrink-0 font-mono text-[11px] font-medium text-fg-muted"
+              >
+                02 // PATHS
+              </span>
+            </div>
             <p className="text-sm leading-[1.85] text-fg-secondary">
               بسته به سطح و هدفتان یکی از این سه مسیر را انتخاب کنید
             </p>
@@ -477,26 +479,26 @@ export function HomeShowcase({
 
         {/* 4. Minimal Starter Commands List (Persian Right, Command Left) */}
         <section className="space-y-5">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="space-y-1">
+          <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-hairline pb-3">
+            <h2 className="text-2xl font-extrabold text-fg">
+              دستورات پایه برای شروع
+            </h2>
+
+            <div className="flex items-center gap-4">
               <span
                 dir="ltr"
-                className="block font-mono text-[11px] font-medium text-fg-muted"
+                className="font-mono text-[11px] font-medium text-fg-muted"
               >
                 03 // ESSENTIALS
               </span>
-              <h2 className="text-2xl font-extrabold text-fg">
-                دستورات پایه برای شروع
-              </h2>
+              <Link
+                href="/commands"
+                className="inline-flex items-center gap-1 text-xs font-medium text-fg-secondary transition-colors duration-150 hover:text-fg"
+              >
+                <span>همه دستورات</span>
+                <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
+              </Link>
             </div>
-
-            <Link
-              href="/commands"
-              className="inline-flex items-center gap-1 text-xs font-medium text-fg-secondary transition-colors duration-150 hover:text-fg"
-            >
-              <span>همه دستورات</span>
-              <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
-            </Link>
           </div>
 
           <div className="divide-y divide-hairline overflow-hidden rounded-xl border border-hairline bg-surface">
@@ -539,16 +541,18 @@ export function HomeShowcase({
 
         {/* 6. Interactive Package Managers Guide */}
         <section className="space-y-6">
-          <div className="space-y-1.5">
-            <span
-              dir="ltr"
-              className="block font-mono text-[11px] font-medium text-fg-muted"
-            >
-              05 // PACKAGE MANAGERS
-            </span>
-            <h2 className="text-2xl font-extrabold leading-[1.35] text-fg sm:text-3xl">
-              آشنایی با پکیج‌منیجرهای مختلف لینوکس
-            </h2>
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-hairline pb-3">
+              <h2 className="text-2xl font-extrabold leading-[1.35] text-fg sm:text-3xl">
+                آشنایی با پکیج‌منیجرهای مختلف لینوکس
+              </h2>
+              <span
+                dir="ltr"
+                className="shrink-0 font-mono text-[11px] font-medium text-fg-muted"
+              >
+                05 // PACKAGE MANAGERS
+              </span>
+            </div>
             <p className="max-w-2xl text-sm leading-[1.85] text-fg-secondary">
               هر توزیع لینوکس برای نصب و به‌روزرسانی برنامه‌ها مدیر بسته خودش را
               دارد. توزیع یا مدیر بسته را انتخاب کنید تا دستورات معادلش را
@@ -561,16 +565,16 @@ export function HomeShowcase({
 
         {/* 7. Bento Grid of Interactive SpotlightCards */}
         <section className="space-y-6">
-          <div className="space-y-1">
-            <span
-              dir="ltr"
-              className="block font-mono text-[11px] font-medium text-fg-muted"
-            >
-              06 // CAPABILITIES
-            </span>
+          <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-hairline pb-3">
             <h2 className="text-2xl font-extrabold text-fg sm:text-3xl">
               همه‌چیز برای تسلط بر خط فرمان
             </h2>
+            <span
+              dir="ltr"
+              className="shrink-0 font-mono text-[11px] font-medium text-fg-muted"
+            >
+              06 // CAPABILITIES
+            </span>
           </div>
 
           <div className="grid gap-4 md:grid-cols-12">
@@ -659,16 +663,16 @@ export function HomeShowcase({
 
         {/* 8. FAQ Accordion */}
         <section className="mx-auto max-w-3xl space-y-5">
-          <div className="space-y-1 text-center">
-            <span
-              dir="ltr"
-              className="block font-mono text-[11px] font-medium text-fg-muted"
-            >
-              07 // FAQ
-            </span>
+          <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-hairline pb-3">
             <h2 className="text-2xl font-extrabold text-fg sm:text-3xl">
               سوالات متداول
             </h2>
+            <span
+              dir="ltr"
+              className="shrink-0 font-mono text-[11px] font-medium text-fg-muted"
+            >
+              07 // FAQ
+            </span>
           </div>
 
           <HomeFaqAccordion />
