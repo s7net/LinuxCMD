@@ -291,6 +291,7 @@ export function ProgressDashboardClient({
           </Link>
         </div>
 
+        <div key={activeTab} className="animate-panel-switch">
         {activeTab === "favorites" ? (
           totalFavorites === 0 ? (
             <div className="border border-hairline bg-surface px-6 py-12 text-center">
@@ -426,6 +427,7 @@ export function ProgressDashboardClient({
             ))}
           </div>
         )}
+        </div>
       </section>
 
       {/* Quiet Local Backup & Reset Utility Strip */}

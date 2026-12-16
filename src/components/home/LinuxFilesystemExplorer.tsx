@@ -414,8 +414,9 @@ export function LinuxFilesystemExplorer() {
 
         {/* Selected Directory Inspector */}
         <div
+          key={active.path}
           role="tabpanel"
-          className="flex flex-col justify-between gap-6 p-6 sm:p-7 lg:min-h-[561px]"
+          className="animate-panel-switch flex flex-col justify-between gap-6 p-6 sm:p-7 lg:min-h-[561px]"
         >
           <div className="space-y-5">
             {/* Inspector Header */}

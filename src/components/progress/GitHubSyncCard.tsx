@@ -536,7 +536,7 @@ export function GitHubSyncCard() {
                 aria-hidden="true"
                 className={
                   busy
-                    ? "h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400"
+                    ? "h-1.5 w-1.5 rounded-full bg-amber-400"
                     : config.lastSyncedAt
                       ? "h-1.5 w-1.5 rounded-full bg-emerald-500"
                       : "h-1.5 w-1.5 rounded-full bg-amber-400"

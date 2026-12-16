@@ -129,7 +129,7 @@ export function LearnListClient({ scenarios }: LearnListClientProps) {
       <GitHubSyncNudge />
 
       {activeTab === "quiz" ? (
-        <div className="animate-page-enter mx-auto max-w-2xl">
+        <div key="tab-quiz" className="animate-panel-switch mx-auto max-w-2xl">
           <TerminalQuiz />
         </div>
       ) : filteredScenarios.length === 0 ? (
@@ -146,7 +146,7 @@ export function LearnListClient({ scenarios }: LearnListClientProps) {
           </button>
         </div>
       ) : (
-        <div className="animate-page-enter">
+        <div key="tab-roadmap" className="animate-panel-switch">
           <LearnRoadmap
             scenarios={filteredScenarios}
             completedScenarios={completedScenarios}

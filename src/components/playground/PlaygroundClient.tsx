@@ -6,7 +6,7 @@ import {
   ChevronDown,
   Eraser,
   RotateCcw,
-  Sparkles,
+  ScanSearch,
   Terminal,
 } from "lucide-react";
 import type { CommandDoc } from "@/types/schema";
@@ -263,7 +263,7 @@ export function PlaygroundClient({ commands }: PlaygroundClientProps) {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-0.5">
             <h2 className="inline-flex items-center gap-1.5 text-sm font-semibold text-fg">
-              <Sparkles className="h-4 w-4 text-brand" strokeWidth={1.75} />
+              <ScanSearch className="h-4 w-4 text-fg-muted" strokeWidth={1.75} />
               <span>کالبدشکاف آزاد دستورات</span>
             </h2>
             <p className="text-xs text-fg-muted">

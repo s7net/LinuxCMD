@@ -32,7 +32,7 @@ export function HomeFaqAccordion() {
   const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0].id);
 
   return (
-    <div className="divide-y divide-hairline overflow-hidden rounded-xl border border-hairline bg-surface">
+    <div className="divide-y divide-hairline overflow-hidden border border-hairline bg-surface">
       {FAQ_ITEMS.map((item) => {
         const isOpen = openId === item.id;
         return (

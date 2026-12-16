@@ -7,9 +7,9 @@ import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   BookOpen,
+  ScanSearch,
   Search,
   Sliders,
-  Sparkles,
   Terminal,
 } from "lucide-react";
 import type {
@@ -27,6 +27,7 @@ import { LinuxStorySection } from "@/components/home/LinuxStorySection";
 import { LinuxFilesystemExplorer } from "@/components/home/LinuxFilesystemExplorer";
 import { PackageManagersGuide } from "@/components/tools/PackageManagersGuide";
 import { TextShimmer } from "@/components/ui/text-shimmer";
+import { Reveal } from "@/components/ui/Reveal";
 import { cn, toFarsiDigits } from "@/lib/utils";
 
 const BEGINNER_EXAMPLES = [
@@ -286,7 +287,8 @@ export function HomeShowcase({
       {/* Main Content Sections Below Hero */}
       <div className="mx-auto max-w-[1100px] space-y-24 px-4 py-20 sm:px-6">
         {/* 2. Interactive Anatomy Preview */}
-        <section className="mx-auto max-w-3xl space-y-5">
+        <Reveal>
+          <section className="mx-auto max-w-3xl space-y-5">
           <div className="space-y-4">
             <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-hairline pb-3">
               <h2 className="text-xl font-extrabold text-fg sm:text-2xl">
@@ -327,10 +329,12 @@ export function HomeShowcase({
             commands={commands}
             onTryInTerminal={handleTryInTerminal}
           />
-        </section>
+          </section>
+        </Reveal>
 
         {/* 3. Where to Start — 3 Spacious Alternating Rows (Left -> Right -> Left) */}
-        <section className="space-y-10">
+        <Reveal>
+          <section className="space-y-10">
           <div className="space-y-2">
             <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-hairline pb-3">
               <h2 className="text-2xl font-extrabold leading-[1.35] text-fg sm:text-3xl">
@@ -476,10 +480,12 @@ export function HomeShowcase({
               </div>
             </div>
           </div>
-        </section>
+          </section>
+        </Reveal>
 
         {/* 4. Minimal Starter Commands List (Persian Right, Command Left) */}
-        <section className="space-y-5">
+        <Reveal>
+          <section className="space-y-5">
           <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-hairline pb-3">
             <h2 className="text-2xl font-extrabold text-fg">
               دستورات پایه برای شروع
@@ -502,7 +508,7 @@ export function HomeShowcase({
             </div>
           </div>
 
-          <div className="divide-y divide-hairline overflow-hidden rounded-xl border border-hairline bg-surface">
+          <div className="divide-y divide-hairline overflow-hidden border border-hairline bg-surface">
             {starterCommands.map((cmd) => (
               <Link
                 key={cmd.name}
@@ -535,16 +541,20 @@ export function HomeShowcase({
               </Link>
             ))}
           </div>
-        </section>
+          </section>
+        </Reveal>
 
         {/* 4. Interactive Linux Root Filesystem Explorer (/) */}
-        <LinuxFilesystemExplorer />
+        <Reveal>
+          <LinuxFilesystemExplorer />
+        </Reveal>
 
         {/* 5. Origin Story of Linux */}
         <LinuxStorySection />
 
         {/* 6. Interactive Package Managers Guide */}
-        <section className="space-y-6">
+        <Reveal>
+          <section className="space-y-6">
           <div className="space-y-2">
             <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-hairline pb-3">
               <h2 className="text-2xl font-extrabold leading-[1.35] text-fg sm:text-3xl">
@@ -565,10 +575,12 @@ export function HomeShowcase({
           </div>
 
           <PackageManagersGuide compact />
-        </section>
+          </section>
+        </Reveal>
 
         {/* 7. Bento Grid of Interactive SpotlightCards */}
-        <section className="space-y-6">
+        <Reveal>
+          <section className="space-y-6">
           <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-hairline pb-3">
             <h2 className="text-2xl font-extrabold text-fg sm:text-3xl">
               همه‌چیز برای تسلط بر خط فرمان
@@ -583,8 +595,8 @@ export function HomeShowcase({
 
           <div className="grid gap-4 md:grid-cols-12">
             <SpotlightCard className="flex flex-col justify-between gap-6 md:col-span-7">
-              <div className="flex h-10 w-10 items-center justify-center rounded-[4px] bg-fg text-canvas">
-                <Sparkles className="h-5 w-5" strokeWidth={1.8} />
+              <div className="flex h-10 w-10 items-center justify-center rounded-[2px] bg-fg text-canvas">
+                <ScanSearch className="h-5 w-5" strokeWidth={1.8} />
               </div>
               <div className="space-y-2">
                 <h3 className="text-lg font-bold text-fg">
@@ -663,10 +675,12 @@ export function HomeShowcase({
               </div>
             </SpotlightCard>
           </div>
-        </section>
+          </section>
+        </Reveal>
 
         {/* 8. FAQ Accordion */}
-        <section className="mx-auto max-w-3xl space-y-5">
+        <Reveal>
+          <section className="mx-auto max-w-3xl space-y-5">
           <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-hairline pb-3">
             <h2 className="text-2xl font-extrabold text-fg sm:text-3xl">
               سوالات متداول
@@ -680,7 +694,8 @@ export function HomeShowcase({
           </div>
 
           <HomeFaqAccordion />
-        </section>
+          </section>
+        </Reveal>
       </div>
 
       {/* 9. Full-Bleed Final CTA Flush with Footer (Grid Fades Upward, Zero Box) */}

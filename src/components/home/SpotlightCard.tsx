@@ -24,7 +24,7 @@ export function SpotlightCard({ children, className }: SpotlightCardProps) {
       ref={cardRef}
       onMouseMove={handleMouseMove}
       className={cn(
-        "group relative overflow-hidden rounded-xl border border-hairline bg-surface p-6 transition-colors duration-200 hover:border-hairline-strong",
+        "group relative overflow-hidden rounded-[2px] border border-hairline bg-surface p-6 transition-colors duration-200 hover:border-hairline-strong",
         className
       )}
     >
@@ -34,7 +34,7 @@ export function SpotlightCard({ children, className }: SpotlightCardProps) {
           background:
             "radial-gradient(280px circle at var(--spot-x, 50%) var(--spot-y, 50%), color-mix(in srgb, var(--text-primary) 8%, transparent), transparent 70%)",
         }}
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100"
       />
       <div className="relative z-10">{children}</div>
     </div>
