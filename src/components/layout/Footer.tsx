@@ -4,7 +4,7 @@ import { TuxLogo } from "@/components/ui/TuxLogo";
 export function Footer() {
   return (
     <footer className="mt-auto overflow-hidden border-t border-hairline bg-canvas-alt">
-      <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-4 pt-8 pb-4 text-sm text-fg-muted sm:flex-row sm:px-6">
+      <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-4 pt-7 pb-1 text-sm text-fg-muted sm:flex-row sm:px-6">
         <div className="flex flex-wrap items-center justify-center gap-2 text-center sm:justify-start">
           <TuxLogo className="h-5 w-5 text-fg" />
           <span dir="ltr" className="font-mono text-sm font-medium text-fg">
@@ -73,7 +73,7 @@ export function Footer() {
       <div
         aria-hidden="true"
         dir="ltr"
-        className="pointer-events-none flex w-full select-none justify-center overflow-hidden pt-4"
+        className="pointer-events-none flex w-full select-none justify-center overflow-hidden pt-1"
       >
         <span
           style={{
@@ -82,7 +82,7 @@ export function Footer() {
             maskImage:
               "linear-gradient(to bottom, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.35) 72%, transparent 100%)",
           }}
-          className="translate-y-[24%] whitespace-nowrap font-mono text-[clamp(3.75rem,16vw,13.5rem)] font-black leading-[1.05] tracking-[-0.06em] text-fg/[0.09]"
+          className="translate-y-[14%] whitespace-nowrap font-mono text-[clamp(3.75rem,16vw,13.5rem)] font-black leading-[1.02] tracking-[-0.06em] text-fg/[0.09]"
         >
           LinuxCMD
         </span>
