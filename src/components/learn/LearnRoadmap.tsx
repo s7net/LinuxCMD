@@ -516,19 +516,19 @@ export function LearnRoadmap({
                         style={
                           isCompleted
                             ? {
-                                backgroundColor: color,
+                              backgroundColor: color,
+                              borderColor: color,
+                              color: "#ffffff",
+                            }
+                            : isCurrentResume
+                              ? {
                                 borderColor: color,
-                                color: "#ffffff",
+                                backgroundColor: color,
+                                boxShadow: `0 0 0 4px color-mix(in srgb, ${color} 22%, transparent)`,
                               }
-                              : isCurrentResume
-                                ? {
-                                  borderColor: color,
-                                  backgroundColor: color,
-                                  boxShadow: `0 0 0 4px color-mix(in srgb, ${color} 22%, transparent)`,
-                                }
-                                : {
-                                  borderColor: color,
-                                }
+                              : {
+                                borderColor: color,
+                              }
                         }
                         className="absolute top-1/2 start-3 z-10 flex h-3.5 w-3.5 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border bg-canvas md:start-1/2"
                       >

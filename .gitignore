@@ -25,3 +25,7 @@ pnpm-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local AI agent skills (do not commit third-party skills)
+.agents/
+skills-lock.json

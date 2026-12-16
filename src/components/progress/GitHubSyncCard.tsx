@@ -83,12 +83,30 @@ export function GitHubSyncCard() {
 
     const url = new URL(window.location.href);
 
-    // 1) Quick transfer link (#sync=...)
+    // 1) Quick transfer link (#sync=...) — ask confirmation if user already has local progress
     if (url.hash.startsWith("#sync=")) {
       const encoded = url.hash.slice("#sync=".length);
       const decoded = decodeSyncPayload(encoded);
       window.history.replaceState({}, "", `${url.pathname}${url.search}`);
       if (decoded) {
+        const local = useProgressStore.getState();
+        const hasLocal =
+          local.xp > 0 ||
+          local.completedScenarios.length > 0 ||
+          local.bookmarkedCommands.length > 0 ||
+          (local.bookmarkedCategories?.length ?? 0) > 0;
+        const confirmed =
+          !hasLocal ||
+          window.confirm(
+            "آیا می‌خواهید پیشرفت فعلی این مرورگر با اطلاعات لینک انتقال جایگزین شود؟"
+          );
+        if (!confirmed) {
+          setFeedback({
+            type: "ok",
+            text: "بازیابی از لینک انتقال لغو شد و پیشرفت فعلی شما حفظ گردید.",
+          });
+          return;
+        }
         const res = importProgress(decoded);
         if (res.ok) {
           setFeedback({
