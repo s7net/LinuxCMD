@@ -168,7 +168,7 @@ export function LinuxStorySection() {
             dir="ltr"
             className="shrink-0 font-mono text-[11px] font-medium text-fg-muted"
           >
-            04 // ORIGIN TIMELINE
+            05 // ORIGIN TIMELINE
           </span>
         </div>
 

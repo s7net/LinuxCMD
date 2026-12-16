@@ -24,6 +24,7 @@ import { ToolsMarquee } from "@/components/home/ToolsMarquee";
 import { SpotlightCard } from "@/components/home/SpotlightCard";
 import { HomeFaqAccordion } from "@/components/home/HomeFaqAccordion";
 import { LinuxStorySection } from "@/components/home/LinuxStorySection";
+import { LinuxFilesystemExplorer } from "@/components/home/LinuxFilesystemExplorer";
 import { PackageManagersGuide } from "@/components/tools/PackageManagersGuide";
 import { TextShimmer } from "@/components/ui/text-shimmer";
 import { cn, toFarsiDigits } from "@/lib/utils";
@@ -536,6 +537,9 @@ export function HomeShowcase({
           </div>
         </section>
 
+        {/* 4. Interactive Linux Root Filesystem Explorer (/) */}
+        <LinuxFilesystemExplorer />
+
         {/* 5. Origin Story of Linux */}
         <LinuxStorySection />
 
@@ -550,7 +554,7 @@ export function HomeShowcase({
                 dir="ltr"
                 className="shrink-0 font-mono text-[11px] font-medium text-fg-muted"
               >
-                05 // PACKAGE MANAGERS
+                06 // PACKAGE MANAGERS
               </span>
             </div>
             <p className="max-w-2xl text-sm leading-[1.85] text-fg-secondary">
@@ -573,7 +577,7 @@ export function HomeShowcase({
               dir="ltr"
               className="shrink-0 font-mono text-[11px] font-medium text-fg-muted"
             >
-              06 // CAPABILITIES
+              07 // CAPABILITIES
             </span>
           </div>
 
@@ -671,7 +675,7 @@ export function HomeShowcase({
               dir="ltr"
               className="shrink-0 font-mono text-[11px] font-medium text-fg-muted"
             >
-              07 // FAQ
+              08 // FAQ
             </span>
           </div>
 
