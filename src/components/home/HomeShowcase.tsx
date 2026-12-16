@@ -156,8 +156,8 @@ export function HomeShowcase({
 
         {/* Hero Copy (Right in RTL) + Tux Mascot (Left in RTL) */}
         <div className="relative z-10 mx-auto max-w-[1100px] px-4 sm:px-6">
-          <div className="grid items-center gap-8 md:grid-cols-12">
-            <div className="space-y-6 text-start md:col-span-8">
+          <div className="grid items-center gap-6 md:grid-cols-12 md:gap-8">
+            <div className="order-2 space-y-6 text-start md:order-1 md:col-span-8">
               <div className="inline-flex items-center gap-2.5 text-xs text-fg-muted">
                 <span
                   dir="ltr"
@@ -261,15 +261,15 @@ export function HomeShowcase({
               </div>
             </div>
 
-            {/* Tux Mascot on the Left (RTL End) */}
-            <div className="flex justify-center md:col-span-4 md:justify-end">
+            {/* Tux Mascot: above title on mobile, on the Left (RTL End) on desktop */}
+            <div className="order-1 flex justify-center md:order-2 md:col-span-4 md:justify-end">
               <Image
                 src="/images/tux-mascot.png"
                 alt="پنگوئن لینوکس (Tux)"
                 width={300}
                 height={336}
                 priority
-                className="h-auto w-44 select-none object-contain sm:w-52 lg:w-60"
+                className="h-auto w-36 select-none object-contain sm:w-44 md:w-52 lg:w-60"
               />
             </div>
           </div>
