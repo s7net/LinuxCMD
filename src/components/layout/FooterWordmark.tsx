@@ -51,11 +51,11 @@ export function FooterWordmark() {
         style={{
           opacity: 0,
           WebkitMaskImage:
-            "radial-gradient(240px circle at var(--mx, -999px) var(--my, -999px), rgba(0,0,0,1) 0%, rgba(0,0,0,0.45) 45%, transparent 78%)",
+            "radial-gradient(160px circle at var(--mx, -999px) var(--my, -999px), rgba(0,0,0,1) 0%, rgba(0,0,0,0.4) 48%, transparent 75%)",
           maskImage:
-            "radial-gradient(240px circle at var(--mx, -999px) var(--my, -999px), rgba(0,0,0,1) 0%, rgba(0,0,0,0.45) 45%, transparent 78%)",
+            "radial-gradient(160px circle at var(--mx, -999px) var(--my, -999px), rgba(0,0,0,1) 0%, rgba(0,0,0,0.4) 48%, transparent 75%)",
         }}
-        className={`${wordmarkClasses} pointer-events-none absolute inset-x-0 top-1 text-center text-fg/55 transition-opacity duration-300 ease-out`}
+        className={`${wordmarkClasses} pointer-events-none absolute inset-x-0 top-1 text-center text-fg/80 transition-opacity duration-300 ease-out`}
       >
         LinuxCMD
       </span>
