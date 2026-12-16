@@ -5,7 +5,7 @@ export function Footer() {
   return (
     <footer className="mt-auto border-t border-hairline bg-canvas-alt">
       <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-4 py-8 text-sm text-fg-muted sm:flex-row sm:px-6">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-2 text-center sm:justify-start">
           <TuxLogo className="h-5 w-5 text-fg" />
           <span dir="ltr" className="font-mono text-sm font-medium text-fg">
             LinuxCMD
@@ -15,7 +15,7 @@ export function Footer() {
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-5 text-xs">
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 text-xs sm:justify-end">
           <Link
             href="/basics"
             className="text-fg-secondary transition-colors duration-150 hover:text-fg"
