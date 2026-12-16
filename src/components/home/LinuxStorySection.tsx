@@ -10,7 +10,7 @@ import {
   Rocket,
 } from "lucide-react";
 import { renderBidiText } from "@/components/ui/Latin";
-import { cn, toFarsiDigits } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 const CHAPTERS = [
   {
@@ -159,22 +159,16 @@ export function LinuxStorySection() {
     <section className="space-y-12">
       {/* Editorial Section Header + Interactive Era Jump Bar */}
       <div className="space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-2">
-            <span
-              dir="ltr"
-              className="block font-mono text-[11px] font-medium text-fg-muted"
-            >
-              04 // ORIGIN TIMELINE
-            </span>
-            <h2 className="text-2xl font-extrabold leading-[1.35] text-fg sm:text-3xl">
-              داستان لینوکس؛ از یک ایمیل دانشجویی تا تسخیر اینترنت و مریخ
-            </h2>
-          </div>
+        <div className="flex flex-wrap items-baseline justify-between gap-4">
+          <h2 className="text-2xl font-extrabold leading-[1.35] text-fg sm:text-3xl">
+            داستان لینوکس؛ از یک ایمیل دانشجویی تا تسخیر اینترنت و مریخ
+          </h2>
 
-          <span className="rounded-[2px] border border-hairline bg-canvas-alt px-3 py-1 text-xs tabular-nums text-fg-muted">
-            فصل {toFarsiDigits(reachedIndex + 1)} از{" "}
-            {toFarsiDigits(CHAPTERS.length)}
+          <span
+            dir="ltr"
+            className="shrink-0 font-mono text-[11px] font-medium text-fg-muted"
+          >
+            04 // ORIGIN TIMELINE
           </span>
         </div>
 
