@@ -112,6 +112,11 @@ export async function findLinuxCmdGist(
   const res = await fetch("https://api.github.com/gists?per_page=100", {
     headers: ghHeaders(token),
   });
+  if (res.status === 401) {
+    throw new Error(
+      "نشست گیتهاب شما منقضی یا لغو شده است (401). لطفاً روی «خروج از حساب» بزنید و دوباره به گیتهاب متصل شوید."
+    );
+  }
   if (!res.ok) {
     throw new Error("خطا در خواندن لیست Gistهای گیتهاب.");
   }
@@ -139,7 +144,7 @@ export async function pushProgressToGist(
     ? `https://api.github.com/gists/${targetId}`
     : "https://api.github.com/gists";
 
-  const res = await fetch(endpoint, {
+  let res = await fetch(endpoint, {
     method: targetId ? "PATCH" : "POST",
     headers: ghHeaders(token),
     body: JSON.stringify({
@@ -152,6 +157,29 @@ export async function pushProgressToGist(
       },
     }),
   });
+
+  // If the previously saved Gist was deleted on GitHub (404), recreate a new Secret Gist automatically
+  if (targetId && res.status === 404) {
+    res = await fetch("https://api.github.com/gists", {
+      method: "POST",
+      headers: ghHeaders(token),
+      body: JSON.stringify({
+        description: GIST_DESCRIPTION,
+        public: false,
+        files: {
+          [GIST_FILENAME]: {
+            content: progressJson,
+          },
+        },
+      }),
+    });
+  }
+
+  if (res.status === 401) {
+    throw new Error(
+      "نشست گیتهاب شما منقضی یا لغو شده است (401). لطفاً روی «خروج از حساب» بزنید و دوباره به گیتهاب متصل شوید."
+    );
+  }
 
   if (!res.ok) {
     throw new Error("ذخیره در GitHub Gist ناموفق بود. دسترسی gist را بررسی کنید.");
@@ -179,6 +207,11 @@ export async function pullProgressFromGist(
   const res = await fetch(`https://api.github.com/gists/${targetId}`, {
     headers: ghHeaders(token),
   });
+  if (res.status === 401) {
+    throw new Error(
+      "نشست گیتهاب شما منقضی یا لغو شده است (401). لطفاً روی «خروج از حساب» بزنید و دوباره به گیتهاب متصل شوید."
+    );
+  }
   if (res.status === 404) return null;
   if (!res.ok) {
     throw new Error("خطا در دریافت فایل از GitHub Gist.");
