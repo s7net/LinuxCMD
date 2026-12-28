@@ -8,6 +8,7 @@
 **راهنمای وضعیت‌ها:** `[ ]` انجام‌نشده | `[/]` در حال انجام | `[x]` تکمیل و تست‌شده
 
 ---
+- [x] بازطراحی انتخاب فصل و درس، تمرین تعاملی و آزمون ترمینال
 
 ## فاز ۱: زیرساخت پروژه، RTL، تم و استور پیشرفت (`prompts/phase-01-foundation.md`)
 - [x] راه‌اندازی پروژه Next.js (App Router) با TypeScript (`strict: true`) و Tailwind CSS در ریشه ریپو
@@ -117,3 +118,5 @@
 - **[فاز ۶ و ۷ تکمیل شد]:** تمام ۳۰ دسته‌بندی Basics (۱٬۶۹۶ دستور)، ۷۰ دستور مرجع فارسی در `src/data/commands/`، ۱۶ نکته رسمی در `core-tips.json` و ۶ سناریوی تعاملی تست‌شده با VFS (`01` تا `06`) تکمیل شدند. دکمه «تست در ترمینال» هوشمندانه به دستورات پشتیبانی‌شده در VFS محدود شد (`isCommandRunnableInVfs`)، صفحات `/commands/[name]`، `/learn/[scenarioId]` و `/tips` با `Breadcrumb` و `renderBidiText` یکدست شدند و فایل‌های `manifest.ts`، `sitemap.ts`، `robots.ts` و متادیتای OpenGraph اضافه شدند.
 - **[فاز ۵ تکمیل شد]:** جستجوی سراسری دو زبانه با `Fuse.js` (`GlobalSearchModal` + `Cmd+K`) و تمام صفحات اصلی و داینامیک SSG ساخته شدند: `/` (`HomeShowcase`), `/basics`, `/basics/[slug]`, `/commands`, `/commands/[name]`, `/tips`, `/playground` (با پشتیبانی از `?cmd=...`), `/learn` و `/learn/[scenarioId]`. کل ۲۳ صفحه استاتیک/SSG با `npm run validate:data && npm run typecheck && npm run lint && npm run build` بدون خطا تولید شدند. پروژه اکنون **کاملاً قابل اجرا (`npm run dev`)** است و آماده **فاز ۶ (گسترش محتوای فارسی)** و **فاز ۷ (PWA، سئو و پولیش نهایی)** می‌باشد.
 - **[فاز ۶ — بسته‌های اولیه تکمیل شد]:** بسته A دسته‌بندی‌ها (`text-processing`, `system-information`, `system-control`, `processes-and-jobs`, `input-and-redirection`)، بسته ۱ دستورات (`cp`, `mv`, `rm`, `touch`, `ln`, `tree`, `du`, `df`, `stat`, `file`) و سناریوهای تعاملی `03-file-management.json` و `04-permissions-rescue.json` تولید و همگی با تست خودکار VFS + `validate:data` (`9 categories, 18 commands, 10 tips, 4 scenarios`) + بیلد ۴۰ صفحه استاتیک بدون خطا تایید شدند. بقیه بسته‌های فاز ۶ در `TASKS.md` آماده اجرا توسط مدل‌های بعدی هستند، یا می‌توان سراغ **فاز ۷ (PWA، سئو و پولیش نهایی)** رفت.
+
+- بازطراحی آموزش و آزمون در LearnListClient، LearnRoadmap، TerminalQuiz، MissionPanel و ScenarioRunner انجام شد. ترتیب فصل‌ها و مسیر درس بعدی در chapters.ts مشترک است. تست مرورگر، lint، typecheck و build موفق بودند.

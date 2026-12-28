@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { ROADMAP_STAGES } from "../learn/chapters";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -46,6 +48,10 @@ export function MissionPanel({
     completedStepNumbers.includes(s.stepNumber)
   );
 
+  const order = ROADMAP_STAGES.flatMap(stage => stage.scenarioIds);
+  const position = order.indexOf(scenario.id);
+  const next = position >= 0 ? order[position + 1] : undefined;
+
   function handleStepSwitch(idx: number) {
     setRevealedHintsCount(0);
     onSelectStep(idx);
@@ -64,14 +70,14 @@ export function MissionPanel({
   return (
     <div
       className={cn(
-        "flex flex-col justify-between bg-surface p-6",
+        "flex flex-col min-w-0 justify-between bg-surface p-4 sm:p-6",
         className
       )}
     >
       <div className="space-y-6">
         {/* Clean Top Step Bar + Single Reset Action */}
         <div className="flex items-center justify-between gap-3 border-b border-hairline pb-4">
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             {scenario.steps.map((s, idx) => {
               const isDone = completedStepNumbers.includes(s.stepNumber);
               const isCurrent = idx === currentStepIndex;
@@ -82,9 +88,9 @@ export function MissionPanel({
                   onClick={() => handleStepSwitch(idx)}
                   aria-label={`مرحله ${toFarsiDigits(s.stepNumber)}`}
                   className={cn(
-                    "focus-ring-geist inline-flex h-7 min-w-7 cursor-pointer items-center justify-center rounded-[2px] border px-2 text-xs font-semibold tabular-nums transition-colors duration-150",
+                    "focus-ring-geist inline-flex h-9 min-w-9 cursor-pointer items-center justify-center rounded-xl border px-2 text-xs font-semibold tabular-nums transition-colors duration-150",
                     isCurrent
-                      ? "border-fg bg-fg text-canvas"
+                      ? "border-emerald-400 bg-emerald-400 text-zinc-950"
                       : isDone
                         ? "border-hairline-strong bg-raised text-fg"
                         : "border-hairline bg-canvas-alt text-fg-muted hover:text-fg"
@@ -104,7 +110,7 @@ export function MissionPanel({
             type="button"
             onClick={handleReset}
             title="شروع مجدد ماموریت"
-            className="focus-ring-geist inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[2px] px-2 text-xs text-fg-muted transition-colors duration-150 hover:bg-raised hover:text-fg"
+            className="focus-ring-geist inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-xl px-2 text-xs text-fg-muted transition-colors duration-150 hover:bg-raised hover:text-fg"
           >
             <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.6} />
             <span>شروع مجدد</span>
@@ -128,9 +134,9 @@ export function MissionPanel({
           </p>
 
           {/* Clean Hairline Task Callout (Zero nested card) */}
-          <div className="border-s-2 border-fg py-1 ps-3.5">
+          <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-4">
             <div className="text-[11px] font-semibold text-fg-muted">
-              کار شما در این مرحله:
+              در ترمینال تمرین کن
             </div>
             <p className="mt-1 text-sm font-medium leading-[1.85] text-fg">
               {renderBidiText(step.taskFa)}
@@ -177,7 +183,7 @@ export function MissionPanel({
 
       {/* Clean Success Banner at Bottom */}
       {isCurrentStepDone && (
-        <div className="mt-6 space-y-3 border-t border-hairline pt-5">
+        <div role="status" className="mt-6 space-y-3 border-t border-hairline pt-5">
           <div className="flex items-start gap-2.5">
             {allStepsCompleted && isLastStep ? (
               <Trophy
@@ -202,6 +208,13 @@ export function MissionPanel({
             </div>
           </div>
 
+          {allStepsCompleted && (
+            <Link href={next ? "/learn/" + next : "/learn"}
+              className="focus-ring-geist flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 text-sm font-bold text-zinc-950 hover:bg-emerald-300">
+              {next ? "رفتن به درس بعدی" : "بازگشت به درس‌ها"} <ArrowLeft size={16} />
+            </Link>
+          )}
+
           {allStepsCompleted && isLastStep && (
             <GitHubSyncNudge
               compact
@@ -213,7 +226,7 @@ export function MissionPanel({
             <button
               type="button"
               onClick={handleNext}
-              className="focus-ring-geist inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-[2px] bg-fg px-4 text-xs font-bold text-canvas transition-opacity duration-150 hover:opacity-90"
+              className="focus-ring-geist inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-fg px-4 text-xs font-bold text-canvas transition-opacity duration-150 hover:opacity-90"
             >
               <span>رفتن به مرحله بعد</span>
               <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />

@@ -10,7 +10,8 @@ import { TerminalWindow } from "@/components/terminal/TerminalWindow";
 import { FileTreePreview } from "@/components/terminal/FileTreePreview";
 import { MissionPanel } from "@/components/terminal/MissionPanel";
 import { useProgressStore } from "@/store/useProgressStore";
-import { cn } from "@/lib/utils";
+import { renderBidiText } from "@/components/ui/Latin";
+import { cn, toFarsiDigits } from "@/lib/utils";
 
 export interface ScenarioRunnerProps {
   scenario: ScenarioDoc;
@@ -109,9 +110,10 @@ export function ScenarioRunner({
     <div className="space-y-3">
       {/* Quiet Top Meta Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-medium text-fg-secondary">
-          {scenario.titleFa}
-        </span>
+        <div className="min-w-0 space-y-2">
+          <p className="font-bold leading-7">{renderBidiText(scenario.titleFa)}</p>
+          <p className="text-xs text-fg-secondary">{toFarsiDigits(completedStepNumbers.length)} از {toFarsiDigits(scenario.steps.length)} تمرین انجام شده · {toFarsiDigits(scenario.estimatedMinutes)} دقیقه</p>
+        </div>
 
         <button
           type="button"
@@ -129,7 +131,9 @@ export function ScenarioRunner({
         </button>
       </div>
 
-      {/* ONE Unified Clean Split-Pane Workspace */}
+      <div className="flex gap-1.5 py-2" aria-hidden>
+        {scenario.steps.map((step,i) => <span key={step.stepNumber} className={cn("h-1.5 flex-1 rounded-full", completedStepNumbers.includes(step.stepNumber) ? "bg-emerald-500" : i === currentStepIndex ? "bg-emerald-500/45" : "bg-hairline")}/>)}
+      </div>
       <div className="grid overflow-hidden rounded-xl border border-hairline bg-surface lg:min-h-[520px] lg:grid-cols-[380px_1fr]">
         {/* Right Column (RTL Start): Focused Mission Instructions */}
         <MissionPanel

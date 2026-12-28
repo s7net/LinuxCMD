@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import {
   Activity,
   Archive,
   ArrowLeft,
   ArrowLeftRight,
-  ArrowRight,
   ArrowUpDown,
   Award,
   BarChart3,
@@ -84,18 +83,10 @@ import { renderBidiText } from "@/components/ui/Latin";
 import {
   DISTRO_COLORS,
   DistroLogo,
-  type DistroId,
 } from "@/components/learn/DistroLogos";
 import { cn, toFarsiDigits } from "@/lib/utils";
 
-export interface RoadmapStageDef {
-  id: string;
-  phase: string;
-  distro: DistroId;
-  distroName: string;
-  titleFa: string;
-  scenarioIds: string[];
-}
+import { ROADMAP_STAGES } from "./chapters";
 
 const MISSION_ICONS: Record<string, LucideIcon> = {
   "01-navigation-basics": Compass,
@@ -177,176 +168,6 @@ const MISSION_ICONS: Record<string, LucideIcon> = {
   "77-ultimate-linux-grandmaster": Crown,
 };
 
-export const ROADMAP_STAGES: RoadmapStageDef[] = [
-  {
-    id: "stage-01-navigation",
-    phase: "01",
-    distro: "mint",
-    distroName: "Mint",
-    titleFa: "قدم‌های اول و ناوبری",
-    scenarioIds: [
-      "01-navigation-basics",
-      "07-first-files-touch",
-      "08-hidden-files-explorer",
-      "09-who-am-i-system",
-      "12-visualizing-tree",
-      "17-getting-help-man",
-    ],
-  },
-  {
-    id: "stage-02-files",
-    phase: "02",
-    distro: "ubuntu",
-    distroName: "Ubuntu",
-    titleFa: "مدیریت فایل و محتوا",
-    scenarioIds: [
-      "02-file-detective",
-      "03-file-management",
-      "10-reading-top-and-bottom",
-      "11-counting-words-and-lines",
-      "13-safe-renaming-moving",
-      "14-copying-folders-safely",
-    ],
-  },
-  {
-    id: "stage-03-shell-basics",
-    phase: "03",
-    distro: "fedora",
-    distroName: "Fedora",
-    titleFa: "شل، متغیرها و زنجیره‌سازی",
-    scenarioIds: [
-      "15-cleaning-temp-files",
-      "16-writing-notes-echo",
-      "18-env-and-variables",
-      "29-command-chaining-and",
-      "30-history-and-aliases",
-    ],
-  },
-  {
-    id: "stage-04-text-processing",
-    phase: "04",
-    distro: "debian",
-    distroName: "Debian",
-    titleFa: "پردازش متن و پایپ",
-    scenarioIds: [
-      "06-pipes-and-redirection",
-      "19-sorting-data-lists",
-      "20-removing-duplicates-uniq",
-      "21-slicing-columns-cut",
-      "22-character-transform-tr",
-      "23-search-replace-sed",
-      "24-grep-case-and-invert",
-    ],
-  },
-  {
-    id: "stage-05-admin-monitoring",
-    phase: "05",
-    distro: "opensuse",
-    distroName: "openSUSE",
-    titleFa: "جستجو، مجوز و سلامت سرور",
-    scenarioIds: [
-      "04-permissions-rescue",
-      "05-log-hunter",
-      "25-find-by-type-and-name",
-      "26-disk-usage-inspector",
-      "27-system-health-check",
-      "28-chmod-numeric-mastery",
-    ],
-  },
-  {
-    id: "stage-06-real-projects",
-    phase: "06",
-    distro: "alpine",
-    distroName: "Alpine",
-    titleFa: "پروژه‌های عملی و وب‌سرور",
-    scenarioIds: [
-      "31-csv-sales-report",
-      "32-config-env-sanitizer",
-      "33-nested-project-scaffold",
-      "34-nginx-access-basics",
-      "35-backup-and-verify",
-    ],
-  },
-  {
-    id: "stage-07-security-pipelines",
-    phase: "07",
-    distro: "arch",
-    distroName: "Arch",
-    titleFa: "تحلیل داده، امنیت و بحران",
-    scenarioIds: [
-      "36-top-error-ips",
-      "37-log-level-summary",
-      "38-data-cleaning-pipeline",
-      "39-security-audit-permissions",
-      "40-deploy-script-preparation",
-      "41-incident-500-triage",
-      "42-secret-leak-hunter",
-      "43-user-database-extract",
-    ],
-  },
-  {
-    id: "stage-08-sre-mastery",
-    phase: "08",
-    distro: "gentoo",
-    distroName: "Gentoo",
-    titleFa: "مهندسی SRE و بهینه‌سازی",
-    scenarioIds: [
-      "44-disk-bloat-cleanup",
-      "45-api-latency-analysis",
-      "46-batch-config-migration",
-      "47-devops-release-checklist",
-      "48-text-etl-pipeline",
-      "49-server-forensics-report",
-      "50-final-linux-mastery",
-    ],
-  },
-  {
-    id: "stage-09-hardening-ops",
-    phase: "09",
-    distro: "nixos",
-    distroName: "NixOS",
-    titleFa: "امنیت، ممیزی و عملیات سرور",
-    scenarioIds: [
-      "51-multi-log-correlation",
-      "52-nginx-ddos-mitigation",
-      "53-csv-revenue-audit",
-      "54-stale-artifact-purge",
-      "55-cron-log-failure-hunt",
-      "56-ssh-hardening-audit",
-      "57-env-drift-detector",
-      "58-compose-security-sanitizer",
-      "59-passwd-account-audit",
-      "60-access-log-bot-hunter",
-      "61-database-dump-sanitizer",
-      "62-systemd-service-triage",
-      "63-ci-artifact-quarantine",
-    ],
-  },
-  {
-    id: "stage-10-grandmaster-ctf",
-    phase: "10",
-    distro: "lfs",
-    distroName: "LFS",
-    titleFa: "چالش‌های استاد بزرگ، CTF و بحران",
-    scenarioIds: [
-      "64-api-rate-limit-forensics",
-      "65-multi-tenant-permission-fix",
-      "66-zero-downtime-release-prep",
-      "67-hidden-miner-forensics",
-      "68-log-normalization-etl",
-      "69-credential-exfil-investigation",
-      "70-payment-outage-war-room",
-      "71-compliance-hardening-sprint",
-      "72-pipeline-data-warehouse",
-      "73-supply-chain-audit",
-      "74-disaster-recovery-drill",
-      "75-kernel-and-resource-triage",
-      "76-red-team-intrusion-hunt",
-      "77-ultimate-linux-grandmaster",
-    ],
-  },
-];
-
 /** Strip redundant "ماموریت ۱۲: " prefix so roadmap nodes read clean and scannable */
 function cleanMissionTitle(titleFa: string): string {
   return titleFa.replace(/^ماموریت\s+[۰-۹0-9]+\s*[:：]\s*/, "");
@@ -357,6 +178,7 @@ export interface LearnRoadmapProps {
   completedScenarios: string[];
   completedSteps: Record<string, number[]>;
   lastVisitedScenarioId: string | null;
+  searching: boolean;
   mounted: boolean;
 }
 
@@ -365,9 +187,10 @@ export function LearnRoadmap({
   completedScenarios,
   completedSteps,
   lastVisitedScenarioId,
+  searching,
   mounted,
 }: LearnRoadmapProps) {
-  const autoScrolledRef = useRef(false);
+  const [selected, setSelected] = useState("");
 
   const byId = new Map<string, ScenarioDoc>();
   for (const s of scenarios) {
@@ -391,7 +214,7 @@ export function LearnRoadmap({
     populatedStages.push({
       stage: {
         id: "stage-extra",
-        phase: "09",
+        phase: String(ROADMAP_STAGES.length + 1),
         distro: "gentoo",
         distroName: "Linux",
         titleFa: "مراحل تکمیلی",
@@ -402,368 +225,85 @@ export function LearnRoadmap({
   }
 
   const orderedFlat = populatedStages.flatMap((entry) => entry.items);
-  const globalOrderMap = new Map<string, number>();
-  orderedFlat.forEach((s, i) => globalOrderMap.set(s.id, i + 1));
-
-  // Determine exact resume point when user returns to roadmap
-  let resumeScenario: ScenarioDoc | undefined = orderedFlat[0];
-  let isResumingInProgress = false;
-
-  if (mounted && orderedFlat.length > 0) {
-    const lastIdx = lastVisitedScenarioId
-      ? orderedFlat.findIndex((s) => s.id === lastVisitedScenarioId)
-      : -1;
-
-    if (
-      lastIdx >= 0 &&
-      !completedScenarios.includes(orderedFlat[lastIdx]!.id)
-    ) {
-      resumeScenario = orderedFlat[lastIdx];
-      isResumingInProgress = true;
-    } else if (lastIdx >= 0) {
-      const nextAfterLast = orderedFlat
-        .slice(lastIdx + 1)
-        .find((s) => !completedScenarios.includes(s.id));
-      resumeScenario =
-        nextAfterLast ??
-        orderedFlat.find((s) => !completedScenarios.includes(s.id)) ??
-        orderedFlat[lastIdx];
-    } else {
-      resumeScenario =
-        orderedFlat.find((s) => !completedScenarios.includes(s.id)) ??
-        orderedFlat[0];
-    }
-  }
-
-  const resumeStage = populatedStages.find(({ items }) =>
-    items.some((s) => s.id === resumeScenario?.id)
-  )?.stage;
-  const resumeColor = resumeStage
-    ? DISTRO_COLORS[resumeStage.distro]
-    : DISTRO_COLORS.mint;
-
-  const hasSavedPosition =
-    mounted &&
-    Boolean(lastVisitedScenarioId || completedScenarios.length > 0);
-
-  // Automatically scroll back to where the user left off when returning to /learn
-  useEffect(() => {
-    if (!mounted || autoScrolledRef.current || !resumeScenario) return;
-    if (!lastVisitedScenarioId && completedScenarios.length === 0) return;
-
-    autoScrolledRef.current = true;
-    const timer = window.setTimeout(() => {
-      const el = document.getElementById(`mission-${resumeScenario.id}`);
-      if (!el) return;
-      const prefersReduced = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-      el.scrollIntoView({
-        behavior: prefersReduced ? "auto" : "smooth",
-        block: "center",
-      });
-    }, 180);
-
-    return () => window.clearTimeout(timer);
-  }, [mounted, resumeScenario, lastVisitedScenarioId, completedScenarios.length]);
-
+  const done = (s: ScenarioDoc) => mounted && completedScenarios.includes(s.id);
+  const last = mounted && orderedFlat.find(s => s.id === lastVisitedScenarioId);
+  const resume = last && !done(last) ? last : orderedFlat.find(s => !done(s)) ?? orderedFlat[0];
+  if (!resume) return null;
+  const active = populatedStages.find(({stage}) => stage.id === selected)
+    ?? populatedStages.find(({items}) => items.includes(resume)) ?? populatedStages[0];
+  if (!active) return null;
+  const count = (items: ScenarioDoc[]) => toFarsiDigits(items.filter(done).length) + " از " + toFarsiDigits(items.length);
+  const chapters = searching ? populatedStages : [active];
   return (
-    <div className="space-y-8">
-      {/* Quiet Single-Line Distro Jump Strip (Simplest -> Most Complex) */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav
-          aria-label="پرش به فازهای نقشه راه"
-          className="flex flex-wrap items-center gap-x-4 gap-y-2"
-        >
-          {populatedStages.map(({ stage, items }) => {
-            const color = DISTRO_COLORS[stage.distro];
-            const stageDone = mounted
-              ? items.filter((s) => completedScenarios.includes(s.id)).length
-              : 0;
-            const allDone = stageDone === items.length && items.length > 0;
-
-            return (
-              <a
-                key={stage.id}
-                href={`#${stage.id}`}
-                className={cn(
-                  "focus-ring-geist inline-flex items-center gap-1.5 text-xs transition-opacity duration-150 hover:opacity-100",
-                  allDone
-                    ? "font-semibold text-fg opacity-100"
-                    : "text-fg-secondary opacity-80 hover:text-fg"
-                )}
-              >
-                <DistroLogo
-                  distro={stage.distro}
-                  style={{ color }}
-                  className="h-3.5 w-3.5 shrink-0"
-                />
-                <span dir="ltr" className="font-mono text-[11px]">
-                  {stage.distroName}
-                </span>
-              </a>
-            );
-          })}
+    <div className={cn("grid items-start gap-6", !searching && "lg:grid-cols-[290px_minmax(0,1fr)]")}>
+      {!searching && <aside className="min-w-0">
+        <label className="block lg:hidden">
+          <span className="mb-2 block text-sm text-fg-secondary">انتخاب فصل</span>
+          <select className="w-full rounded-xl border border-hairline bg-surface p-3 text-sm" value={active.stage.id} onChange={e => setSelected(e.target.value)}>
+            {populatedStages.map(({stage}) => <option key={stage.id} value={stage.id}>{toFarsiDigits(Number(stage.phase))} · {stage.titleFa}</option>)}
+          </select>
+        </label>
+        <nav aria-label="فصل‌های دوره" className="hidden rounded-2xl border border-hairline bg-surface p-2 lg:block">
+          <h2 className="px-3 py-4 text-sm font-bold">فصل‌های دوره</h2>
+          {populatedStages.map(({stage,items}) => (
+            <button key={stage.id} aria-current={active.stage === stage ? "step" : undefined}
+              onClick={() => setSelected(stage.id)}
+              className={cn("focus-ring-geist flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-3 text-start transition-colors", active.stage === stage ? "bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/30" : "hover:bg-raised")}>
+              <DistroLogo distro={stage.distro} style={{color:DISTRO_COLORS[stage.distro]}} className="size-5 shrink-0" />
+              <span className="flex-1 text-[13px] font-medium leading-6">{renderBidiText(stage.titleFa)}
+                <span className="block text-xs font-normal text-fg-muted">{count(items)} درس</span>
+              </span>
+              {items.every(done) && <Check className="size-4 text-emerald-500" />}
+            </button>
+          ))}
         </nav>
-
-        {/* Quiet inline Resume link (only when user has saved position) */}
-        {hasSavedPosition && resumeScenario && (
-          <Link
-            href={`/learn/${resumeScenario.id}`}
-            style={{ color: resumeColor }}
-            className="focus-ring-geist inline-flex items-center gap-1.5 text-xs font-semibold hover:underline underline-offset-4"
-          >
-            <span>
-              {isResumingInProgress ? "ادامه:" : "گام بعدی:"}{" "}
-              {cleanMissionTitle(resumeScenario.titleFa)}
-            </span>
-            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2} />
-          </Link>
-        )}
-      </div>
-
-      {/* True roadmap.sh-style Clean Architectural Spine */}
-      <div className="relative mx-auto max-w-4xl space-y-14 pb-10">
-        {/* Continuous quiet vertical spine */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-6 bottom-6 start-3 w-px bg-hairline md:start-1/2 md:translate-x-1/2"
-        />
-
-        {populatedStages.map(({ stage, items }) => {
-          const color = DISTRO_COLORS[stage.distro];
-          const stageDone = mounted
-            ? items.filter((s) => completedScenarios.includes(s.id)).length
-            : 0;
-
-          return (
-            <section
-              key={stage.id}
-              id={stage.id}
-              className="relative scroll-mt-24 space-y-5"
-            >
-              {/* Colored vertical segment for this distro */}
-              <div
-                aria-hidden="true"
-                style={{ backgroundColor: color, opacity: 0.35 }}
-                className="pointer-events-none absolute top-11 bottom-2 start-3 w-px md:start-1/2 md:translate-x-1/2"
-              />
-
-              {/* Compact Distro Phase Node centered on the spine */}
-              <div className="relative z-10 flex md:justify-center">
-                <div
-                  style={{
-                    borderColor: `color-mix(in srgb, ${color} 45%, var(--color-hairline))`,
-                  }}
-                  className="inline-flex items-center gap-3 rounded-[4px] border bg-canvas px-4 py-2.5"
-                >
-                  <DistroLogo
-                    distro={stage.distro}
-                    style={{ color }}
-                    className="h-5 w-5 shrink-0"
-                  />
-                  <div className="flex items-baseline gap-2.5">
-                    <h2 className="text-sm font-bold text-fg">
-                      {stage.titleFa}
-                    </h2>
-                    <span
-                      dir="ltr"
-                      style={{ color }}
-                      className="font-mono text-[11px] font-medium"
-                    >
-                      {stage.distroName}
-                    </span>
-                  </div>
-                  <span className="ms-1 font-mono text-[11px] text-fg-muted tabular-nums">
-                    {toFarsiDigits(stageDone)}/{toFarsiDigits(items.length)}
-                  </span>
-                </div>
+      </aside>}
+      <div className="min-w-0 space-y-8">
+        {chapters.map(({stage,items}) => {
+          const next = items.includes(resume) ? resume : items.find(s => !done(s)) ?? items[0] ?? resume;
+          return <section key={stage.id} className="space-y-4">
+            <header className="rounded-2xl border border-hairline bg-linear-to-bl from-emerald-500/10 to-surface p-5 sm:p-6">
+              <div className="flex items-center justify-between text-xs text-fg-secondary">
+                <span>فصل {toFarsiDigits(Number(stage.phase))} · {stage.distroName}</span>
+                <span>{searching ? toFarsiDigits(items.length) + " نتیجه" : count(items) + " درس"}</span>
               </div>
-
-              {/* Compact Branching Nodes — Mirrored symmetry on desktop */}
-              <ol className="relative space-y-2.5">
-                {items.map((scenario, itemIdx) => {
-                  const isStartSide = itemIdx % 2 === 0;
-                  const MissionIcon = MISSION_ICONS[scenario.id] ?? Terminal;
-                  const doneSteps = mounted
-                    ? (completedSteps[scenario.id]?.length ?? 0)
-                    : 0;
-                  const totalSteps = scenario.steps.length;
-                  const isCompleted =
-                    mounted && completedScenarios.includes(scenario.id);
-                  const isCurrentResume =
-                    hasSavedPosition && resumeScenario?.id === scenario.id;
-                  const globalNum = String(
-                    globalOrderMap.get(scenario.id) ?? itemIdx + 1
-                  ).padStart(2, "0");
-
-                  return (
-                    <li
-                      key={scenario.id}
-                      id={`mission-${scenario.id}`}
-                      className="relative grid scroll-mt-32 grid-cols-1 md:grid-cols-2 md:gap-10"
-                    >
-                      {/* Spine Joint Dot */}
-                      <div
-                        aria-hidden="true"
-                        style={
-                          isCompleted
-                            ? {
-                              backgroundColor: color,
-                              borderColor: color,
-                              color: "#ffffff",
-                            }
-                            : isCurrentResume
-                              ? {
-                                borderColor: color,
-                                backgroundColor: color,
-                                boxShadow: `0 0 0 4px color-mix(in srgb, ${color} 22%, transparent)`,
-                              }
-                              : {
-                                borderColor: color,
-                              }
-                        }
-                        className="absolute top-1/2 start-3 z-10 flex h-3.5 w-3.5 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border bg-canvas md:start-1/2"
-                      >
-                        {isCompleted && (
-                          <Check className="h-2.5 w-2.5" strokeWidth={3} />
-                        )}
+              <h2 className="mt-3 text-xl font-bold">{renderBidiText(stage.titleFa)}</h2>
+              {!searching && <>
+                <div className="mt-4 flex gap-1.5" aria-hidden>
+                  {items.map(s => <span key={s.id} className={cn("h-1.5 flex-1 rounded-full",done(s) ? "bg-emerald-500" : s === next ? "bg-emerald-500/45" : "bg-hairline")} />)}
+                </div>
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <span className="text-xs text-fg-secondary">{done(next) ? "مرور فصل" : "درس پیشنهادی"} · {toFarsiDigits(next.estimatedMinutes)} دقیقه</span>
+                    <p className="text-sm font-semibold">{renderBidiText(cleanMissionTitle(next.titleFa))}</p>
+                  </div>
+                  <Link href={`/learn/${next.id}`} className="focus-ring-geist flex min-h-11 items-center justify-center gap-3 rounded-xl bg-emerald-400 px-5 text-sm font-bold text-zinc-950 hover:bg-emerald-300 max-sm:w-full">
+                    {done(next) ? "مرور درس" : mounted && completedSteps[next.id]?.length ? "ادامه تمرین" : "شروع درس"} <ArrowLeft size={17}/>
+                  </Link>
+                </div>
+              </>}
+            </header>
+            <ol className="divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-surface">
+              {items.map((s,i) => {
+                const Icon = done(s) ? Check : MISSION_ICONS[s.id] ?? Terminal;
+                const steps = mounted ? completedSteps[s.id]?.length ?? 0 : 0;
+                return <li key={s.id}>
+                  <Link href={`/learn/${s.id}`} className="focus-ring-geist group flex items-center gap-3 p-4 hover:bg-raised sm:gap-4 sm:p-5">
+                    <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", done(s) || s === next ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-canvas-alt text-fg-secondary")}><Icon size={20}/></span>
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <p className="text-sm font-semibold leading-6"><span className="me-2 text-xs text-fg-muted">{toFarsiDigits(i+1)}.</span>{renderBidiText(cleanMissionTitle(s.titleFa))}</p>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
+                        <span dir="ltr" className="font-mono">{s.taughtCommands.slice(0,4).join(" · ")}</span>
+                        <span>· {toFarsiDigits(s.estimatedMinutes)} دقیقه</span>
+                        {done(s) ? <span>تکمیل شده</span> : steps > 0 && <span>{toFarsiDigits(steps)} از {toFarsiDigits(s.steps.length)} تمرین</span>}
                       </div>
-
-                      {/* Thin Horizontal Stem to Node (Desktop) */}
-                      <div
-                        aria-hidden="true"
-                        style={{
-                          borderTopColor: `color-mix(in srgb, ${color} 40%, transparent)`,
-                        }}
-                        className={cn(
-                          "pointer-events-none absolute top-1/2 hidden h-px w-5 border-t border-dashed md:block",
-                          isStartSide ? "end-1/2 me-2" : "start-1/2 ms-2"
-                        )}
-                      />
-
-                      {/* Clean Compact Node: Right cards -> Icon Right + Text Right; Left cards -> Icon Left + Text Left */}
-                      <div
-                        className={cn(
-                          "ps-8 md:ps-0",
-                          isStartSide ? "md:col-start-1" : "md:col-start-2"
-                        )}
-                      >
-                        <Link
-                          href={`/learn/${scenario.id}`}
-                          style={{
-                            borderColor: isCurrentResume ? color : undefined,
-                          }}
-                          className={cn(
-                            "group focus-ring-geist flex items-center justify-between gap-3 rounded-[4px] border border-hairline bg-surface px-3.5 py-3 transition-colors duration-150 hover:border-line-strong hover:bg-canvas-alt",
-                            !isStartSide && "md:flex-row-reverse",
-                            isCompleted && "opacity-75 hover:opacity-100"
-                          )}
-                        >
-                          {/* Icon + Text Block (mirrored on left-side cards) */}
-                          <div
-                            className={cn(
-                              "flex min-w-0 items-center gap-3",
-                              !isStartSide && "md:flex-row-reverse"
-                            )}
-                          >
-                            {/* Dedicated Mission Icon */}
-                            <div
-                              style={{
-                                color,
-                                backgroundColor: `color-mix(in srgb, ${color} 10%, transparent)`,
-                                borderColor: `color-mix(in srgb, ${color} 28%, transparent)`,
-                              }}
-                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border"
-                            >
-                              <MissionIcon className="h-4 w-4" strokeWidth={1.85} />
-                            </div>
-
-                            {/* Title + Commands */}
-                            <div
-                              className={cn(
-                                "min-w-0 text-start",
-                                !isStartSide && "md:text-end"
-                              )}
-                            >
-                              <div className="truncate text-[13px] font-semibold text-fg">
-                                {renderBidiText(
-                                  cleanMissionTitle(scenario.titleFa)
-                                )}
-                              </div>
-                              <div
-                                dir="ltr"
-                                className={cn(
-                                  "mt-0.5 truncate font-mono text-[11px] text-fg-muted",
-                                  isStartSide
-                                    ? "text-end"
-                                    : "text-end md:text-start"
-                                )}
-                              >
-                                <span
-                                  style={{ color }}
-                                  className="me-1.5 font-bold tabular-nums opacity-85"
-                                >
-                                  {globalNum}
-                                </span>
-                                {scenario.taughtCommands.slice(0, 4).join(" · ")}
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Status / Hover Arrow on inner (spine-facing) side */}
-                          <div
-                            className={cn(
-                              "flex shrink-0 items-center gap-1.5",
-                              !isStartSide && "md:flex-row-reverse"
-                            )}
-                          >
-                            {isCurrentResume && !isCompleted ? (
-                              <span
-                                style={{ color }}
-                                className="text-[11px] font-bold"
-                              >
-                                ادامه
-                              </span>
-                            ) : isCompleted ? (
-                              <Check
-                                style={{ color }}
-                                className="h-3.5 w-3.5"
-                                strokeWidth={2.5}
-                              />
-                            ) : doneSteps > 0 ? (
-                              <span className="font-mono text-[11px] text-fg-muted tabular-nums">
-                                {toFarsiDigits(doneSteps)}/
-                                {toFarsiDigits(totalSteps)}
-                              </span>
-                            ) : null}
-
-                            {isStartSide ? (
-                              <ArrowLeft
-                                className="h-3.5 w-3.5 text-fg-muted opacity-0 transition-all duration-150 group-hover:-translate-x-0.5 group-hover:text-fg group-hover:opacity-100"
-                                strokeWidth={2}
-                              />
-                            ) : (
-                              <>
-                                <ArrowLeft
-                                  className="h-3.5 w-3.5 text-fg-muted opacity-0 transition-all duration-150 group-hover:-translate-x-0.5 group-hover:text-fg group-hover:opacity-100 md:hidden"
-                                  strokeWidth={2}
-                                />
-                                <ArrowRight
-                                  className="hidden h-3.5 w-3.5 text-fg-muted opacity-0 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-fg group-hover:opacity-100 md:block"
-                                  strokeWidth={2}
-                                />
-                              </>
-                            )}
-                          </div>
-                        </Link>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            </section>
-          );
+                    </div>
+                    <ArrowLeft size={16} className="shrink-0 text-fg-muted transition-transform group-hover:-translate-x-1"/>
+                  </Link>
+                </li>;
+              })}
+            </ol>
+          </section>;
         })}
       </div>
     </div>

@@ -56,6 +56,9 @@ export function LearnListClient({ scenarios }: LearnListClientProps) {
               {toFarsiDigits(doneCount)} از {toFarsiDigits(totalCount)}
             </span>
           </div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-hairline">
+            <div className="h-full bg-emerald-500" style={{width: (100 * doneCount / Math.max(totalCount, 1)) + "%"}} />
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-4">
@@ -71,13 +74,13 @@ export function LearnListClient({ scenarios }: LearnListClientProps) {
               aria-selected={activeTab === "roadmap"}
               onClick={() => setActiveTab("roadmap")}
               className={cn(
-                "focus-ring-geist h-8 cursor-pointer rounded-[2px] px-3 text-xs transition-colors duration-150",
+                "focus-ring-geist h-10 cursor-pointer rounded-xl px-3 text-xs transition-colors duration-150",
                 activeTab === "roadmap"
                   ? "bg-fg font-semibold text-canvas"
                   : "text-fg-secondary hover:text-fg"
               )}
             >
-              نقشه راه
+              درس‌ها
             </button>
             <button
               type="button"
@@ -85,19 +88,19 @@ export function LearnListClient({ scenarios }: LearnListClientProps) {
               aria-selected={activeTab === "quiz"}
               onClick={() => setActiveTab("quiz")}
               className={cn(
-                "focus-ring-geist h-8 cursor-pointer rounded-[2px] px-3 text-xs transition-colors duration-150",
+                "focus-ring-geist h-10 cursor-pointer rounded-xl px-3 text-xs transition-colors duration-150",
                 activeTab === "quiz"
                   ? "bg-fg font-semibold text-canvas"
                   : "text-fg-secondary hover:text-fg"
               )}
             >
-              کوییز ترمینال
+              آزمون ترمینال
             </button>
           </div>
 
           {/* Quiet Inline Search (only on Roadmap) */}
           {activeTab === "roadmap" && (
-            <div className="relative w-44 sm:w-52">
+            <div className="relative w-full sm:w-52">
               <Search
                 aria-hidden="true"
                 className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-muted"
@@ -109,7 +112,7 @@ export function LearnListClient({ scenarios }: LearnListClientProps) {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="جستجوی دستور..."
                 aria-label="جستجوی مرحله یا دستور"
-                className="focus-ring-geist h-8 w-full rounded-[2px] border border-hairline bg-transparent ps-8 pe-7 text-xs text-fg placeholder:text-fg-muted focus:border-fg"
+                className="focus-ring-geist h-10 w-full rounded-xl border border-hairline bg-transparent ps-8 pe-7 text-xs text-fg placeholder:text-fg-muted focus:border-fg"
               />
               {query && (
                 <button
@@ -126,13 +129,15 @@ export function LearnListClient({ scenarios }: LearnListClientProps) {
         </div>
       </div>
 
-      <GitHubSyncNudge />
 
-      {activeTab === "quiz" ? (
-        <div key="tab-quiz" className="animate-panel-switch mx-auto max-w-2xl">
+
+      <div hidden={activeTab !== "quiz"}>
+        <div key="tab-quiz" className="animate-panel-switch mx-auto max-w-3xl">
           <TerminalQuiz />
         </div>
-      ) : filteredScenarios.length === 0 ? (
+      </div>
+      <div hidden={activeTab !== "roadmap"}>
+      {filteredScenarios.length === 0 ? (
         <div className="py-16 text-center">
           <p className="text-sm text-fg-secondary">
             مرحله‌ای با عبارت «{query}» پیدا نشد.
@@ -142,7 +147,7 @@ export function LearnListClient({ scenarios }: LearnListClientProps) {
             onClick={() => setQuery("")}
             className="focus-ring-geist mt-3 cursor-pointer text-xs font-semibold text-fg underline underline-offset-4"
           >
-            نمایش کل نقشه راه
+            نمایش کل درس‌ها
           </button>
         </div>
       ) : (
@@ -153,9 +158,12 @@ export function LearnListClient({ scenarios }: LearnListClientProps) {
             completedSteps={completedSteps}
             lastVisitedScenarioId={lastVisitedScenarioId}
             mounted={mounted}
+            searching={Boolean(query.trim())}
           />
+          <div className="mt-8"><GitHubSyncNudge compact /></div>
         </div>
       )}
+      </div>
     </div>
   );
 }
