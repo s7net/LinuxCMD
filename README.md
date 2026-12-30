@@ -63,4 +63,6 @@ npm run build           # خروجی استاتیک در پوشه out/
 
 Next.js 15 (App Router / Static Export) · TypeScript · Tailwind CSS v4 · Zustand · Zod · Fuse.js
 
+ساخته‌ی [امیرحسین سلیمانی (s7net)](https://s7net.ir/fa/).
+
 </div>
