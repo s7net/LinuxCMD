@@ -71,7 +71,6 @@ export function Footer() {
       </div>
 
       <p className="px-4 pt-4 text-center text-xs text-fg-muted">
-        ساخته‌ی{" "}
         <a
           href="https://s7net.ir/fa/"
           target="_blank"
